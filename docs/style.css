@@ -147,6 +147,9 @@ td.ode { padding: 4px 8px; white-space: nowrap; color: var(--muted-2); }
 /* 돌파 단계 색 (0=회색 1=초록 2=파랑 3=주황 4=빨강 5=진한검정) */
 td.ex { font-weight: 800; }
 td.ex-0 { color: var(--muted-2); font-weight: 600; }
+/* 데바니온 기본 세부 보드 (합계 옆 회색 보조 열) */
+table.grid td.dsub { color: var(--muted-2); font-weight: 500; font-size: 12px; }
+table.grid th.dsub { color: var(--muted-2); font-weight: 500; }
 td.ex-1 { color: #12915a; }
 td.ex-2 { color: #2f6ef0; }
 td.ex-3 { color: #e07d1a; }

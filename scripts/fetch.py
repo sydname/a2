@@ -59,7 +59,8 @@ BREAKTHROUGH_SLOTS = ["MainHand", "SubHand", "Necklace", "Earring1", "Earring2",
                       "Ring1", "Ring2", "Bracelet1", "Bracelet2", "Brooch1", "Brooch2"]
 
 # 데바니온 보드 (보드 ID 는 직업마다 다르므로 이름으로 매칭)
-DAEV_BASIC_NAMES = {"네자칸", "지켈", "바이젤", "트리니엘"}
+# 루미엘(2026-12 추가)은 기본 4보드와 재화를 공유 → 기본 묶음
+DAEV_BASIC_NAMES = {"네자칸", "지켈", "바이젤", "트리니엘", "루미엘"}
 DAEV_YUSTIEL_NAME = "유스티엘"
 
 ARCANA_RE = re.compile(r"^Arcana\d+$")

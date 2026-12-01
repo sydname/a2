@@ -647,11 +647,23 @@
     return t;
   }
 
+  // 데바니온 기본 = 재화를 공유하는 5보드 (루미엘 포함). 아리엘·아스펠은 표에서 제외
+  var DAEV_BASIC = ["네자칸", "바이젤", "지켈", "트리니엘", "루미엘"];
+  function daevNodes(d, name) {
+    var b = (d.boards || []).filter(function (x) { return x.name === name; })[0];
+    return b ? (b.openNodeCount || 0) : 0;
+  }
+  function daevBasic(d) {
+    if (!d.boards) return d.basic;
+    return DAEV_BASIC.reduce(function (s, n) { return s + daevNodes(d, n); }, 0);
+  }
+
   // ---- 강화 (데바니온 + 스티그마) ----
   function enhanceTable(chars) {
     var cols = [{ label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
-      { label: "기본", cls: "num" }, { label: "아리엘", cls: "num" },
-      { label: "마르쿠탄", cls: "num" }, { label: "유스티엘", cls: "num" }];
+      { label: "데바니온", cls: "num", title: "기본 5보드 합 (재화 공유)" }];
+    DAEV_BASIC.forEach(function (n) { cols.push({ label: n, cls: "num dsub" }); });
+    cols.push({ label: "유스티엘", cls: "num" }, { label: "마르쿠탄", cls: "num" });
     for (var i = 1; i <= 6; i++) cols.push({ label: "" + i, cls: "sm" });
 
     var t = el("table", "grid");
@@ -659,7 +671,7 @@
     var thead = el("thead");
     thead.appendChild(groupRow([
       { span: 2 },
-      { span: 4, label: "데바니온", grp: true },
+      { span: 8, label: "데바니온", grp: true },
       { span: 6, label: "상위 스티그마 6", grp: true },
     ]));
     thead.appendChild(headerRow(cols));
@@ -671,10 +683,10 @@
       var tr = el("tr", c.ok === false ? "stale" : "");
       tr.appendChild(nameCell(c));
       tr.appendChild(classCell(c));
-      tr.appendChild(td(N(d.basic), "num"));
-      tr.appendChild(td(N(d.arielle), "num"));
-      tr.appendChild(td(N(d.markutan), "num"));
+      tr.appendChild(td(N(daevBasic(d)), "num"));
+      DAEV_BASIC.forEach(function (n) { tr.appendChild(td(N(daevNodes(d, n)), "num dsub")); });
       tr.appendChild(td(N(d.yustiel), "num"));
+      tr.appendChild(td(N(d.markutan), "num"));
       for (var i = 0; i < 6; i++) {
         var st = c.stigma[i];
         tr.appendChild(td(st ? N(st.level) : "–", "num sm", st ? st.name : ""));
@@ -1029,7 +1041,7 @@
     var kpisTop = kpiCells([
       ["아이템 레벨", N(p.itemLevel), deltaHtml(dl.itemLevel)],
       ["전투력", N(p.combatPower) + ' <small>(' + K(p.combatPower) + "k)</small>", deltaHtml(dl.combatPower, { k: true })],
-      ["데바니온(기본)", N(d.basic) + ' <small>+유스 ' + N(d.yustiel) + "</small>", deltaHtml(dl.daevanionBasic)],
+      ["데바니온(기본)", N(daevBasic(d)) + ' <small>+유스 ' + N(d.yustiel) + "</small>", deltaHtml(dl.daevanionBasic)],
     ]);
     var kpisBt = kpiCells([
       ["무기 + 가더 돌파", N(ex.weapon.total), deltaHtml(dl.weaponExceed)],
@@ -1051,7 +1063,7 @@
 
     var boards = (d.boards || []).map(function (b) {
       var pct = b.totalNodeCount ? Math.round((b.openNodeCount / b.totalNodeCount) * 100) : (b.openPercent || 0);
-      var basic = ["네자칸", "지켈", "바이젤", "트리니엘"].indexOf(b.name) >= 0;
+      var basic = DAEV_BASIC.indexOf(b.name) >= 0;
       return '<div class="drow' + (basic ? " basic" : "") + '">' +
         '<span class="dn">' + esc(b.name) + (basic ? ' <em>기본</em>' : "") + "</span>" +
         '<span class="bar"><i data-w="' + pct + '" style="width:0%"></i></span>' +
