@@ -240,8 +240,8 @@
   }
   function odeNorm(v) {
     if (v == null || v === "") return null;
-    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null };
-    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null };
+    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null, kn: v.kn || null };
+    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null, kn: null };
   }
   function odeStored(c) {
     var v = null;
@@ -251,7 +251,7 @@
       try { v = v ? JSON.parse(v) : null; } catch (e) { v = null; }
     }
     var m = STATE.manual[c.label];
-    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null };
+    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null, kn: null };
   }
   function getOde(c) {
     var s = odeStored(c), t = odeTime(s.at), ticks = 0, base = s.base;
@@ -272,9 +272,22 @@
     return v;
   }
   function saveOde(c, s) {
-    var val = s.base == null && s.bonus == null && !s.nm ? null : s;
+    var val = s.base == null && s.bonus == null && !s.nm && !s.kn ? null : s;
     if (fbActive()) fbdb.ref("ode/" + c.key).set(val);
     else lsSet(odeKey(c.key), val ? JSON.stringify(val) : "");
+  }
+
+  // 키나: ode/<캐릭터>.kn = { kina, engraved, at } (NotMeter 자동, 읽기 전용)
+  function kinaFmt(n) {
+    if (n == null || isNaN(n)) return "–";
+    n = Number(n);
+    if (n >= 1e8) return (Math.floor(n / 1e6) / 100).toFixed(2) + "억";
+    if (n >= 1e4) return Math.floor(n / 1e4).toLocaleString("ko-KR") + "만";
+    return n.toLocaleString("ko-KR");
+  }
+  function kinaTitle(kn, field) {
+    if (!kn || kn[field] == null) return "NotMeter 미감지";
+    return N(kn[field]) + " 키나" + (kn.at ? " · 확인 " + fmtDateTime(kn.at) + " (" + timeAgo(kn.at) + ")" : "");
   }
 
   // 악몽 티켓: ode/<캐릭터>.nm = { base, bonus, at }. 기본은 매일 05시(KST) +2 (최대 14), 추가 티켓 최대 10.
@@ -486,7 +499,8 @@
       note.innerHTML = "체크박스 자동 초기화(KST): <b>회랑</b> 수 22시 · <b>일회</b> 토 22시 · <b>루드라·침식·무스펠·비탄·시련</b> 및 계정 <b>각성전·일일던전</b> 수 05시. " +
         "저장 위치는 상단 표시(Firebase 동기화 / 이 브라우저). " +
         "오드는 <b>기본(+충전)</b> 표시, 칸을 눌러 수정. 기본 오드는 미터기 확인 후 02시부터 3시간마다 +15 로 추정(최대 840)하며, 확인 시각은 칸에 마우스를 올리면 보입니다. " +
-        "<b>악몽</b>은 티켓(+추가 티켓), 매일 05시 +2 로 추정(최대 14 / 추가 최대 10).";
+        "<b>악몽</b>은 티켓(+추가 티켓), 매일 05시 +2 로 추정(최대 14 / 추가 최대 10). " +
+        "<b>키나·각인키나</b>는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버).";
     else if (tab === "bt")
       note.innerHTML = "돌파 단계는 공식 API 에서 매일 자동 갱신됩니다. 색: 0 회색 · 1 초록 · 2 파랑 · 3 주황 · 4 빨강 · 5 진한 검정.";
     else if (tab === "pot")
@@ -595,6 +609,8 @@
       { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
       { label: "아이템레벨", cls: "num" }, { label: "전투력", cls: "num" }, { label: "오드현황", cls: "num" },
       { label: "악몽", cls: "num nm", title: "악몽 티켓 (+추가 티켓) · 매일 05시 +2, 최대 14 / 추가 최대 10" },
+      { label: "키나", cls: "num kina", title: "NotMeter 마지막 감지 값" },
+      { label: "각인키나", cls: "num kina", title: "캐릭터 전용 각인 키나 · NotMeter 마지막 감지 값" },
     ];
     var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
     CHECK_FIELDS.forEach(function (f) {
@@ -627,6 +643,10 @@
       nmTd.appendChild(nmInput(c, "bonus", nm.bonus));
       nmTd.appendChild(document.createTextNode(")"));
       tr.appendChild(nmTd);
+
+      var kn = odeStored(c).kn;
+      tr.appendChild(td(kinaFmt(kn && kn.kina), "num kina", kinaTitle(kn, "kina")));
+      tr.appendChild(td(kinaFmt(kn && kn.engraved), "num kina", kinaTitle(kn, "engraved")));
 
       CHECK_FIELDS.forEach(function (f) {
         var cell = td("", "chk");
@@ -661,9 +681,9 @@
   // ---- 강화 (데바니온 + 스티그마) ----
   function enhanceTable(chars) {
     var cols = [{ label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
-      { label: "데바니온", cls: "num", title: "기본 5보드 합 (재화 공유)" }];
+      { label: "데바니온", cls: "num dmid", title: "기본 5보드 합 (재화 공유)" }];
     DAEV_BASIC.forEach(function (n) { cols.push({ label: n, cls: "num dsub" }); });
-    cols.push({ label: "유스티엘", cls: "num" }, { label: "마르쿠탄", cls: "num" });
+    cols.push({ label: "마르쿠탄", cls: "num dmid" }, { label: "유스티엘", cls: "num dmid" });
     for (var i = 1; i <= 6; i++) cols.push({ label: "" + i, cls: "sm" });
 
     var t = el("table", "grid");
@@ -685,8 +705,8 @@
       tr.appendChild(classCell(c));
       tr.appendChild(td(N(daevBasic(d)), "num"));
       DAEV_BASIC.forEach(function (n) { tr.appendChild(td(N(daevNodes(d, n)), "num dsub")); });
-      tr.appendChild(td(N(d.yustiel), "num"));
-      tr.appendChild(td(N(d.markutan), "num"));
+      tr.appendChild(td(N(d.markutan), "num dmid"));
+      tr.appendChild(td(N(d.yustiel), "num dmid"));
       for (var i = 0; i < 6; i++) {
         var st = c.stigma[i];
         tr.appendChild(td(st ? N(st.level) : "–", "num sm", st ? st.name : ""));

@@ -2,7 +2,7 @@
   NotMeter 오드 현황 + 악몽 티켓 -> 사이트(Firebase ode/<캐릭터키>, 악몽은 .nm) 자동 업로드.
 
   NotMeter 는 캐릭터별 오드 기록을 aether-energy.json 에 저장한다.
-  이 스크립트는 그 파일을 감시하다가 바뀌면 기본 오드(Base)·충전 오드(Bonus)·감지 시각을 Firebase 에 PATCH 한다.
+  이 스크립트는 그 파일을 감시하다가 바뀌면 기본 오드(Base)·충전 오드(Bonus)·악몽 티켓·키나/각인키나·감지 시각을 Firebase 에 PATCH 한다.
   사이트는 감지 시각 이후 자연 충전(3시간마다 +15)을 더해서 보여준다.
   게임/미터기를 켜두는 동안 백그라운드로 돌려두면 끄기 전에 따로 할 일이 없다.
 
@@ -81,7 +81,18 @@ function Get-Records($node, $acc) {
         $nat = Get-Prop $n "ObservedAt"; if (-not $nat) { $nat = $at }
         $nm = [ordered]@{ base = [int](Get-Prop $n "Base"); bonus = [int]$nb; at = "$nat" }
       }
-      $acc.Add([pscustomobject]@{ Name = "$name"; Server = "$(Get-Prop $node 'ServerId')"; Value = [int]$val; Bonus = [int]$bonus; At = "$at"; Nm = $nm })
+      # 키나 / 각인키나 (Kina / EngravedKina / CurrencyObservedAt) - int 범위 초과 가능 → long
+      $kn = $null
+      $ki = Get-Prop $node "Kina"; $ek = Get-Prop $node "EngravedKina"
+      if ("$ki" -match '^\d+$' -or "$ek" -match '^\d+$') {
+        $kat = Get-Prop $node "CurrencyObservedAt"; if (-not $kat) { $kat = $at }
+        $kn = [ordered]@{
+          kina = $(if ("$ki" -match '^\d+$') { [long]"$ki" } else { $null })
+          engraved = $(if ("$ek" -match '^\d+$') { [long]"$ek" } else { $null })
+          at = "$kat"
+        }
+      }
+      $acc.Add([pscustomobject]@{ Name = "$name"; Server = "$(Get-Prop $node 'ServerId')"; Value = [int]$val; Bonus = [int]$bonus; At = "$at"; Nm = $nm; Kn = $kn })
     }
     foreach ($p in $node.PSObject.Properties) { Get-Records $p.Value $acc }
   }
@@ -129,8 +140,10 @@ function Sync-Once($file, [switch]$Force) {
     if (-not $r) { Log ("  건너뜀: {0} (서버 {1} 기록 없음)" -f $g.Name, $server); continue }
     $body[$k] = [ordered]@{ base = $r.Value; bonus = $r.Bonus; at = $r.At }
     if ($r.Nm) { $body[$k].nm = $r.Nm }
-    Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  @ {5}" -f $r.Name, $k, $r.Value, $r.Bonus,
-      $(if ($r.Nm) { "{0}(+{1})" -f $r.Nm.base, $r.Nm.bonus } else { "-" }), $r.At)
+    if ($r.Kn) { $body[$k].kn = $r.Kn }
+    Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  키나 {5}  @ {6}" -f $r.Name, $k, $r.Value, $r.Bonus,
+      $(if ($r.Nm) { "{0}(+{1})" -f $r.Nm.base, $r.Nm.bonus } else { "-" }),
+      $(if ($r.Kn) { "{0} / 각인 {1}" -f $r.Kn.kina, $r.Kn.engraved } else { "-" }), $r.At)
   }
   if ($body.Count -eq 0) { return }
 
