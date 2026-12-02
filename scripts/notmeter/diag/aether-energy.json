@@ -5,30 +5,30 @@
       "CharacterName": "\uAC10\uC790\uB9DD",
       "ServerId": 2010,
       "Job": 7,
-      "Base": 0,
-      "Bonus": 1970,
-      "ObservedAt": "2026-12-01T13:49:37.64686+00:00",
-      "EngravedKina": 245000,
-      "Kina": 155311203,
-      "CurrencyObservedAt": "2026-12-01T14:13:49.730828+00:00",
+      "Base": 120,
+      "Bonus": 2000,
+      "ObservedAt": "2026-12-02T12:14:15.593548+00:00",
+      "EngravedKina": 0,
+      "Kina": 14742159,
+      "CurrencyObservedAt": "2026-12-02T12:14:15.640608+00:00",
       "HasAetherObservation": true,
       "Nightmare": {
-        "Base": 6,
+        "Base": 8,
         "Bonus": 0,
-        "ObservedAt": "2026-12-01T13:49:37.64686+00:00"
+        "ObservedAt": "2026-12-02T12:14:15.593548+00:00"
       },
       "Memo": "",
       "Awakening": {
-        "Base": 0,
+        "Base": 9,
         "Bonus": 10,
-        "ObservedAt": "2026-12-01T13:49:37.64686+00:00"
+        "ObservedAt": "2026-12-02T12:14:15.593548+00:00"
       },
-      "AetherReceivedAt": "2026-12-01T13:49:37.64686+00:00",
+      "AetherReceivedAt": "2026-12-02T12:14:15.593548+00:00",
       "Region": "KR",
       "EnhanceStone": 490688,
       "CombatPower": 819252,
       "ItemLevel": 5928,
-      "ProfileObservedAt": "2026-12-01T14:12:07.425221+00:00",
+      "ProfileObservedAt": "2026-12-02T12:14:21.363867+00:00",
       "AbyssPoints": 493440,
       "WeeklyShop": {
         "Craft": false,
@@ -41,7 +41,97 @@
         "Used": 0,
         "ObservedAt": "2026-11-29T15:23:57.110869+00:00",
         "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
+      },
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
+    },
+    {
+      "CharacterName": "\uC794\uC5F4",
+      "ServerId": 2010,
+      "Job": 0,
+      "Base": 695,
+      "Bonus": 930,
+      "ObservedAt": "2026-12-01T14:53:12.747191+00:00",
+      "EngravedKina": 3974000,
+      "Kina": 237949,
+      "CurrencyObservedAt": "2026-12-01T14:53:23.743826+00:00",
+      "HasAetherObservation": true,
+      "Nightmare": {
+        "Base": 14,
+        "Bonus": 0,
+        "ObservedAt": "2026-12-01T14:53:12.747191+00:00"
+      },
+      "Memo": "",
+      "Awakening": {
+        "Base": 0,
+        "Bonus": 10,
+        "ObservedAt": "2026-12-01T14:53:12.747191+00:00"
+      },
+      "AetherReceivedAt": "2026-12-01T14:53:12.747191+00:00",
+      "Region": "KR",
+      "EnhanceStone": 346184,
+      "CombatPower": 751870,
+      "ItemLevel": 5842,
+      "ProfileObservedAt": "2026-12-01T14:53:15.643626+00:00",
+      "AbyssPoints": 1400307,
+      "WeeklyShop": {
+        "Craft": false,
+        "Used": 4,
+        "ObservedAt": "2026-12-01T14:53:23.743826+00:00",
+        "ResetsAt": "2026-12-01T20:00:00+00:00"
+      },
+      "WeeklyCraft": {
+        "Craft": true,
+        "Used": 0,
+        "ObservedAt": "2026-12-01T12:17:50.742683+00:00",
+        "ResetsAt": "2026-12-01T20:00:00+00:00"
+      },
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
+    },
+    {
+      "CharacterName": "\uAC10\uC790\uBBF8",
+      "ServerId": 2010,
+      "Job": 1,
+      "Base": 645,
+      "Bonus": 2000,
+      "ObservedAt": "2026-12-01T14:52:34.798198+00:00",
+      "EngravedKina": 3347500,
+      "Kina": 14817736,
+      "CurrencyObservedAt": "2026-12-01T14:52:48.791685+00:00",
+      "HasAetherObservation": true,
+      "Nightmare": {
+        "Base": 14,
+        "Bonus": 0,
+        "ObservedAt": "2026-12-01T14:52:34.798198+00:00"
+      },
+      "Memo": "",
+      "Awakening": {
+        "Base": 0,
+        "Bonus": 10,
+        "ObservedAt": "2026-12-01T14:52:34.798198+00:00"
+      },
+      "AetherReceivedAt": "2026-12-01T14:52:34.798198+00:00",
+      "Region": "KR",
+      "EnhanceStone": 120585,
+      "CombatPower": 800786,
+      "ItemLevel": 6056,
+      "ProfileObservedAt": "2026-12-01T14:52:39.743159+00:00",
+      "AbyssPoints": 1334941,
+      "WeeklyShop": {
+        "Craft": false,
+        "Used": 4,
+        "ObservedAt": "2026-12-01T14:52:48.791685+00:00",
+        "ResetsAt": "2026-12-01T20:00:00+00:00"
+      },
+      "WeeklyCraft": {
+        "Craft": true,
+        "Used": 0,
+        "ObservedAt": "2026-11-30T14:23:34.5737+00:00",
+        "ResetsAt": "2026-12-01T20:00:00+00:00"
+      },
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uAD0C\uC790",
@@ -83,7 +173,9 @@
         "Used": 0,
         "ObservedAt": "2026-12-01T13:08:28.425035+00:00",
         "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
+      },
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uACE0\uAD6C\uACE0\uAD6C\uBBF8",
@@ -125,7 +217,9 @@
         "Used": 0,
         "ObservedAt": "2026-11-29T14:37:02.347903+00:00",
         "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
+      },
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uD06C\uB85C\uB9E4\uB370",
@@ -167,49 +261,9 @@
         "Used": 0,
         "ObservedAt": "2026-12-01T12:33:18.218165+00:00",
         "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
-    },
-    {
-      "CharacterName": "\uC794\uC5F4",
-      "ServerId": 2010,
-      "Job": 0,
-      "Base": 680,
-      "Bonus": 930,
-      "ObservedAt": "2026-12-01T12:17:06.49228+00:00",
-      "EngravedKina": 7374000,
-      "Kina": 237949,
-      "CurrencyObservedAt": "2026-12-01T12:17:35.543693+00:00",
-      "HasAetherObservation": true,
-      "Nightmare": {
-        "Base": 14,
-        "Bonus": 0,
-        "ObservedAt": "2026-12-01T12:16:26.605449+00:00"
       },
-      "Memo": "",
-      "Awakening": {
-        "Base": 0,
-        "Bonus": 5,
-        "ObservedAt": "2026-12-01T12:16:26.605449+00:00"
-      },
-      "AetherReceivedAt": "2026-12-01T12:17:06.49228+00:00",
-      "Region": "KR",
-      "EnhanceStone": 334354,
-      "CombatPower": 751102,
-      "ItemLevel": 5841,
-      "ProfileObservedAt": "2026-12-01T12:16:31.906406+00:00",
-      "AbyssPoints": 1368777,
-      "WeeklyShop": {
-        "Craft": false,
-        "Used": 0,
-        "ObservedAt": "2026-12-01T12:01:31.816001+00:00",
-        "ResetsAt": "2026-12-01T20:00:00+00:00"
-      },
-      "WeeklyCraft": {
-        "Craft": true,
-        "Used": 0,
-        "ObservedAt": "2026-12-01T12:17:50.742683+00:00",
-        "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uAC10\uC790\uBC0D",
@@ -251,49 +305,9 @@
         "Used": 0,
         "ObservedAt": "2026-11-29T13:37:38.774318+00:00",
         "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
-    },
-    {
-      "CharacterName": "\uAC10\uC790\uBBF8",
-      "ServerId": 2010,
-      "Job": 1,
-      "Base": 525,
-      "Bonus": 2000,
-      "ObservedAt": "2026-11-30T14:22:26.581793+00:00",
-      "EngravedKina": 3737500,
-      "Kina": 14811404,
-      "CurrencyObservedAt": "2026-11-30T14:24:21.773567+00:00",
-      "HasAetherObservation": true,
-      "Nightmare": {
-        "Base": 14,
-        "Bonus": 0,
-        "ObservedAt": "2026-11-30T14:22:26.581793+00:00"
       },
-      "Memo": "",
-      "Awakening": {
-        "Base": 9,
-        "Bonus": 4,
-        "ObservedAt": "2026-11-30T14:22:26.581793+00:00"
-      },
-      "AetherReceivedAt": "2026-11-30T14:22:26.581793+00:00",
-      "Region": "KR",
-      "EnhanceStone": 100755,
-      "CombatPower": 800449,
-      "ItemLevel": 6050,
-      "ProfileObservedAt": "2026-11-30T14:22:33.423035+00:00",
-      "AbyssPoints": 1303411,
-      "WeeklyShop": {
-        "Craft": false,
-        "Used": 0,
-        "ObservedAt": "2026-11-29T14:10:16.110682+00:00",
-        "ResetsAt": "2026-12-01T20:00:00+00:00"
-      },
-      "WeeklyCraft": {
-        "Craft": true,
-        "Used": 0,
-        "ObservedAt": "2026-11-30T14:23:34.5737+00:00",
-        "ResetsAt": "2026-12-01T20:00:00+00:00"
-      }
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uAC10\uC790\uBBF8",
@@ -325,7 +339,9 @@
       "ProfileObservedAt": "2026-11-03T14:48:28.54727+00:00",
       "AbyssPoints": 85300,
       "WeeklyShop": null,
-      "WeeklyCraft": null
+      "WeeklyCraft": null,
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     },
     {
       "CharacterName": "\uACFC\uB158",
@@ -357,31 +373,9 @@
       "ProfileObservedAt": null,
       "AbyssPoints": null,
       "WeeklyShop": null,
-      "WeeklyCraft": null
-    },
-    {
-      "CharacterName": "\uC789\uC5B4\uB2E4",
-      "ServerId": 2010,
-      "Job": 2,
-      "Base": 0,
-      "Bonus": 65,
-      "ObservedAt": "2026-09-16T11:17:43.693187+00:00",
-      "EngravedKina": 0,
-      "Kina": 401844588,
-      "CurrencyObservedAt": "2026-09-16T11:17:43.842836+00:00",
-      "HasAetherObservation": true,
-      "Nightmare": null,
-      "Memo": "",
-      "Awakening": null,
-      "AetherReceivedAt": null,
-      "Region": "",
-      "EnhanceStone": null,
-      "CombatPower": null,
-      "ItemLevel": null,
-      "ProfileObservedAt": null,
-      "AbyssPoints": null,
-      "WeeklyShop": null,
-      "WeeklyCraft": null
+      "WeeklyCraft": null,
+      "IntegratedKina": null,
+      "IntegratedKinaObservedAt": null
     }
   ],
   "View": {
@@ -432,11 +426,6 @@
         "CharacterName": "\uACFC\uB158",
         "ServerId": 2010,
         "Region": "KR"
-      },
-      {
-        "CharacterName": "\uC789\uC5B4\uB2E4",
-        "ServerId": 2010,
-        "Region": ""
       }
     ],
     "WindowWidth": 1392,
