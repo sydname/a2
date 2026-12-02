@@ -150,4 +150,4 @@ git add samples ; git commit -m "NotMeter 샘플" ; git push
 | "스크립트를 실행할 수 없습니다" (실행 정책) | `.cmd` 로 실행하거나 `-ExecutionPolicy Bypass` 붙이기 |
 | 한글이 깨짐 | `.cmd` 로 실행 (UTF-8 로 맞춰줌) |
 | 업로드 완료인데 사이트에 안 바뀜 | 사이트 상단 저장 위치가 "Firebase 동기화"인지 확인, 새로고침 |
-| 값이 게임과 다름 | 스크립트는 기본 오드(`Base`) + 충전 오드(`Bonus`), 악몽 티켓, 키나·각인키나(`Kina`·`EngravedKina`) 를 올림. NotMeter 의 마지막 감지 시점 값이고, 사이트는 그 이후 기본 오드에 3시간마다 +15(02시 시작, 최대 840)를 더해 추정함 |
+| 값이 게임과 다름 | 스크립트는 기본 오드(`Base`) + 충전 오드(`Bonus`), 악몽 티켓, 키나·각인키나·강화석·어비스(`Kina`·`EngravedKina`·`EnhanceStone`·`AbyssPoints` → `.kn`), 각성전 티켓(`Awakening` → `.aw`), 주간 상점·제작(`WeeklyShop`·`WeeklyCraft` → `.wk`) 을 올림. NotMeter 의 마지막 감지 시점 값이고, 사이트는 그 이후 기본 오드에 3시간마다 +15(02시 시작, 최대 840)를 더해 추정함 |

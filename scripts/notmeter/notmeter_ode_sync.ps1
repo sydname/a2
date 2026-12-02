@@ -1,5 +1,6 @@
 ﻿<#
-  NotMeter 오드 현황 + 악몽 티켓 -> 사이트(Firebase ode/<캐릭터키>, 악몽은 .nm) 자동 업로드.
+  NotMeter 오드 현황 + 악몽 티켓 + 재화 + 각성전 + 주간 상점/제작 -> 사이트(Firebase ode/<캐릭터키>) 자동 업로드.
+  (.nm 악몽 / .kn 재화 / .aw 각성전 / .wk 주간 상점·제작)
 
   NotMeter 는 캐릭터별 오드 기록을 aether-energy.json 에 저장한다.
   이 스크립트는 그 파일을 감시하다가 바뀌면 기본 오드(Base)·충전 오드(Bonus)·악몽 티켓·키나/각인키나·감지 시각을 Firebase 에 PATCH 한다.
@@ -58,6 +59,11 @@ function Get-Prop($obj, [string]$name) {
   return $null
 }
 
+function Num($v) {
+  if ("$v" -match '^\d+$') { return [long]"$v" }
+  return $null
+}
+
 function Get-Records($node, $acc) {
   # 파일 구조를 모르므로 CharacterName 을 가진 객체를 전부 재귀로 수집
   if ($null -eq $node) { return }
@@ -81,18 +87,33 @@ function Get-Records($node, $acc) {
         $nat = Get-Prop $n "ObservedAt"; if (-not $nat) { $nat = $at }
         $nm = [ordered]@{ base = [int](Get-Prop $n "Base"); bonus = [int]$nb; at = "$nat" }
       }
-      # 키나 / 각인키나 (Kina / EngravedKina / CurrencyObservedAt) - int 범위 초과 가능 → long
+      # 재화: 키나 / 각인키나 (CurrencyObservedAt) + 강화석 / 어비스 포인트 (ProfileObservedAt). int 범위 초과 가능 → long
       $kn = $null
-      $ki = Get-Prop $node "Kina"; $ek = Get-Prop $node "EngravedKina"
-      if ("$ki" -match '^\d+$' -or "$ek" -match '^\d+$') {
+      $ki = Num (Get-Prop $node "Kina"); $ek = Num (Get-Prop $node "EngravedKina")
+      $es = Num (Get-Prop $node "EnhanceStone"); $ap = Num (Get-Prop $node "AbyssPoints")
+      if ($null -ne $ki -or $null -ne $ek -or $null -ne $es -or $null -ne $ap) {
         $kat = Get-Prop $node "CurrencyObservedAt"; if (-not $kat) { $kat = $at }
-        $kn = [ordered]@{
-          kina = $(if ("$ki" -match '^\d+$') { [long]"$ki" } else { $null })
-          engraved = $(if ("$ek" -match '^\d+$') { [long]"$ek" } else { $null })
-          at = "$kat"
+        $pat = Get-Prop $node "ProfileObservedAt"; if (-not $pat) { $pat = $kat }
+        $kn = [ordered]@{ kina = $ki; engraved = $ek; stone = $es; abyss = $ap; at = "$kat"; pat = "$pat" }
+      }
+      # 각성전 티켓 (Awakening.Base / Bonus / ObservedAt) - 계정 공유, 사이트가 가장 최근 값을 씀
+      $aw = $null
+      $a = Get-Prop $node "Awakening"
+      if ($a -and $null -ne (Num (Get-Prop $a "Base"))) {
+        $ab = Num (Get-Prop $a "Bonus"); if ($null -eq $ab) { $ab = 0 }
+        $aat = Get-Prop $a "ObservedAt"; if (-not $aat) { $aat = $at }
+        $aw = [ordered]@{ base = [int](Num (Get-Prop $a "Base")); bonus = [int]$ab; at = "$aat" }
+      }
+      # 주간 상점 / 주간 제작 (WeeklyShop / WeeklyCraft .Used / ObservedAt / ResetsAt)
+      $wk = $null
+      foreach ($pair in @(@("shop", "WeeklyShop"), @("craft", "WeeklyCraft"))) {
+        $w = Get-Prop $node $pair[1]
+        if ($w -and $null -ne (Num (Get-Prop $w "Used"))) {
+          if (-not $wk) { $wk = [ordered]@{} }
+          $wk[$pair[0]] = [ordered]@{ used = [int](Num (Get-Prop $w "Used")); at = "$(Get-Prop $w 'ObservedAt')"; resets = "$(Get-Prop $w 'ResetsAt')" }
         }
       }
-      $acc.Add([pscustomobject]@{ Name = "$name"; Server = "$(Get-Prop $node 'ServerId')"; Value = [int]$val; Bonus = [int]$bonus; At = "$at"; Nm = $nm; Kn = $kn })
+      $acc.Add([pscustomobject]@{ Name = "$name"; Server = "$(Get-Prop $node 'ServerId')"; Value = [int]$val; Bonus = [int]$bonus; At = "$at"; Nm = $nm; Kn = $kn; Aw = $aw; Wk = $wk })
     }
     foreach ($p in $node.PSObject.Properties) { Get-Records $p.Value $acc }
   }
@@ -141,13 +162,17 @@ function Sync-Once($file, [switch]$Force) {
     $body[$k] = [ordered]@{ base = $r.Value; bonus = $r.Bonus; at = $r.At }
     if ($r.Nm) { $body[$k].nm = $r.Nm }
     if ($r.Kn) { $body[$k].kn = $r.Kn }
-    Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  키나 {5}  @ {6}" -f $r.Name, $k, $r.Value, $r.Bonus,
+    if ($r.Aw) { $body[$k].aw = $r.Aw }
+    if ($r.Wk) { $body[$k].wk = $r.Wk }
+    Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  키나 {5}  각성 {6}  주간 {7}  @ {8}" -f $r.Name, $k, $r.Value, $r.Bonus,
       $(if ($r.Nm) { "{0}(+{1})" -f $r.Nm.base, $r.Nm.bonus } else { "-" }),
-      $(if ($r.Kn) { "{0} / 각인 {1}" -f $r.Kn.kina, $r.Kn.engraved } else { "-" }), $r.At)
+      $(if ($r.Kn) { "{0} / 각인 {1} / 강화석 {2} / 어비스 {3}" -f $r.Kn.kina, $r.Kn.engraved, $r.Kn.stone, $r.Kn.abyss } else { "-" }),
+      $(if ($r.Aw) { "{0}(+{1})" -f $r.Aw.base, $r.Aw.bonus } else { "-" }),
+      $(if ($r.Wk) { "상점 {0} / 제작 {1}" -f $r.Wk.shop.used, $r.Wk.craft.used } else { "-" }), $r.At)
   }
   if ($body.Count -eq 0) { return }
 
-  $payload = $body | ConvertTo-Json -Compress -Depth 5
+  $payload = $body | ConvertTo-Json -Compress -Depth 6
   if ($DryRun) { Log "DryRun: PATCH $DbUrl/ode.json $payload"; return }
   if (-not $Force -and $payload -eq $script:LastPayload) { Log "변경 없음 - 업로드 생략"; return }
   Invoke-RestMethod -Method Patch -Uri "$DbUrl/ode.json" -ContentType "application/json; charset=utf-8" `

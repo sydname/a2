@@ -51,6 +51,41 @@ foreach ($n in @("aether-energy.json", "abyss-corridors.json")) {
   if ($f) { Copy-Item $f.FullName (Join-Path $Dir $n) -Force }
 }
 
+Section "NotMeter 데이터 폴더 전체 (성역 등 다른 정보 찾기용 — JSON 은 키 이름만, 값은 안 올림)"
+function KeyPaths($node, $prefix, $acc, $depth) {
+  if ($depth -gt 6 -or $null -eq $node) { return }
+  if ($node -is [System.Collections.IEnumerable] -and $node -isnot [string]) {
+    $first = @($node) | Select-Object -First 1
+    if ($null -ne $first) { KeyPaths $first ($prefix + "[]") $acc ($depth + 1) }
+    return
+  }
+  if ($node -is [System.Management.Automation.PSCustomObject]) {
+    foreach ($p in $node.PSObject.Properties) {
+      $k = "$prefix.$($p.Name)"
+      if (-not $acc.Contains($k)) { $acc.Add($k) | Out-Null }
+      KeyPaths $p.Value $k $acc ($depth + 1)
+    }
+  }
+}
+$nmDirs = New-Object System.Collections.Generic.List[string]
+foreach ($d in @($hits | ForEach-Object { $_.DirectoryName })) { if ($d) { $nmDirs.Add($d) } }
+if ($env:LOCALAPPDATA) { $nmDirs.Add((Join-Path $env:LOCALAPPDATA "Not4You-Meter")) }
+if ($env:APPDATA) { $nmDirs.Add((Join-Path $env:APPDATA "Not4You-Meter")) }
+$nmDirs = $nmDirs | Where-Object { Test-Path $_ } | Select-Object -Unique
+foreach ($d in $nmDirs) {
+  Add "  [$d]"
+  Get-ChildItem -Path $d -Recurse -Depth 3 -File -ErrorAction SilentlyContinue | Sort-Object FullName | ForEach-Object {
+    Add ("    {0}  {1:N0} bytes  수정 {2:yyyy-MM-dd HH:mm}" -f $_.FullName.Substring($d.Length), $_.Length, $_.LastWriteTime)
+    if ($_.Extension -eq ".json" -and $_.Length -lt 20MB) {
+      try {
+        $acc = New-Object System.Collections.Generic.List[string]
+        KeyPaths (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json) "" $acc 0
+        $acc | Select-Object -First 120 | ForEach-Object { Add ("        {0}" -f $_) }
+      } catch { Add "        (JSON 읽기 실패)" }
+    }
+  }
+}
+
 Section "네트워크"
 foreach ($u in @($SiteData, "$DbUrl/ode.json")) {
   try {

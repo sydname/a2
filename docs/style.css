@@ -392,3 +392,6 @@ table.grid tr.sim-changed td { background: color-mix(in srgb, var(--accent) 7%, 
 .sim-cost { margin-top: 12px; font-size: 13px; color: var(--muted); }
 .sim-cost b { color: var(--text); }
 table.grid td.smat { font-size: 11.5px; color: var(--muted); }
+.acct-cnt { margin-left: 4px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted-2); font-size: 12px; }
+.acct-item input:disabled { cursor: default; }
+table.grid tr.sumrow td { border-top: 2px solid var(--border); background: var(--surface-2); }

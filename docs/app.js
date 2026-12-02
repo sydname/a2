@@ -93,6 +93,14 @@
   }
 
   // 지정 요일/시각(KST) 의 가장 최근 경계 → 기간 키. 그 경계를 지나면 값이 바뀌어 초기화됨.
+  // 같은 경계의 실제 시각(ms). NotMeter 감지 시각이 이번 기간 안인지 비교할 때 사용
+  function periodStartMs(dow, hour) {
+    var kstNow = Date.now() + 9 * 3600000, d = new Date(kstNow);
+    var diff = (d.getUTCDay() - dow + 7) % 7;
+    if (diff === 0 && d.getUTCHours() < hour) diff = 7;
+    var day = Math.floor(kstNow / 86400000) - diff;
+    return day * 86400000 + hour * 3600000 - 9 * 3600000;
+  }
   function periodKey(dow, hour) {
     var now = new Date();
     var kst = new Date(now.getTime() + now.getTimezoneOffset() * 60000 + 9 * 3600000);
@@ -240,8 +248,8 @@
   }
   function odeNorm(v) {
     if (v == null || v === "") return null;
-    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null, kn: v.kn || null };
-    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null, kn: null };
+    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null, kn: v.kn || null, aw: v.aw || null, wk: v.wk || null };
+    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null, kn: null, aw: null, wk: null };
   }
   function odeStored(c) {
     var v = null;
@@ -251,7 +259,7 @@
       try { v = v ? JSON.parse(v) : null; } catch (e) { v = null; }
     }
     var m = STATE.manual[c.label];
-    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null, kn: null };
+    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null, kn: null, aw: null, wk: null };
   }
   function getOde(c) {
     var s = odeStored(c), t = odeTime(s.at), ticks = 0, base = s.base;
@@ -272,7 +280,7 @@
     return v;
   }
   function saveOde(c, s) {
-    var val = s.base == null && s.bonus == null && !s.nm && !s.kn ? null : s;
+    var val = s.base == null && s.bonus == null && !s.nm && !s.kn && !s.aw && !s.wk ? null : s;
     if (fbActive()) fbdb.ref("ode/" + c.key).set(val);
     else lsSet(odeKey(c.key), val ? JSON.stringify(val) : "");
   }
@@ -288,6 +296,29 @@
   function kinaTitle(kn, field) {
     if (!kn || kn[field] == null) return "NotMeter 미감지";
     return N(kn[field]) + " 키나" + (kn.at ? " · 확인 " + fmtDateTime(kn.at) + " (" + timeAgo(kn.at) + ")" : "");
+  }
+
+  // 각성전 티켓: ode/<캐릭터>.aw = { base, bonus, at } — 계정 공유라 전 캐릭터 중 가장 최근 감지값을 쓴다
+  function latestAw(chars) {
+    var best = null, bt = -Infinity;
+    (chars || []).forEach(function (c) {
+      var a = odeStored(c).aw, t = a && odeTime(a.at);
+      if (a && a.base != null && !isNaN(t) && t > bt) { best = a; bt = t; }
+    });
+    return best;
+  }
+  // 주간 상점 / 제작: ode/<캐릭터>.wk.{shop,craft} = { used, at, resets }. 초기화 시각이 지났으면 0
+  var WK_SHOP_MAX = 4;
+  function wkUsed(w) {
+    if (!w || w.used == null) return null;
+    var r = odeTime(w.resets);
+    return !isNaN(r) && Date.now() >= r ? 0 : Number(w.used);
+  }
+  function wkTitle(w, label) {
+    if (!w || w.used == null) return "NotMeter 미감지";
+    var r = odeTime(w.resets), reset = !isNaN(r) && Date.now() >= r;
+    return label + " " + w.used + "회 · 확인 " + fmtDateTime(w.at) + " (" + timeAgo(w.at) + ")" +
+      (reset ? " · 이후 초기화됨" : (w.resets ? " · 초기화 " + fmtDateTime(w.resets) : ""));
   }
 
   // 악몽 티켓: ode/<캐릭터>.nm = { base, bonus, at }. 기본은 매일 05시(KST) +2 (최대 14), 추가 티켓 최대 10.
@@ -428,7 +459,7 @@
      ===================================================================== */
   var TABS = [
     ["basic", "기본"], ["enhance", "강화"], ["bt", "돌파"],
-    ["pot", "잠재력"], ["soul", "영혼각인"], ["wing", "날개"],
+    ["pot", "잠재력"], ["soul", "영혼각인"], ["wing", "날개"], ["cur", "재화"],
   ];
   var POT_SLOTS = BT_SLOTS; // 무기/가더/목/귀1/귀2/반1/반2/팔1/팔2/브1/브2
 
@@ -444,7 +475,7 @@
     if (tab === "basic") {
       var top = el("div", "tab-top");
       top.appendChild(tabs);
-      top.appendChild(accountChecks());
+      top.appendChild(accountChecks(chars));
       box.appendChild(top);
     } else box.appendChild(tabs);
 
@@ -455,6 +486,7 @@
       tab === "pot" ? potentialTable(chars) :
       tab === "soul" ? soulTable(chars) :
       tab === "wing" ? wingTable(chars) :
+      tab === "cur" ? currencyTable(chars) :
       basicTable(chars)
     );
     box.appendChild(scroll);
@@ -500,7 +532,8 @@
         "저장 위치는 상단 표시(Firebase 동기화 / 이 브라우저). " +
         "오드는 <b>기본(+충전)</b> 표시, 칸을 눌러 수정. 기본 오드는 미터기 확인 후 02시부터 3시간마다 +15 로 추정(최대 840)하며, 확인 시각은 칸에 마우스를 올리면 보입니다. " +
         "<b>악몽</b>은 티켓(+추가 티켓), 매일 05시 +2 로 추정(최대 14 / 추가 최대 10). " +
-        "<b>키나·각인키나</b>는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버).";
+        "<b>키나·각인키나</b>는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버). " +
+        "<b>각성전</b> 옆 숫자는 NotMeter 가 감지한 계정 각성전 티켓 n(+추가), n 이 0 이면 자동 체크.";
     else if (tab === "bt")
       note.innerHTML = "돌파 단계는 공식 API 에서 매일 자동 갱신됩니다. 색: 0 회색 · 1 초록 · 2 파랑 · 3 주황 · 4 빨강 · 5 진한 검정.";
     else if (tab === "pot")
@@ -509,6 +542,9 @@
     else if (tab === "wing")
       note.innerHTML = "보유 날개의 <b>강화 수치 합</b>이 아이템 레벨에 그대로 더해집니다 (강화 1 = 템렙 1). " +
         "<b>·</b> 미보유 · <b>0</b> 보유(미강화) · <span style='color:var(--muted-2)'>10</span> 최대 강화(회색). 맨 윗줄 = 날개 템렙 합 (시뮬 탭에서 사용).";
+    else if (tab === "cur")
+      note.innerHTML = "모두 NotMeter 가 마지막으로 감지한 값입니다(자동, 정확한 값·시각은 마우스 오버). " +
+        "<b>주간 상점</b>은 " + WK_SHOP_MAX + "회 다 쓰면 체크 표시, <b>주간 제작</b>은 사용 횟수. 둘 다 수 05시(KST) 초기화 후엔 0 으로 표시.";
     else if (tab === "soul")
       note.innerHTML = "영혼각인(방어구·목걸이·귀걸이 subStats)은 <b>수동 갱신</b>입니다. [상세 갱신] → GitHub Actions 에서 Run workflow. " +
         "머리행 구분이 해당 부위에 각인돼 있으면 <b>O</b>. " +
@@ -520,16 +556,22 @@
   }
 
   // 계정 주간 숙제 체크 (기본 탭 오른쪽 위)
-  function accountChecks() {
+  function accountChecks(chars) {
     var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
     var wrap = el("div", "acct-chk");
     wrap.appendChild(el("span", "acct-ttl", "계정 주간"));
+    var aw = latestAw(chars);
     ACCOUNT_FIELDS.forEach(function (f) {
       var lab = el("label", "acct-item");
       lab.title = f.label + " · " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화";
       var cb = el("input");
       cb.type = "checkbox";
       cb.checked = getCheck("account", f);
+      // 각성전: NotMeter 티켓 n 이 이번 기간에 0 으로 감지되면 자동 체크 (해제 불가)
+      if (f.key === "awaken" && aw && Number(aw.base) === 0 && odeTime(aw.at) >= periodStartMs(f.dow, f.hour)) {
+        cb.checked = true; cb.disabled = true;
+        lab.title += " · NotMeter 티켓 0 감지로 자동 체크";
+      }
       lab.classList.toggle("on", cb.checked);
       cb.addEventListener("change", function () {
         setCheck("account", f, cb.checked);
@@ -537,6 +579,11 @@
       });
       lab.appendChild(cb);
       lab.appendChild(document.createTextNode(" " + f.label));
+      if (f.key === "awaken") {
+        var cnt = el("span", "acct-cnt", aw ? esc(aw.base) + "(+" + esc(aw.bonus == null ? 0 : aw.bonus) + ")" : "–");
+        cnt.title = aw ? "각성전 티켓 (NotMeter) · 확인 " + fmtDateTime(aw.at) + " (" + timeAgo(aw.at) + ")" : "NotMeter 미감지";
+        lab.appendChild(cnt);
+      }
       wrap.appendChild(lab);
     });
     return wrap;
@@ -663,6 +710,53 @@
       });
       tb.appendChild(tr);
     });
+    t.appendChild(tb);
+    return t;
+  }
+
+  // ---- 재화 (NotMeter 자동) ----
+  function currencyTable(chars) {
+    var cols = [
+      { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
+      { label: "키나", cls: "num" }, { label: "각인키나", cls: "num", title: "캐릭터 전용 각인 키나" },
+      { label: "강화석", cls: "num" }, { label: "어비스", cls: "num", title: "어비스 포인트" },
+      { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크 · 수 05시 초기화" },
+      { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · 수 05시 초기화" },
+    ];
+    var t = el("table", "grid");
+    t.appendChild(makeCols(cols));
+    var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
+    var tb = el("tbody");
+    var sum = { kina: 0, engraved: 0, stone: 0, abyss: 0 };
+    chars.forEach(function (c) {
+      var tr = el("tr", c.ok === false ? "stale" : "");
+      tr.appendChild(nameCell(c));
+      tr.appendChild(classCell(c));
+      var s = odeStored(c), kn = s.kn || {}, wk = s.wk || {};
+      var pTitle = function (v, unit) {
+        return v == null ? "NotMeter 미감지" : N(v) + " " + unit + (kn.pat ? " · 확인 " + fmtDateTime(kn.pat) + " (" + timeAgo(kn.pat) + ")" : "");
+      };
+      tr.appendChild(td(kinaFmt(kn.kina), "num kina", kinaTitle(s.kn, "kina")));
+      tr.appendChild(td(kinaFmt(kn.engraved), "num kina", kinaTitle(s.kn, "engraved")));
+      tr.appendChild(td(N(kn.stone), "num", pTitle(kn.stone, "강화석")));
+      tr.appendChild(td(N(kn.abyss), "num", pTitle(kn.abyss, "어비스 포인트")));
+      Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
+
+      var su = wkUsed(wk.shop), done = su != null && su >= WK_SHOP_MAX;
+      tr.appendChild(td(su == null ? "–" : done ? "✓" : su + "/" + WK_SHOP_MAX, "sm chk" + (done ? " on" : ""), wkTitle(wk.shop, "주간 상점")));
+      var cu = wkUsed(wk.craft);
+      tr.appendChild(td(cu == null ? "–" : String(cu), "sm chk", wkTitle(wk.craft, "주간 제작")));
+      tb.appendChild(tr);
+    });
+    var tot = el("tr", "sumrow");
+    tot.appendChild(td("<b>합계</b>", "l name"));
+    tot.appendChild(td("", "l cls"));
+    tot.appendChild(td("<b>" + kinaFmt(sum.kina) + "</b>", "num kina", N(sum.kina) + " 키나"));
+    tot.appendChild(td("<b>" + kinaFmt(sum.engraved) + "</b>", "num kina", N(sum.engraved) + " 각인 키나 (캐릭터 귀속)"));
+    tot.appendChild(td("<b>" + N(sum.stone) + "</b>", "num"));
+    tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
+    tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
+    tb.appendChild(tot);
     t.appendChild(tb);
     return t;
   }
