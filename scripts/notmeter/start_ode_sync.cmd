@@ -9,4 +9,5 @@ if not exist "%PS1%" (
   pause
   exit /b 1
 )
-start "" powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%PS1%"
+rem Windows 11 은 기본 터미널(Windows Terminal)이 -WindowStyle Hidden 을 무시해서 창이 남음 → conhost 로 직접 띄워야 숨겨짐
+start "" conhost.exe powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%PS1%"

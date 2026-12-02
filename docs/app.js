@@ -532,7 +532,7 @@
         "저장 위치는 상단 표시(Firebase 동기화 / 이 브라우저). " +
         "오드는 <b>기본(+충전)</b> 표시, 칸을 눌러 수정. 기본 오드는 미터기 확인 후 02시부터 3시간마다 +15 로 추정(최대 840)하며, 확인 시각은 칸에 마우스를 올리면 보입니다. " +
         "<b>악몽</b>은 티켓(+추가 티켓), 매일 05시 +2 로 추정(최대 14 / 추가 최대 10). " +
-        "<b>키나·각인키나</b>는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버). " +
+        "<b>키나</b>(각인키나 제외, 각인키나는 재화 탭)는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버). " +
         "<b>각성전</b> 옆 숫자는 NotMeter 가 감지한 계정 각성전 티켓 n(+추가), n 이 0 이면 자동 체크.";
     else if (tab === "bt")
       note.innerHTML = "돌파 단계는 공식 API 에서 매일 자동 갱신됩니다. 색: 0 회색 · 1 초록 · 2 파랑 · 3 주황 · 4 빨강 · 5 진한 검정.";
@@ -657,7 +657,6 @@
       { label: "아이템레벨", cls: "num" }, { label: "전투력", cls: "num" }, { label: "오드현황", cls: "num" },
       { label: "악몽", cls: "num nm", title: "악몽 티켓 (+추가 티켓) · 매일 05시 +2, 최대 14 / 추가 최대 10" },
       { label: "키나", cls: "num kina", title: "NotMeter 마지막 감지 값" },
-      { label: "각인키나", cls: "num kina", title: "캐릭터 전용 각인 키나 · NotMeter 마지막 감지 값" },
     ];
     var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
     CHECK_FIELDS.forEach(function (f) {
@@ -693,7 +692,6 @@
 
       var kn = odeStored(c).kn;
       tr.appendChild(td(kinaFmt(kn && kn.kina), "num kina", kinaTitle(kn, "kina")));
-      tr.appendChild(td(kinaFmt(kn && kn.engraved), "num kina", kinaTitle(kn, "engraved")));
 
       CHECK_FIELDS.forEach(function (f) {
         var cell = td("", "chk");
