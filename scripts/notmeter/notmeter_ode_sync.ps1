@@ -91,10 +91,12 @@ function Get-Records($node, $acc) {
       $kn = $null
       $ki = Num (Get-Prop $node "Kina"); $ek = Num (Get-Prop $node "EngravedKina")
       $es = Num (Get-Prop $node "EnhanceStone"); $ap = Num (Get-Prop $node "AbyssPoints")
-      if ($null -ne $ki -or $null -ne $ek -or $null -ne $es -or $null -ne $ap) {
+      $ik = Num (Get-Prop $node "IntegratedKina")
+      if ($null -ne $ki -or $null -ne $ek -or $null -ne $es -or $null -ne $ap -or $null -ne $ik) {
         $kat = Get-Prop $node "CurrencyObservedAt"; if (-not $kat) { $kat = $at }
         $pat = Get-Prop $node "ProfileObservedAt"; if (-not $pat) { $pat = $kat }
         $kn = [ordered]@{ kina = $ki; engraved = $ek; stone = $es; abyss = $ap; at = "$kat"; pat = "$pat" }
+        if ($null -ne $ik) { $kn.ik = $ik; $kn.iat = "$(Get-Prop $node 'IntegratedKinaObservedAt')" }
       }
       # 각성전 티켓 (Awakening.Base / Bonus / ObservedAt) - 계정 공유, 사이트가 가장 최근 값을 씀
       $aw = $null
@@ -193,7 +195,7 @@ function Sync-Once($file, [switch]$Force) {
     }
     Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  키나 {5}  각성 {6}  주간 {7}  @ {8}" -f $r.Name, $k, $r.Value, $r.Bonus,
       $(if ($r.Nm) { "{0}(+{1})" -f $r.Nm.base, $r.Nm.bonus } else { "-" }),
-      $(if ($r.Kn) { "{0} / 각인 {1} / 강화석 {2} / 어비스 {3}" -f $r.Kn.kina, $r.Kn.engraved, $r.Kn.stone, $r.Kn.abyss } else { "-" }),
+      $(if ($r.Kn) { "{0} / 각인 {1} / 통합 {2} / 강화석 {3} / 어비스 {4}" -f $r.Kn.kina, $r.Kn.engraved, $r.Kn.ik, $r.Kn.stone, $r.Kn.abyss } else { "-" }),
       $(if ($r.Aw) { "{0}(+{1})" -f $r.Aw.base, $r.Aw.bonus } else { "-" }),
       $(if ($r.Wk) { "상점 {0} / 제작 {1}" -f $r.Wk.shop.used, $r.Wk.craft.used } else { "-" }), $r.At)
   }

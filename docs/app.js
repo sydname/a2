@@ -41,8 +41,21 @@
     { key: "trial", label: "시련", dow: 3, hour: 5 },
   ];
   // 성역: NotMeter sanctuary-weekly.json 의 TicketId → 위 체크 칸. 이번 기간에 남은 횟수 0(또는 미터기에서 완료 체크)이면 자동 체크.
-  // 티켓 번호는 진단 리포트의 "성역 주간" 섹션에서 확인해서 채운다. 예: { rudra: [1001] }
+  // 번호를 확정하기 전까진 감지된 TicketId 를 작은 순으로 루드라·침식·무스펠·비탄(·시련) 에 배정 (종류 수가 4 또는 5 일 때만).
+  // 확정되면 SANCT_FIXED 에 직접 적는다. 예: { rudra: [1001] }
+  var SANCT_FIXED = null, SANCT_ORDER = ["rudra", "erosion", "muspel", "grief", "trial"];
   var SANCT_TICKETS = {};
+  function buildSanctMap(chars) {
+    if (SANCT_FIXED) { SANCT_TICKETS = SANCT_FIXED; return; }
+    var ids = {};
+    (chars || []).forEach(function (c) {
+      Object.keys(odeStored(c).sc || {}).forEach(function (k) { ids[k.replace(/^t/, "")] = 1; });
+    });
+    var list = Object.keys(ids).sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : 1); });
+    SANCT_TICKETS = {};
+    if (list.length === 4 || list.length === 5)
+      list.forEach(function (id, i) { SANCT_TICKETS[SANCT_ORDER[i]] = [id]; });
+  }
   // 계정 단위 주간 숙제 (캐릭터별 아님). Firebase checks/<기간>/account/<key>
   var ACCOUNT_FIELDS = [
     { key: "awaken", label: "각성전", dow: 3, hour: 5 },
@@ -547,7 +560,8 @@
         "오드는 <b>기본(+충전)</b> 표시, 칸을 눌러 수정. 기본 오드는 미터기 확인 후 02시부터 3시간마다 +15 로 추정(최대 840)하며, 확인 시각은 칸에 마우스를 올리면 보입니다. " +
         "<b>악몽</b>은 티켓(+추가 티켓), 매일 05시 +2 로 추정(최대 14 / 추가 최대 10). " +
         "<b>키나</b>(각인키나 제외, 각인키나는 재화 탭)는 NotMeter 가 마지막으로 감지한 값(자동, 정확한 값·시각은 마우스 오버). " +
-        "<b>각성전</b> 옆 숫자는 NotMeter 가 감지한 계정 각성전 티켓 n(+추가), n 이 0 이면 자동 체크.";
+        "<b>각성전</b> 옆 숫자는 NotMeter 가 감지한 계정 각성전 티켓 n(+추가), n 이 0 이면 자동 체크. " +
+          "<b>루드라·침식·무스펠·비탄</b>은 NotMeter 성역 남은 횟수가 0(또는 미터기 완료 체크)이면 자동 체크.";
     else if (tab === "bt")
       note.innerHTML = "돌파 단계는 공식 API 에서 매일 자동 갱신됩니다. 색: 0 회색 · 1 초록 · 2 파랑 · 3 주황 · 4 빨강 · 5 진한 검정.";
     else if (tab === "pot")
@@ -680,6 +694,7 @@
     var t = el("table", "grid");
     t.appendChild(makeCols(cols));
     var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
+    buildSanctMap(chars);
     var tb = el("tbody");
     chars.forEach(function (c) {
       var tr = el("tr", c.ok === false ? "stale" : "");
@@ -738,6 +753,7 @@
     var cols = [
       { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
       { label: "키나", cls: "num" }, { label: "각인키나", cls: "num", title: "캐릭터 전용 각인 키나" },
+      { label: "통합키나", cls: "num", title: "NotMeter 통합 키나" },
       { label: "강화석", cls: "num" }, { label: "어비스", cls: "num", title: "어비스 포인트" },
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크 · 수 05시 초기화" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · 수 05시 초기화" },
@@ -757,6 +773,8 @@
       };
       tr.appendChild(td(kinaFmt(kn.kina), "num kina", kinaTitle(s.kn, "kina")));
       tr.appendChild(td(kinaFmt(kn.engraved), "num kina", kinaTitle(s.kn, "engraved")));
+      tr.appendChild(td(kinaFmt(kn.ik), "num kina", kn.ik == null ? "NotMeter 미감지" :
+        N(kn.ik) + " 통합 키나" + (kn.iat ? " · 확인 " + fmtDateTime(kn.iat) + " (" + timeAgo(kn.iat) + ")" : "")));
       tr.appendChild(td(N(kn.stone), "num", pTitle(kn.stone, "강화석")));
       tr.appendChild(td(N(kn.abyss), "num", pTitle(kn.abyss, "어비스 포인트")));
       Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
@@ -772,6 +790,7 @@
     tot.appendChild(td("", "l cls"));
     tot.appendChild(td("<b>" + kinaFmt(sum.kina) + "</b>", "num kina", N(sum.kina) + " 키나"));
     tot.appendChild(td("<b>" + kinaFmt(sum.engraved) + "</b>", "num kina", N(sum.engraved) + " 각인 키나 (캐릭터 귀속)"));
+    tot.appendChild(td("", "num kina", "통합 키나는 계정 공유일 수 있어 합산 안 함"));
     tot.appendChild(td("<b>" + N(sum.stone) + "</b>", "num"));
     tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
     tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
