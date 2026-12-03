@@ -40,6 +40,9 @@
     { key: "grief", label: "비탄", dow: 3, hour: 5 },
     { key: "trial", label: "시련", dow: 3, hour: 5 },
   ];
+  // 성역: NotMeter sanctuary-weekly.json 의 TicketId → 위 체크 칸. 이번 기간에 남은 횟수 0(또는 미터기에서 완료 체크)이면 자동 체크.
+  // 티켓 번호는 진단 리포트의 "성역 주간" 섹션에서 확인해서 채운다. 예: { rudra: [1001] }
+  var SANCT_TICKETS = {};
   // 계정 단위 주간 숙제 (캐릭터별 아님). Firebase checks/<기간>/account/<key>
   var ACCOUNT_FIELDS = [
     { key: "awaken", label: "각성전", dow: 3, hour: 5 },
@@ -248,8 +251,8 @@
   }
   function odeNorm(v) {
     if (v == null || v === "") return null;
-    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null, kn: v.kn || null, aw: v.aw || null, wk: v.wk || null };
-    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null, kn: null, aw: null, wk: null };
+    if (typeof v === "object") return { base: v.base == null ? null : Number(v.base), bonus: v.bonus == null ? null : Number(v.bonus), at: v.at || null, nm: v.nm || null, kn: v.kn || null, aw: v.aw || null, wk: v.wk || null, sc: v.sc || null };
+    return isNaN(v) ? null : { base: Number(v), bonus: null, at: null, nm: null, kn: null, aw: null, wk: null, sc: null };
   }
   function odeStored(c) {
     var v = null;
@@ -259,7 +262,7 @@
       try { v = v ? JSON.parse(v) : null; } catch (e) { v = null; }
     }
     var m = STATE.manual[c.label];
-    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null, kn: null, aw: null, wk: null };
+    return odeNorm(v) || odeNorm(m && m.ode) || { base: null, bonus: null, at: null, nm: null, kn: null, aw: null, wk: null, sc: null };
   }
   function getOde(c) {
     var s = odeStored(c), t = odeTime(s.at), ticks = 0, base = s.base;
@@ -280,7 +283,7 @@
     return v;
   }
   function saveOde(c, s) {
-    var val = s.base == null && s.bonus == null && !s.nm && !s.kn && !s.aw && !s.wk ? null : s;
+    var val = s.base == null && s.bonus == null && !s.nm && !s.kn && !s.aw && !s.wk && !s.sc ? null : s;
     if (fbActive()) fbdb.ref("ode/" + c.key).set(val);
     else lsSet(odeKey(c.key), val ? JSON.stringify(val) : "");
   }
@@ -304,6 +307,17 @@
     (chars || []).forEach(function (c) {
       var a = odeStored(c).aw, t = a && odeTime(a.at);
       if (a && a.base != null && !isNaN(t) && t > bt) { best = a; bt = t; }
+    });
+    return best;
+  }
+  // 성역: ode/<캐릭터>.sc = { t<TicketId>: { rem, done, on, wk, at } }. 이번 기간 감지값만 사용.
+  function sanctOf(c, f) {
+    var ids = SANCT_TICKETS[f.key], sc = odeStored(c).sc;
+    if (!ids || !sc) return null;
+    var since = periodStartMs(f.dow, f.hour), best = null;
+    ids.forEach(function (id) {
+      var e = sc["t" + id], t = e && odeTime(e.at);
+      if (e && !isNaN(t) && t >= since && (!best || t > odeTime(best.at))) best = e;
     });
     return best;
   }
@@ -698,6 +712,13 @@
         var cb = el("input");
         cb.type = "checkbox";
         cb.checked = getCheck(c.key, f);
+        var sa = sanctOf(c, f);
+        if (sa) {
+          var auto = Number(sa.rem) === 0 || sa.done;
+          cell.title = f.label + " 남은 " + (sa.rem == null ? "?" : sa.rem) + (sa.done ? " · 미터기 완료 체크" : "") +
+            " · 확인 " + fmtDateTime(sa.at) + " (" + timeAgo(sa.at) + ")" + (auto ? " · 자동 체크" : "");
+          if (auto) { cb.checked = true; cb.disabled = true; }
+        }
         if (cb.checked) cell.classList.add("on");
         cb.addEventListener("change", function () {
           setCheck(c.key, f, cb.checked);

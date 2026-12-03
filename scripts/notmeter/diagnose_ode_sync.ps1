@@ -22,7 +22,7 @@ Add ("스크립트 폴더: {0}" -f $PSScriptRoot)
 
 Section "실행 중인 프로세스"
 $procs = Get-CimInstance Win32_Process -ErrorAction SilentlyContinue
-$sync = $procs | Where-Object { $_.CommandLine -match "notmeter_ode_sync\.ps1" -and $_.CommandLine -notmatch "DryRun" }
+$sync = $procs | Where-Object { $_.Name -match "^(powershell|pwsh)" -and $_.CommandLine -match "notmeter_ode_sync\.ps1" -and $_.CommandLine -notmatch "DryRun" }
 Add ("동기화 스크립트(감시 모드): {0}개" -f @($sync).Count)
 $sync | ForEach-Object { Add ("  PID {0} 시작 {1}" -f $_.ProcessId, $_.CreationDate) }
 $nm = $procs | Where-Object { $_.Name -match "NotMeter" }
@@ -51,39 +51,29 @@ foreach ($n in @("aether-energy.json", "abyss-corridors.json")) {
   if ($f) { Copy-Item $f.FullName (Join-Path $Dir $n) -Force }
 }
 
-Section "NotMeter 데이터 폴더 전체 (성역 등 다른 정보 찾기용 — JSON 은 키 이름만, 값은 안 올림)"
-function KeyPaths($node, $prefix, $acc, $depth) {
-  if ($depth -gt 6 -or $null -eq $node) { return }
-  if ($node -is [System.Collections.IEnumerable] -and $node -isnot [string]) {
-    $first = @($node) | Select-Object -First 1
-    if ($null -ne $first) { KeyPaths $first ($prefix + "[]") $acc ($depth + 1) }
-    return
-  }
-  if ($node -is [System.Management.Automation.PSCustomObject]) {
-    foreach ($p in $node.PSObject.Properties) {
-      $k = "$prefix.$($p.Name)"
-      if (-not $acc.Contains($k)) { $acc.Add($k) | Out-Null }
-      KeyPaths $p.Value $k $acc ($depth + 1)
-    }
-  }
-}
+Section "NotMeter 데이터 폴더 (최상위 파일만)"
 $nmDirs = New-Object System.Collections.Generic.List[string]
 foreach ($d in @($hits | ForEach-Object { $_.DirectoryName })) { if ($d) { $nmDirs.Add($d) } }
 if ($env:LOCALAPPDATA) { $nmDirs.Add((Join-Path $env:LOCALAPPDATA "Not4You-Meter")) }
-if ($env:APPDATA) { $nmDirs.Add((Join-Path $env:APPDATA "Not4You-Meter")) }
-$nmDirs = $nmDirs | Where-Object { Test-Path $_ } | Select-Object -Unique
+$nmDirs = @($nmDirs | Where-Object { Test-Path $_ } | Select-Object -Unique)
 foreach ($d in $nmDirs) {
   Add "  [$d]"
-  Get-ChildItem -Path $d -Recurse -Depth 3 -File -ErrorAction SilentlyContinue | Sort-Object FullName | ForEach-Object {
-    Add ("    {0}  {1:N0} bytes  수정 {2:yyyy-MM-dd HH:mm}" -f $_.FullName.Substring($d.Length), $_.Length, $_.LastWriteTime)
-    if ($_.Extension -eq ".json" -and $_.Length -lt 20MB) {
-      try {
-        $acc = New-Object System.Collections.Generic.List[string]
-        KeyPaths (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json) "" $acc 0
-        $acc | Select-Object -First 120 | ForEach-Object { Add ("        {0}" -f $_) }
-      } catch { Add "        (JSON 읽기 실패)" }
-    }
+  Get-ChildItem -Path $d -File -ErrorAction SilentlyContinue | Sort-Object Name | ForEach-Object {
+    Add ("    {0}  {1:N0} bytes  수정 {2:yyyy-MM-dd HH:mm}" -f $_.Name, $_.Length, $_.LastWriteTime)
   }
+}
+
+Section "성역 주간 (sanctuary-weekly.json, 최근 ObservedAt 순 40개)"
+$sf = $nmDirs | ForEach-Object { Join-Path $_ "sanctuary-weekly.json" } | Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $sf) { Add "  없음" } else {
+  Copy-Item $sf (Join-Path $Dir "sanctuary-weekly.json") -Force
+  try {
+    $arr = @(Get-Content $sf -Raw -Encoding UTF8 | ConvertFrom-Json)
+    Add ("  항목 {0}개, TicketId 종류: {1}" -f $arr.Count, ((@($arr | ForEach-Object { "$($_.TicketId)" }) | Sort-Object -Unique) -join ", "))
+    $arr | Sort-Object { "$($_.ObservedAt)" } -Descending | Select-Object -First 40 | ForEach-Object {
+      Add ("  {0,-8} 주 {1}  티켓 {2}  남음 {3}  완료 {4}  사용 {5}  @ {6}" -f $_.Character.Name, $_.Week, $_.TicketId, $_.BaseRemaining, $_.ManualCompleted, $_.Enabled, $_.ObservedAt)
+    }
+  } catch { Add "  읽기 실패: $($_.Exception.Message)" }
 }
 
 Section "네트워크"

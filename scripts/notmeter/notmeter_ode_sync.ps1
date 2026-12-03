@@ -140,6 +140,27 @@ function Get-CharKeys {
   return $map
 }
 
+# 성역 주간 (sanctuary-weekly.json): [{ Character{Name,ServerId}, Week, TicketId, BaseRemaining, ObservedAt, ManualCompleted, Enabled }]
+# 캐릭터별로 가장 최근 Week 의 항목만 → @{ "<이름>|<서버>" = { "t<TicketId>" = { rem, done, on, wk, at } } }
+function Get-Sanctuary($dir) {
+  $res = @{}
+  $f = Join-Path $dir "sanctuary-weekly.json"
+  if (-not (Test-Path $f)) { return $res }
+  try { $arr = @(Read-Json $f) } catch { Log "성역 파일 읽기 실패: $f"; return $res }
+  foreach ($g in ($arr | Where-Object { $_.Character -and $_.Character.Name } |
+                  Group-Object { "{0}|{1}" -f $_.Character.Name, $_.Character.ServerId })) {
+    # Week 형식을 몰라서(숫자/날짜) 가장 최근 ObservedAt 항목의 Week 를 이번 주로 본다
+    $wk = "$(($g.Group | Sort-Object { "$($_.ObservedAt)" } -Descending | Select-Object -First 1).Week)"
+    $m = [ordered]@{}
+    foreach ($e in ($g.Group | Where-Object { "$($_.Week)" -eq $wk } | Sort-Object { "$($_.ObservedAt)" })) {
+      # 키 앞에 t: 숫자 키만 있으면 Firebase 가 배열로 바꿔버림
+      $m["t$($e.TicketId)"] = [ordered]@{ rem = (Num $e.BaseRemaining); done = [bool]$e.ManualCompleted; on = [bool]$e.Enabled; wk = $wk; at = "$($e.ObservedAt)" }
+    }
+    if ($m.Count) { $res[$g.Name] = $m }
+  }
+  return $res
+}
+
 $script:LastPayload = $null
 
 function Sync-Once($file, [switch]$Force) {
@@ -150,6 +171,7 @@ function Sync-Once($file, [switch]$Force) {
   if ($recs.Count -eq 0) { Log "기록 없음 (필드 '$Field' 를 가진 캐릭터 레코드를 못 찾음)"; return }
 
   $keys = Get-CharKeys
+  $sanct = Get-Sanctuary (Split-Path $file)
   $body = [ordered]@{}
   foreach ($g in ($recs | Group-Object Name)) {
     $k = $keys[$g.Name]
@@ -164,6 +186,11 @@ function Sync-Once($file, [switch]$Force) {
     if ($r.Kn) { $body[$k].kn = $r.Kn }
     if ($r.Aw) { $body[$k].aw = $r.Aw }
     if ($r.Wk) { $body[$k].wk = $r.Wk }
+    $sc = $sanct["{0}|{1}" -f $r.Name, $server]
+    if ($sc) {
+      $body[$k].sc = $sc
+      Log ("  {0} 성역: {1}" -f $r.Name, (($sc.Keys | ForEach-Object { "{0}={1}{2}{3}" -f $_, $sc[$_].rem, $(if ($sc[$_].done) { "(완료)" } else { "" }), $(if (-not $sc[$_].on) { "(꺼짐)" } else { "" }) }) -join " "))
+    }
     Log ("  {0} ({1}) = {2}(+{3})  악몽 {4}  키나 {5}  각성 {6}  주간 {7}  @ {8}" -f $r.Name, $k, $r.Value, $r.Bonus,
       $(if ($r.Nm) { "{0}(+{1})" -f $r.Nm.base, $r.Nm.bonus } else { "-" }),
       $(if ($r.Kn) { "{0} / 각인 {1} / 강화석 {2} / 어비스 {3}" -f $r.Kn.kina, $r.Kn.engraved, $r.Kn.stone, $r.Kn.abyss } else { "-" }),
@@ -172,7 +199,7 @@ function Sync-Once($file, [switch]$Force) {
   }
   if ($body.Count -eq 0) { return }
 
-  $payload = $body | ConvertTo-Json -Compress -Depth 6
+  $payload = $body | ConvertTo-Json -Compress -Depth 8
   if ($DryRun) { Log "DryRun: PATCH $DbUrl/ode.json $payload"; return }
   if (-not $Force -and $payload -eq $script:LastPayload) { Log "변경 없음 - 업로드 생략"; return }
   Invoke-RestMethod -Method Patch -Uri "$DbUrl/ode.json" -ContentType "application/json; charset=utf-8" `
@@ -236,21 +263,24 @@ for ($i = 0; -not (Try-Sync $file -Force) -and $i -lt 20; $i++) { Start-Sleep -S
 
 # 감시 모드: 파일이 바뀌면 3초 모아서(연속 쓰기 대비) 업로드.
 # 임시파일→이름변경 방식 저장은 감시가 놓칠 수 있어 IntervalMinutes 마다 수정 시각도 확인.
-$fsw = New-Object IO.FileSystemWatcher (Split-Path $file), (Split-Path $file -Leaf)
+$watchNames = @((Split-Path $file -Leaf), "sanctuary-weekly.json")
+$sanctFile = Join-Path (Split-Path $file) "sanctuary-weekly.json"
+$fsw = New-Object IO.FileSystemWatcher (Split-Path $file), "*.json"
 $fsw.NotifyFilter = [IO.NotifyFilters]"LastWrite, Size, FileName"
 $fsw.EnableRaisingEvents = $true
-$lastWrite = (Get-Item $file).LastWriteTime
+function Stamp { "{0}|{1}" -f (Get-Item $file).LastWriteTime.Ticks, $(if (Test-Path $sanctFile) { (Get-Item $sanctFile).LastWriteTime.Ticks } else { 0 }) }
+$lastWrite = Stamp
 $nextPoll = (Get-Date).AddMinutes($IntervalMinutes)
 Log "감시 시작 (Ctrl+C 로 종료, $IntervalMinutes 분마다 확인)"
 while ($true) {
   $r = $fsw.WaitForChanged([IO.WatcherChangeTypes]::All, 30000)
-  $changed = -not $r.TimedOut
+  $changed = -not $r.TimedOut -and ($watchNames -contains $r.Name -or $watchNames -contains $r.OldName)
   if (-not $changed -and (Get-Date) -ge $nextPoll) {
     $nextPoll = (Get-Date).AddMinutes($IntervalMinutes)
-    try { $changed = (Get-Item $file).LastWriteTime -ne $lastWrite } catch {}
+    try { $changed = (Stamp) -ne $lastWrite } catch {}
   }
   if (-not $changed) { continue }
   Start-Sleep -Seconds 3
-  try { $lastWrite = (Get-Item $file).LastWriteTime } catch {}
+  try { $lastWrite = Stamp } catch {}
   Try-Sync $file | Out-Null
 }
