@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-04T22:13:49Z",
+ "generatedAt": "2026-12-05T22:02:38Z",
  "characters": [
   {
    "key": "2010-d7b11559c850",
@@ -16,8 +16,8 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 1121669,
-    "itemLevel": 6740,
+    "combatPower": 1124074,
+    "itemLevel": 6745,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188620645",
     "titleName": ""
    },
@@ -715,7 +715,7 @@
      "name": "계시의 아뮬렛",
      "grade": "Epic",
      "enchant": 20,
-     "exceed": 1,
+     "exceed": 2,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Item_Craft_Conversion_Crystal_L_lv6_01.png",
      "isArcana": false
     },
@@ -1893,18 +1893,28 @@
      "accessoryExceed": 45,
      "daevanionBasic": 586,
      "daevanionOpenNodes": 1093
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 1124074,
+     "itemLevel": 6745,
+     "weaponExceed": 10,
+     "armorExceed": 14,
+     "accessoryExceed": 45,
+     "daevanionBasic": 586,
+     "daevanionOpenNodes": 1093
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 1583,
-    "itemLevel": 18,
+    "sinceDate": "2026-12-05",
+    "combatPower": 2405,
+    "itemLevel": 5,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-04T22:13:22Z",
+   "updatedAt": "2026-12-05T22:02:10Z",
    "ok": true
   },
   {
@@ -1922,8 +1932,8 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "자유",
-    "combatPower": 838940,
-    "itemLevel": 6130,
+    "combatPower": 841927,
+    "itemLevel": 6144,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188725968",
     "titleName": "비탄의 설원이 익숙한"
    },
@@ -2191,9 +2201,9 @@
    "daevanion": {
     "openedBoards": 9,
     "totalBoards": 9,
-    "openNodeTotal": 1053,
+    "openNodeTotal": 1065,
     "nodeTotal": 1368,
-    "basic": 535,
+    "basic": 547,
     "arielle": 152,
     "markutan": 147,
     "yustiel": 152,
@@ -2239,9 +2249,9 @@
       "name": "루미엘",
       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Weapon_Sword_1H.png",
       "open": 1,
-      "openNodeCount": 39,
+      "openNodeCount": 51,
       "totalNodeCount": 152,
-      "openPercent": 26
+      "openPercent": 34
      },
      {
       "id": 25,
@@ -2803,26 +2813,26 @@
     }
    },
    "titles": {
-    "ownedCount": 399,
+    "ownedCount": 412,
     "totalCount": 490,
     "equipped": [
      {
       "category": "Defense",
       "name": "알트가르드의 성자",
       "grade": "Unique",
-      "ownedPercent": 82
+      "ownedPercent": 84
      },
      {
       "category": "Attack",
       "name": "천지창조",
       "grade": "Unique",
-      "ownedPercent": 81
+      "ownedPercent": 85
      },
      {
       "category": "Etc",
       "name": "아이고, 입을 옷이 없네",
       "grade": "Unique",
-      "ownedPercent": 81
+      "ownedPercent": 83
      }
     ]
    },
@@ -3799,18 +3809,28 @@
      "accessoryExceed": 38,
      "daevanionBasic": 535,
      "daevanionOpenNodes": 1053
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 841927,
+     "itemLevel": 6144,
+     "weaponExceed": 9,
+     "armorExceed": 0,
+     "accessoryExceed": 38,
+     "daevanionBasic": 547,
+     "daevanionOpenNodes": 1065
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 38154,
-    "itemLevel": 74,
+    "sinceDate": "2026-12-05",
+    "combatPower": 2987,
+    "itemLevel": 14,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
-    "daevanionBasic": 39
+    "daevanionBasic": 12
    },
-   "updatedAt": "2026-12-04T22:13:26Z",
+   "updatedAt": "2026-12-05T22:02:15Z",
    "ok": true
   },
   {
@@ -3823,12 +3843,12 @@
    "officialUrl": "https://aion2.plaync.com/ko-kr/characters/2010/kQPtxLHatRRnx5LcYGTP6Vs0HqoWRhyRA5fiC-6pzjs=",
    "profile": {
     "name": "잔열",
-    "level": 51,
+    "level": 52,
     "className": "검성",
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "자유",
-    "combatPower": 752148,
+    "combatPower": 752401,
     "itemLevel": 5842,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188716923",
     "titleName": "비탄의 설원에 다녀온"
@@ -4709,14 +4729,14 @@
     }
    },
    "titles": {
-    "ownedCount": 332,
+    "ownedCount": 337,
     "totalCount": 490,
     "equipped": [
      {
       "category": "Defense",
       "name": "알트가르드의 성자",
       "grade": "Unique",
-      "ownedPercent": 66
+      "ownedPercent": 68
      },
      {
       "category": "Attack",
@@ -4728,7 +4748,7 @@
       "category": "Etc",
       "name": "아이고, 입을 옷이 없네",
       "grade": "Unique",
-      "ownedPercent": 71
+      "ownedPercent": 72
      }
     ]
    },
@@ -5705,18 +5725,28 @@
      "accessoryExceed": 27,
      "daevanionBasic": 447,
      "daevanionOpenNodes": 948
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 752401,
+     "itemLevel": 5842,
+     "weaponExceed": 8,
+     "armorExceed": 0,
+     "accessoryExceed": 27,
+     "daevanionBasic": 447,
+     "daevanionOpenNodes": 948
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 278,
+    "sinceDate": "2026-12-05",
+    "combatPower": 253,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-04T22:13:31Z",
+   "updatedAt": "2026-12-05T22:02:20Z",
    "ok": true
   },
   {
@@ -5734,10 +5764,10 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 832549,
-    "itemLevel": 5987,
+    "combatPower": 842653,
+    "itemLevel": 6028,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188640042",
-    "titleName": "무스펠의 성배를 지배한"
+    "titleName": "비탄의 설원을 지배한"
    },
    "exceed": {
     "weapon": {
@@ -5946,16 +5976,22 @@
      "id": 18190000
     },
     {
+     "name": "폭풍의 주문",
+     "level": 25,
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_026.png",
+     "id": 18160000
+    },
+    {
+     "name": "차단의 권능",
+     "level": 25,
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_024.png",
+     "id": 18240000
+    },
+    {
      "name": "질풍의 권능",
      "level": 25,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_025.png",
      "id": 18250000
-    },
-    {
-     "name": "폭풍의 주문",
-     "level": 22,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_026.png",
-     "id": 18160000
     },
     {
      "name": "집중 방어",
@@ -5964,16 +6000,10 @@
      "id": 18140000
     },
     {
-     "name": "차단의 권능",
+     "name": "마르쿠탄의 분노",
      "level": 20,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_024.png",
-     "id": 18240000
-    },
-    {
-     "name": "쾌유의 손길",
-     "level": 20,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_017.png",
-     "id": 18170000
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_033.png",
+     "id": 18330000
     }
    ],
    "skills": {
@@ -6003,12 +6033,12 @@
    "daevanion": {
     "openedBoards": 9,
     "totalBoards": 9,
-    "openNodeTotal": 1015,
+    "openNodeTotal": 1024,
     "nodeTotal": 1368,
-    "basic": 557,
+    "basic": 561,
     "arielle": 152,
     "markutan": 152,
-    "yustiel": 110,
+    "yustiel": 115,
     "boards": [
      {
       "id": 81,
@@ -6024,18 +6054,18 @@
       "name": "지켈",
       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Weapon_Mace.png",
       "open": 1,
-      "openNodeCount": 107,
+      "openNodeCount": 108,
       "totalNodeCount": 152,
-      "openPercent": 70
+      "openPercent": 71
      },
      {
       "id": 83,
       "name": "바이젤",
       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Weapon_Sword_1H.png",
       "open": 1,
-      "openNodeCount": 118,
+      "openNodeCount": 121,
       "totalNodeCount": 152,
-      "openPercent": 78
+      "openPercent": 80
      },
      {
       "id": 84,
@@ -6087,9 +6117,9 @@
       "name": "유스티엘",
       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Weapon_Mace.png",
       "open": 1,
-      "openNodeCount": 110,
+      "openNodeCount": 115,
       "totalNodeCount": 152,
-      "openPercent": 72
+      "openPercent": 76
      }
     ]
    },
@@ -6433,7 +6463,7 @@
      "name": "계시의 아뮬렛",
      "grade": "Epic",
      "enchant": 20,
-     "exceed": 0,
+     "exceed": 5,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Item_Craft_Conversion_Crystal_L_lv6_01.png",
      "isArcana": false
     },
@@ -6594,10 +6624,10 @@
    ],
    "petwing": {
     "pet": {
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_Rumu_01.png",
-     "id": 1334,
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_Driznak_01.png",
+     "id": 1263,
      "level": 5,
-     "name": "루무"
+     "name": "드리즈낙"
     },
     "wing": {
      "enchantLevel": 10,
@@ -6615,14 +6645,14 @@
     }
    },
    "titles": {
-    "ownedCount": 368,
+    "ownedCount": 372,
     "totalCount": 490,
     "equipped": [
      {
       "category": "Attack",
       "name": "종족의 굴레를 벗다",
       "grade": "Unique",
-      "ownedPercent": 70
+      "ownedPercent": 71
      },
      {
       "category": "Etc",
@@ -6634,7 +6664,7 @@
       "category": "Defense",
       "name": "공간을 지배하는 자",
       "grade": "Unique",
-      "ownedPercent": 78
+      "ownedPercent": 79
      }
     ]
    },
@@ -7611,18 +7641,28 @@
      "accessoryExceed": 31,
      "daevanionBasic": 557,
      "daevanionOpenNodes": 1015
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 842653,
+     "itemLevel": 6028,
+     "weaponExceed": 10,
+     "armorExceed": 6,
+     "accessoryExceed": 31,
+     "daevanionBasic": 561,
+     "daevanionOpenNodes": 1024
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 2334,
-    "itemLevel": 5,
+    "sinceDate": "2026-12-05",
+    "combatPower": 10104,
+    "itemLevel": 41,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
-    "daevanionBasic": 0
+    "daevanionBasic": 4
    },
-   "updatedAt": "2026-12-04T22:13:35Z",
+   "updatedAt": "2026-12-05T22:02:26Z",
    "ok": true
   },
   {
@@ -7640,7 +7680,7 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 635377,
+    "combatPower": 635630,
     "itemLevel": 5080,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188785270",
     "titleName": "무스펠의 성배를 지배한"
@@ -9495,18 +9535,28 @@
      "accessoryExceed": 22,
      "daevanionBasic": 449,
      "daevanionOpenNodes": 853
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 635630,
+     "itemLevel": 5080,
+     "weaponExceed": 6,
+     "armorExceed": 9,
+     "accessoryExceed": 22,
+     "daevanionBasic": 449,
+     "daevanionOpenNodes": 853
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 0,
+    "sinceDate": "2026-12-05",
+    "combatPower": 253,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-04T22:13:39Z",
+   "updatedAt": "2026-12-05T22:02:30Z",
    "ok": true
   },
   {
@@ -9524,7 +9574,7 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "감자유",
-    "combatPower": 564850,
+    "combatPower": 565326,
     "itemLevel": 4947,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188628440",
     "titleName": "무스펠의 성배를 지배한"
@@ -9780,7 +9830,7 @@
     "원소 융합": 20,
     "충격 해제": 12,
     "정령 타격": 31,
-    "정령 보호": 16,
+    "정령 보호": 17,
     "정령 강림": 19,
     "침식": 15,
     "정령 회생": 16,
@@ -11379,18 +11429,28 @@
      "accessoryExceed": 10,
      "daevanionBasic": 446,
      "daevanionOpenNodes": 850
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 565326,
+     "itemLevel": 4947,
+     "weaponExceed": 6,
+     "armorExceed": 0,
+     "accessoryExceed": 10,
+     "daevanionBasic": 446,
+     "daevanionOpenNodes": 850
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
-    "combatPower": 0,
+    "sinceDate": "2026-12-05",
+    "combatPower": 476,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-04T22:13:43Z",
+   "updatedAt": "2026-12-05T22:02:34Z",
    "ok": true
   },
   {
@@ -13135,10 +13195,20 @@
      "accessoryExceed": 0,
      "daevanionBasic": 389,
      "daevanionOpenNodes": 670
+    },
+    {
+     "date": "2026-12-06",
+     "combatPower": 327694,
+     "itemLevel": 3659,
+     "weaponExceed": 0,
+     "armorExceed": 0,
+     "accessoryExceed": 0,
+     "daevanionBasic": 389,
+     "daevanionOpenNodes": 670
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-04",
+    "sinceDate": "2026-12-05",
     "combatPower": 0,
     "itemLevel": 0,
     "weaponExceed": 0,
@@ -13146,7 +13216,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-04T22:13:49Z",
+   "updatedAt": "2026-12-05T22:02:38Z",
    "ok": true
   }
  ]
