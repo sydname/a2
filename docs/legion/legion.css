@@ -114,3 +114,16 @@ table.grid col.note { width: 280px; }
 table.grid col.gub { width: 96px; }
 table.grid col.gub, table.grid col.age { width: 72px; }
 td.age .note-inp { width: 38px; }
+
+/* 모바일 화면 */
+body.mobile .wrap { padding: 14px 12px 28px; }
+body.mobile h1 { font-size: 20px; }
+table.mgrid { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; font-size: 14px; }
+table.mgrid th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--surface-2); padding: 9px 8px; cursor: pointer; white-space: nowrap; user-select: none; }
+table.mgrid th.on { color: var(--accent); }
+table.mgrid td { padding: 10px 8px; border-top: 1px solid var(--border); font-variant-numeric: tabular-nums; }
+table.mgrid .l { text-align: left; }
+table.mgrid .num { text-align: right; }
+table.mgrid td.nm a { color: var(--text); font-weight: 700; text-decoration: none; }
+.mfoot { font-size: 12px; color: var(--muted-2); text-align: center; margin-top: 12px; }
+.mfoot a { color: var(--accent); }

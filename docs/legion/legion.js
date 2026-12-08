@@ -352,8 +352,57 @@
     return t;
   }
 
+  // ---------- 모바일: 본캐만, 이름 · 직업 · 전투력 · 나이 (읽기 전용) ----------
+  // 폭 700px 이하면 자동, ?m 이면 강제, ?pc 면 PC 화면
+  var MOBILE = /[?&]m(=|&|$)/.test(location.search) ||
+    (!/[?&]pc(=|&|$)/.test(location.search) && window.matchMedia && matchMedia("(max-width: 700px)").matches);
+  var MSORT = (function () { try { return JSON.parse(localStorage.getItem("legion.msort")) || { k: "cp", dir: -1 }; } catch (e) { return { k: "cp", dir: -1 }; } })();
+  function renderMobile() {
+    var all = rows(), g = groups(all);
+    GROUPS = g;
+    document.body.classList.add("mobile");
+    document.getElementById("sub").textContent = "본캐 " + g.mains.length + "명 · 매일 00:30 갱신";
+    var mt = document.getElementById("modeToggle"); if (mt) mt.style.display = "none";
+    app.innerHTML = "";
+    var list = g.mains.slice().sort(function (a, b) {
+      var x = sortVal(a, MSORT.k), y = sortVal(b, MSORT.k);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      var c = typeof x === "string" ? x.localeCompare(y, "ko") : x - y;
+      return c * MSORT.dir || (Number(b.cp) || 0) - (Number(a.cp) || 0);
+    });
+    var t = el("table", "mgrid"), hr = el("tr");
+    [["이름", "name", "l"], ["직업", "className", "l"], ["전투력", "cp", "num"], ["나이", "age", "num"]].forEach(function (c) {
+      var on = MSORT.k === c[1];
+      var th = el("th", c[2] + (on ? " on" : ""), c[0] + (on ? (MSORT.dir > 0 ? " ▲" : " ▼") : ""));
+      th.addEventListener("click", function () {
+        MSORT = { k: c[1], dir: on ? -MSORT.dir : (c[1] === "cp" ? -1 : 1) };
+        try { localStorage.setItem("legion.msort", JSON.stringify(MSORT)); } catch (e) {}
+        renderMobile();
+      });
+      hr.appendChild(th);
+    });
+    var th0 = el("thead"); th0.appendChild(hr); t.appendChild(th0);
+    var tb = el("tbody");
+    list.forEach(function (m) {
+      var tr = el("tr");
+      tr.appendChild(td('<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.name) + "</a>", "l nm"));
+      tr.appendChild(td(esc(m.className || "–"), "l"));
+      tr.appendChild(td(N(m.cp), "num"));
+      var ag = ageOf(m);
+      tr.appendChild(td(ag == null ? "–" : String(ag), "num"));
+      tb.appendChild(tr);
+    });
+    t.appendChild(tb);
+    app.appendChild(t);
+    var f = el("p", "mfoot", '머리글을 누르면 정렬 · <a href="?pc">PC 화면</a>');
+    app.appendChild(f);
+  }
+
   function render() {
     if (!STATE.data) return;
+    if (MOBILE) return renderMobile();
     var all = rows(), g = groups(all), isMain = STATE.view === "main";
     GROUPS = g;
     var gen = STATE.data.generatedAt;
