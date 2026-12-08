@@ -63,12 +63,83 @@
       STATE.data = { generatedAt: d.generatedAt, members: Object.keys(d.members || {}).map(function (id) { var m = d.members[id]; m.id = id; return m; }) };
       STATE.fbOk = true;
       if (!v.data && !v.roster) { noAccess("이 링크에는 레기온 자료가 없습니다. 받은 링크를 다시 확인하세요."); return; }
+      logVisit();
       if (!document.querySelector(".note-inp:focus")) render();
     }, function () { STATE.fbOk = false; noAccess("레기온 자료를 읽을 수 없습니다. (관리자: Firebase 규칙에 legion 추가)"); });
   }
+  // 접속 기록 (관리자만 봄): legion_log/<키>/<push id>. Firebase 규칙상 쓰기만 되고 읽기는 막혀 있어
+  // 링크를 가진 사람도 기록을 볼 수 없다. 관리자는 Firebase 콘솔 또는 scripts/legion_visits.py 로 확인.
+  // 기기 번호는 이 브라우저에 저장된 무작위 값. ?me 로 한 번 열면 그 기기는 관리자 기기로 표시.
+  var LOGGED = false;
+  function logVisit() {
+    if (LOGGED || !fbdb) return;
+    LOGGED = true;
+    try {
+      var dev = localStorage.getItem("legion.dev");
+      if (!dev) { dev = Math.random().toString(36).slice(2, 10); localStorage.setItem("legion.dev", dev); }
+      if (/[?&]me(=|&|$)/.test(location.search)) localStorage.setItem("legion.owner", "1");
+      var ua = navigator.userAgent || "";
+      var os = /Android/i.test(ua) ? "Android" : /iPhone|iPad|iPod/i.test(ua) ? "iOS" : /Windows/i.test(ua) ? "Windows" :
+        /Mac OS X/i.test(ua) ? "Mac" : /Linux/i.test(ua) ? "Linux" : "기타";
+      var br = /SamsungBrowser/i.test(ua) ? "삼성인터넷" : /KAKAOTALK/i.test(ua) ? "카카오톡" : /NAVER/i.test(ua) ? "네이버앱" :
+        /Edg\//i.test(ua) ? "Edge" : /Whale/i.test(ua) ? "Whale" : /Firefox/i.test(ua) ? "Firefox" :
+        /CriOS|Chrome/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "기타";
+      var rec = { k: "v", t: new Date().toISOString(), dev: dev, os: os, br: br, mob: !!MOBILE, w: screen.width || 0 };
+      if (WHO) rec.who = WHO;
+      if (localStorage.getItem("legion.owner")) rec.owner = true;
+      fbdb.ref("legion_log/" + KEY).push(rec).catch(function () {});
+    } catch (e) {}
+  }
   function fbSet(path, val) {
     if (!fbdb) return;
-    fbdb.ref("legion/" + KEY + "/" + path).set(val).catch(function (e) { alert("저장 실패: " + (e && e.message)); });
+    if (!WHO) { alert("위쪽에 이름을 먼저 입력해 주세요. (수정 기록에 남습니다)"); render(); return; }
+    var parts = path.split("/"), kind = parts[0], id = parts[1];
+    var old = STATE.fb[kind] ? STATE.fb[kind][id] : undefined;
+    fbdb.ref("legion/" + KEY + "/" + path).set(val).then(function () { logEdit(kind, id, old, val); })
+      .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
+  }
+  // 수정 기록 (관리자만 봄): 누가(입력한 이름 + 기기 번호) 언제 무엇을 무엇에서 무엇으로
+  function logEdit(kind, id, oldV, newV) {
+    try {
+      var short = function (v) { return v == null ? null : (typeof v === "object" ? (v.name || v.url || JSON.stringify(v)) : String(v)).slice(0, 120); };
+      var m = ((STATE.data || {}).members || []).filter(function (x) { return x.id === id; })[0];
+      var nm = m ? m.name : (newV && newV.name) || (oldV && oldV.name) || "";
+      fbdb.ref("legion_log/" + KEY).push({
+        k: "e", t: new Date().toISOString(), dev: localStorage.getItem("legion.dev") || "?", who: WHO,
+        f: kind, id: id || "", nm: String(nm).slice(0, 40), o: short(oldV), n: short(newV),
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  // 이름: 처음 한 번 입력, 이 브라우저에 기억. 수정 기록·접속 기록에 함께 남음 (본인이 적는 이름)
+  var WHO = (function () { try { return localStorage.getItem("legion.who") || ""; } catch (e) { return ""; } })();
+  function whoBox() {
+    var box = el("div", "who-ask");
+    box.innerHTML = "<b>이름(닉네임)을 입력해 주세요.</b> 구분·나이·특이사항을 고치면 누가 고쳤는지 기록에 남습니다. 이 브라우저에 한 번만 입력하면 됩니다.";
+    var f = el("form"), i = el("input"), b = el("button", "", "확인");
+    i.placeholder = "예: 감자밍"; i.maxLength = 20;
+    f.appendChild(i); f.appendChild(b);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = i.value.trim();
+      if (!v) return;
+      WHO = v;
+      try { localStorage.setItem("legion.who", v); } catch (x) {}
+      if (fbdb) fbdb.ref("legion_log/" + KEY).push({ k: "n", t: new Date().toISOString(), dev: localStorage.getItem("legion.dev") || "?", who: v }).catch(function () {});
+      render();
+    });
+    box.appendChild(f);
+    return box;
+  }
+  function whoLine() {
+    var sp = el("span", "who-now", " · " + esc(WHO) + " ");
+    var c = el("a", "", "이름 변경"); c.href = "#";
+    c.addEventListener("click", function (e) {
+      e.preventDefault();
+      WHO = ""; try { localStorage.removeItem("legion.who"); } catch (x) {}
+      render();
+    });
+    sp.appendChild(c);
+    return sp;
   }
 
   // ---------- 데이터 ----------
@@ -259,7 +330,7 @@
     var c = td("", cls), inp = el("input", "note-inp");
     inp.value = STATE.fb[kind][m.id] == null ? "" : String(STATE.fb[kind][m.id]);
     inp.placeholder = STATE.fbOk === false ? "(저장 불가)" : String(hint || "");
-    inp.disabled = !STATE.fbOk;
+    inp.disabled = !STATE.fbOk || !WHO;
     inp.maxLength = max;
     if (kind === "age") inp.inputMode = "numeric";
     inp.addEventListener("change", function () { fbSet(kind + "/" + m.id, inp.value.trim() || null); });
@@ -365,6 +436,7 @@
     document.getElementById("sub").textContent = "본캐 " + g.mains.length + "명 · 매일 00:30 갱신";
     var mt = document.getElementById("modeToggle"); if (mt) mt.style.display = "none";
     app.innerHTML = "";
+    if (!WHO) app.appendChild(whoBox()); else document.getElementById("sub").appendChild(whoLine());
     var list = g.mains.slice().sort(function (a, b) {
       var x = sortVal(a, MSORT.k), y = sortVal(b, MSORT.k);
       if (x == null && y == null) return 0;
@@ -409,6 +481,7 @@
     var gen = STATE.data.generatedAt;
     document.getElementById("sub").textContent = "공식 캐릭터정보실에서 매일 00:30(KST) 자동 수집" + (gen ? " · 마지막 " + fmtDT(gen) : "");
     app.innerHTML = "";
+    if (!WHO) app.appendChild(whoBox()); else document.getElementById("sub").appendChild(whoLine());
     if (STATE.fbOk === false)
       app.appendChild(el("div", "warn", "저장할 수 없습니다. (Firebase 연결 문제)"));
     if (STATE.mode === "edit") app.appendChild(adminBox());
