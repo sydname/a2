@@ -11,3 +11,6 @@ scripts/party/*.log
 /legion/
 legion_members.*
 레기온 인원*
+
+# 배포 설정·토큰·빌드 (scripts/deploy.py)
+/deploy/
