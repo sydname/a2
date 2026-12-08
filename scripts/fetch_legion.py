@@ -5,7 +5,11 @@
 
   legion/<키>/roster/<id>  명단 (scripts/legion_import.py 가 HTML 에서 올림)
   legion/<키>/add/<id>     페이지에서 추가      legion/<키>/del/<id>   페이지에서 삭제
-  legion/<키>/notes/<id>   특이사항 (페이지)      legion/<키>/data       이 스크립트 결과 {generatedAt, members{id:{...,hist}}}
+  legion/<키>/notes/<id>   구분 (페이지)          legion/<키>/data       이 스크립트 결과 {generatedAt, members{id:{...,hist}}}
+
+전투력·아이템레벨은 "최고 기록" 으로 관리: PvP 장비로 바꿔 끼면 낮게 보이므로, 관측값이 기존보다 낮으면 무시하고
+기존 최고값 유지. cp/ilv = 최고값, cpNow/ilvNow = 이번에 관측된 값, cpUp/ilvUp = 최고값이 마지막으로 오른 날 (KST).
+hist 의 값도 그날까지의 최고값 → 7일 변화량은 상승분만 나온다.
 
 비밀키: 환경변수 LEGION_KEY (GitHub Actions Secrets) 또는 legion/secret.key (로컬, git 제외).
 저장소가 Public 이라 Actions 로그도 공개 → 이름·수치는 출력하지 않는다 (--verbose 로컬 확인용).
@@ -121,6 +125,21 @@ def main():
             rec["className"] = rec["className"] or m.get("className")
             rec["ok"] = False
         hist = [h for h in (old.get("hist") or []) if h.get("d", "") >= cutoff and h.get("d") != today]
+        # 최고값 유지 (전투력·아이템레벨): 오늘 이전 기록 + 이전 값 중 최대. 낮게 관측되면 무시
+        for k, up in (("cp", "cpUp"), ("ilv", "ilvUp")):
+            nums = [n for n in [old.get(k)] + [h.get(k) for h in hist] if isinstance(n, (int, float))]
+            peak = max(nums) if nums else None
+            if rec.get("ok"):
+                now_v = rec.get(k)
+                rec[k + "Now"] = now_v
+                if peak is not None and (now_v is None or now_v < peak):
+                    rec[k] = peak
+                    rec[up] = old.get(up)
+                else:
+                    rec[up] = today if (peak is None or now_v > peak) else old.get(up)
+            else:
+                rec[k + "Now"] = old.get(k + "Now")
+                rec[up] = old.get(up)
         if rec.get("ok"):
             hist.append({"d": today, "ilv": rec.get("ilv"), "cp": rec.get("cp")})
         rec["hist"] = hist

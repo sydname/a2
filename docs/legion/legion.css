@@ -101,3 +101,16 @@ table.grid th.alts, table.grid td.alts { text-align: center; font-weight: 700; c
 table.grid col.alts { width: 76px; }
 td.alts .tg { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
 td.alts .tg:hover, td.alts .tg.on { background: var(--accent); color: #fff; }
+.pvp { color: var(--muted-2); font-weight: 700; margin-left: 1px; }
+table.grid col.age { width: 96px; }
+td.age { white-space: nowrap; }
+td.age .note-inp { width: 50px; }
+.agev { font-size: 11.5px; color: var(--muted); margin-left: 3px; font-variant-numeric: tabular-nums; }
+.stat-detail .dim { color: var(--muted-2); font-size: 12px; }
+.agev { font-size: 10px; color: var(--muted-2); margin-left: 2px; }
+table.grid col.gub { width: 76px; }
+table.grid col.tz { width: 130px; }
+table.grid col.note { width: 280px; }
+table.grid col.gub { width: 96px; }
+table.grid col.gub, table.grid col.age { width: 72px; }
+td.age .note-inp { width: 38px; }

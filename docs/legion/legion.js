@@ -13,7 +13,7 @@
     data: null, fb: { notes: {}, memo: {}, age: {}, tz: {}, add: {}, del: {} }, fbOk: null,
     mode: "view", q: "", cls: "", open: {},
     view: "main",   // 열 때마다 본캐 탭부터
-    csort: (function () { try { return localStorage.getItem("legion.csort") || "n"; } catch (e) { return "n"; } })(),
+    csort: (function () { try { return localStorage.getItem("legion.csort") || "cls"; } catch (e) { return "cls"; } })(),
     sort: (function () { try { return JSON.parse(localStorage.getItem("legion.sort")) || null; } catch (e) { return null; } })() || { k: "cp", dir: -1 },
   };
 
@@ -91,7 +91,7 @@
     if (k === "gub") return noteOf(m);
     if (k === "alts") return GROUPS && GROUPS.alts[m.id] ? GROUPS.alts[m.id].length : 0;
     if (k === "tz") return String(STATE.fb.tz[m.id] || "");
-    if (k === "age") { var ag = parseInt(STATE.fb.age[m.id], 10); return isNaN(ag) ? null : ag; }
+    if (k === "age") return ageOf(m);
     if (k === "name" || k === "className") return m[k] || "";
     return m[k] == null ? null : Number(m[k]);
   }
@@ -126,7 +126,7 @@
     function tip(a) { return "평균 아이템레벨 " + N(avg(a, "ilv")) + "\n평균 전투력 " + N(avg(a, "cp")); }
 
     var head = el("div", "stats-head"), st = el("div", "subtabs csort");
-    [["n", "인원순"], ["cls", "직업순"]].forEach(function (o) {
+    [["cls", "직업순"], ["n", "인원순"]].forEach(function (o) {
       var b = el("button", STATE.csort === o[0] ? "active" : "", o[1]);
       b.addEventListener("click", function () {
         STATE.csort = o[0];
@@ -164,7 +164,8 @@
     wrap.appendChild(el("div", "stat-detail",
       "<b>" + esc(STATE.cls && by[STATE.cls] ? STATE.cls : (label || "전체")) + " " + (STATE.cls && by[STATE.cls] ? by[STATE.cls].length : list.length) + "명</b>" +
       "<span>평균 아이템레벨 <b>" + N(avg(sel, "ilv")) + "</b></span>" +
-      "<span>평균 전투력 <b>" + N(avg(sel, "cp")) + "</b></span>"));
+      "<span>평균 전투력 <b>" + N(avg(sel, "cp")) + "</b></span>" +
+      (function () { var a = avgAge(STATE.cls && by[STATE.cls] ? by[STATE.cls] : list); return a ? "<span>평균 나이 <b>" + a.v.toFixed(1) + "세</b> (" + a.n + "명 입력)</span>" : '<span class="dim">평균 나이 — 출생년도 입력 시</span>'; })()));
     return wrap;
   }
 
@@ -230,6 +231,27 @@
   }
 
   var GROUPS = null;
+  // 나이: legion/<키>/age/<id> = 출생년도. 부캐는 본캐 값. 올해(KST) − 출생년도
+  function birthYear(m) {
+    var own = GROUPS && GROUPS.owner[m.id];
+    var raw = String(STATE.fb.age[m.id] || (own && STATE.fb.age[own]) || "").trim();
+    var y = parseInt(raw, 10);
+    var now = Number(kstDate(Date.now()).slice(0, 4));
+    // 두 자리: 94 → 1994, 01 → 2001 (올해 끝 두 자리 이하면 2000년대)
+    if (/^\d{1,2}$/.test(raw)) y = y <= now % 100 ? 2000 + y : 1900 + y;
+    return y >= 1900 && y <= now ? y : null;
+  }
+  function ageOf(m) { var y = birthYear(m); return y == null ? null : Number(kstDate(Date.now()).slice(0, 4)) - y; }
+  // 평균 나이: 사람 단위 (본캐+부캐는 한 사람으로)
+  function avgAge(list) {
+    var seen = {}, sum = 0, n = 0;
+    list.forEach(function (m) {
+      var pid = (GROUPS && GROUPS.owner[m.id]) || m.id, a = ageOf(m);
+      if (a == null || seen[pid]) return;
+      seen[pid] = 1; sum += a; n++;
+    });
+    return n ? { v: sum / n, n: n } : null;
+  }
   function hit(m, q) { return (m.name || "").indexOf(q) >= 0 || String(STATE.fb.memo[m.id] || "").indexOf(q) >= 0 || String(STATE.fb.tz[m.id] || "").indexOf(q) >= 0; }
   // 입력 칸 하나 (Firebase legion/<키>/<kind>/<id>). hint = 비었을 때 흐리게 보일 값
   function inputCell(kind, m, cls, max, hint) {
@@ -249,7 +271,7 @@
     var edit = STATE.mode === "edit";
     var cols = [
       ["", "rk"], ["이름", "l nm2", "name"]].concat(STATE.view === "main" ? [["부캐", "alts", "alts"]] : []).concat([["계급", "l gr", "grade"], ["직업", "l cls", "className"],
-      ["아이템레벨", "num", "ilv"], ["7일", "dl", "dIlv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["구분", "l gub", "gub"], ["나이", "age", "age"], ["시간대", "l tz", "tz"], ["특이사항", "l note"],
+      ["아이템레벨", "num", "ilv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["구분", "l gub", "gub"], ["나이", "age", "age"], ["시간대", "l tz", "tz"], ["특이사항", "l note"],
     ]);
     if (edit) cols.push(["", "act"]);
     var t = el("table", "grid");
@@ -300,13 +322,19 @@
       var gc = m.grade === "군단장" ? "g-lead" : m.grade === "엘리트장교" ? "g-elite" : "";
       tr.appendChild(td('<span class="' + gc + '">' + esc(m.grade || "–") + "</span>", "l gr"));
       tr.appendChild(td(esc(m.className || "–"), "l cls"));
-      tr.appendChild(td(N(m.ilv), "num"));
-      tr.appendChild(deltaTd(weekDelta(m, "ilv")));
-      tr.appendChild(td(N(m.cp), "num"));
+      var lowI = m.ilvNow != null && m.ilv != null && m.ilvNow < m.ilv;
+      tr.appendChild(td(N(m.ilv) + (lowI ? '<span class="pvp">*</span>' : ""), "num",
+        "최고 아이템레벨" + (lowI ? "\n최근 관측 " + N(m.ilvNow) + " — 다른 장비 착용 중, 최고값 유지" : "")));
+      var low = m.cpNow != null && m.cp != null && m.cpNow < m.cp;
+      tr.appendChild(td(N(m.cp) + (low ? '<span class="pvp">*</span>' : ""), "num",
+        "최고 전투력" + (m.cpUp ? " (" + m.cpUp + " 갱신)" : "") + (low ? "\n최근 관측 " + N(m.cpNow) + " — 다른 장비 착용 중, 최고값 유지" : "")));
       tr.appendChild(deltaTd(weekDelta(m, "cp")));
       var own = GROUPS && GROUPS.owner[m.id];   // 부캐면 본캐 id
       tr.appendChild(inputCell("notes", m, "l gub", 40, e.kind === "main" ? "본캐" : ""));
-      tr.appendChild(inputCell("age", m, "age", 3, own ? STATE.fb.age[own] || "" : ""));
+      var agc = inputCell("age", m, "age", 4, own ? STATE.fb.age[own] || "" : "출생년"), ag = ageOf(m);
+      agc.appendChild(el("span", "agev", ag == null ? "" : String(ag)));
+      agc.title = "출생년도 입력 (94 또는 1994) → 올해 기준 나이" + (own && !STATE.fb.age[m.id] ? "\n부캐: 본캐의 출생년도 사용" : "");
+      tr.appendChild(agc);
       tr.appendChild(inputCell("tz", m, "l tz", 30, own ? STATE.fb.tz[own] || "" : ""));
       tr.appendChild(inputCell("memo", m, "l note", 200, ""));
       if (edit) {
@@ -393,8 +421,8 @@
     }
     drawTable();
     app.appendChild(el("p", "tbl-note", isMain ?
-      "본캐 = 구분이 빈 캐릭터. 부캐는 구분에 본캐 이름을 적으면 그 본캐 아래로 묶입니다. 부캐 칸을 누르면 부캐 펼치기, 이름을 누르면 캐릭터정보실. 나이·시간대는 본캐에 적으면 부캐에도 흐리게 보입니다." :
-      "7일 = 일주일 전 수집값 대비 변화 (기록이 쌓이기 전엔 가장 오래된 기록 대비). 머리글을 누르면 정렬. 이름을 누르면 캐릭터정보실."));
+      "아이템레벨·전투력 = 최고값 (낮게 관측되면 무시, * 표시), 7일 = 전투력 상승분. 나이 칸엔 출생년도 입력. 본캐 = 구분이 빈 캐릭터. 부캐는 구분에 본캐 이름을 적으면 그 본캐 아래로 묶입니다. 부캐 칸을 누르면 부캐 펼치기, 이름을 누르면 캐릭터정보실. 나이·시간대는 본캐에 적으면 부캐에도 흐리게 보입니다." :
+      "아이템레벨·전투력 = 지금까지의 최고값 (PvP 장비 등으로 낮게 관측되면 무시, * 표시). 7일 = 일주일 전 대비 전투력 상승분 (기록이 쌓이기 전엔 가장 오래된 기록 대비). 머리글을 누르면 정렬. 이름을 누르면 캐릭터정보실."));
   }
 
   // 비밀키: #k=... → localStorage. 주소창에서 키는 지움 (화면 공유·캡처 때 노출 방지)
