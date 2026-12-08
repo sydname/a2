@@ -10,8 +10,9 @@
   var DAY_MS = 86400000;
 
   var STATE = {
-    data: null, fb: { notes: {}, add: {}, del: {} }, fbOk: null,
-    mode: "view", q: "", cls: "",
+    data: null, fb: { notes: {}, memo: {}, age: {}, tz: {}, add: {}, del: {} }, fbOk: null,
+    mode: "view", q: "", cls: "", open: {},
+    view: "main",   // 열 때마다 본캐 탭부터
     sort: (function () { try { return JSON.parse(localStorage.getItem("legion.sort")) || null; } catch (e) { return null; } })() || { k: "cp", dir: -1 },
   };
 
@@ -55,7 +56,8 @@
     fbdb = firebase.database();
     fbdb.ref("legion/" + KEY).on("value", function (s) {
       var v = s.val() || {};
-      STATE.fb = { notes: v.notes || {}, add: v.add || {}, del: v.del || {} };
+      // notes = 구분(본캐 이름), memo = 특이사항, age = 나이, tz = 시간대 (나이·시간대는 사람 단위: 부캐는 본캐 값을 흐리게 보여줌)
+      STATE.fb = { notes: v.notes || {}, memo: v.memo || {}, age: v.age || {}, tz: v.tz || {}, add: v.add || {}, del: v.del || {} };
       var d = v.data || { members: {} };
       STATE.data = { generatedAt: d.generatedAt, members: Object.keys(d.members || {}).map(function (id) { var m = d.members[id]; m.id = id; return m; }) };
       STATE.fbOk = true;
@@ -85,6 +87,9 @@
     if (k === "grade") return GRADE_ORDER[m.grade] != null ? GRADE_ORDER[m.grade] : 9;
     if (k === "dIlv") { var a = weekDelta(m, "ilv"); return a ? a.v : null; }
     if (k === "dCp") { var b = weekDelta(m, "cp"); return b ? b.v : null; }
+    if (k === "gub") return noteOf(m);
+    if (k === "tz") return String(STATE.fb.tz[m.id] || "");
+    if (k === "age") { var ag = parseInt(STATE.fb.age[m.id], 10); return isNaN(ag) ? null : ag; }
     if (k === "name" || k === "className") return m[k] || "";
     return m[k] == null ? null : Number(m[k]);
   }
@@ -109,20 +114,21 @@
     render();
   });
 
-  function statCards(list) {
+  function statCards(list, label) {
     var box = el("div", "stats");
     var got = list.filter(function (m) { return m.cp != null; });
     function avg(a, k) { return a.length ? a.reduce(function (s, m) { return s + Number(m[k] || 0); }, 0) / a.length : null; }
     var main = el("div", "stat main" + (STATE.cls ? "" : " on") + " cls");
-    main.innerHTML = '<div class="k">전체</div><div class="v">' + list.length + '명</div><div class="s">평균 아이템레벨 ' + N(avg(got, "ilv")) + "<br>평균 전투력 " + N(avg(got, "cp")) + "</div>";
+    main.innerHTML = '<div class="k">' + esc(label || "전체") + '</div><div class="v">' + list.length + "명</div>";
+    main.title = "평균 아이템레벨 " + N(avg(got, "ilv")) + "\n평균 전투력 " + N(avg(got, "cp"));
     main.addEventListener("click", function () { STATE.cls = ""; render(); });
     box.appendChild(main);
     var by = {};
     got.forEach(function (m) { (by[m.className || "?"] = by[m.className || "?"] || []).push(m); });
     Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a.localeCompare(b, "ko"); }).forEach(function (c) {
       var s = el("div", "stat cls" + (STATE.cls === c ? " on" : ""));
-      s.innerHTML = '<div class="k">' + esc(c) + '</div><div class="v">' + by[c].length + '명</div><div class="s">평균 아이템레벨 ' + N(avg(by[c], "ilv")) + "<br>평균 전투력 " + N(avg(by[c], "cp")) + "</div>";
-      s.title = "눌러서 " + c + " 만 보기";
+      s.innerHTML = '<div class="k">' + esc(c) + '</div><div class="v">' + by[c].length + "명</div>";
+      s.title = "평균 아이템레벨 " + N(avg(by[c], "ilv")) + "\n평균 전투력 " + N(avg(by[c], "cp")) + "\n눌러서 " + c + " 만 보기";
       s.addEventListener("click", function () { STATE.cls = STATE.cls === c ? "" : c; render(); });
       box.appendChild(s);
     });
@@ -168,11 +174,49 @@
     return box;
   }
 
-  function table(list) {
+  // 본캐/부캐: 특이사항이 비었으면 본캐, 특이사항 = 본캐 이름이면 그 본캐의 부캐.
+  // 정확히 같은 이름이 없으면 이름 일부가 겹치는 본캐가 딱 한 명일 때 그 본캐로 추정 (예: "감자" → 감자밍).
+  function noteOf(m) { return String(STATE.fb.notes[m.id] || "").trim(); }
+  function groups(all) {
+    var mains = all.filter(function (m) { return !noteOf(m); });
+    var byName = {}, alts = {}, loose = {}, orphans = [];
+    mains.forEach(function (m) { byName[m.name] = m; alts[m.id] = []; });
+    all.forEach(function (m) {
+      var n = noteOf(m);
+      if (!n) return;
+      var owner = byName[n];
+      if (!owner && n.length >= 2) {
+        var c = mains.filter(function (x) { return x.name && (x.name.indexOf(n) >= 0 || n.indexOf(x.name) >= 0); });
+        if (c.length === 1) { owner = c[0]; loose[m.id] = true; }
+      }
+      if (owner && owner.id !== m.id) alts[owner.id].push(m); else orphans.push(m);
+    });
+    var owner = {};
+    Object.keys(alts).forEach(function (mid) { alts[mid].forEach(function (a) { owner[a.id] = mid; }); });
+    return { mains: mains, alts: alts, loose: loose, orphans: orphans, owner: owner };
+  }
+
+  var GROUPS = null;
+  function hit(m, q) { return (m.name || "").indexOf(q) >= 0 || String(STATE.fb.memo[m.id] || "").indexOf(q) >= 0 || String(STATE.fb.tz[m.id] || "").indexOf(q) >= 0; }
+  // 입력 칸 하나 (Firebase legion/<키>/<kind>/<id>). hint = 비었을 때 흐리게 보일 값
+  function inputCell(kind, m, cls, max, hint) {
+    var c = td("", cls), inp = el("input", "note-inp");
+    inp.value = STATE.fb[kind][m.id] == null ? "" : String(STATE.fb[kind][m.id]);
+    inp.placeholder = STATE.fbOk === false ? "(저장 불가)" : String(hint || "");
+    inp.disabled = !STATE.fbOk;
+    inp.maxLength = max;
+    if (kind === "age") inp.inputMode = "numeric";
+    inp.addEventListener("change", function () { fbSet(kind + "/" + m.id, inp.value.trim() || null); });
+    c.appendChild(inp);
+    return c;
+  }
+
+  // entries: [{m, kind: "row"|"main"|"alt"|"head", rank, cnt, open, owner, loose, text}]
+  function table(entries) {
     var edit = STATE.mode === "edit";
     var cols = [
       ["", "rk"], ["이름", "l nm2", "name"], ["계급", "l gr", "grade"], ["직업", "l cls", "className"],
-      ["아이템레벨", "num", "ilv"], ["7일", "dl", "dIlv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["특이사항", "l note"],
+      ["아이템레벨", "num", "ilv"], ["7일", "dl", "dIlv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["구분", "l gub", "gub"], ["나이", "age", "age"], ["시간대", "l tz", "tz"], ["특이사항", "l note"],
     ];
     if (edit) cols.push(["", "act"]);
     var t = el("table", "grid");
@@ -184,7 +228,7 @@
       var on = c[2] && STATE.sort.k === c[2];
       var th = el("th", c[1] + (c[2] ? " sort" : "") + (on ? " on" : ""), esc(c[0]) + (on ? (STATE.sort.dir > 0 ? " ▲" : " ▼") : ""));
       if (c[2]) th.addEventListener("click", function () {
-        STATE.sort = { k: c[2], dir: STATE.sort.k === c[2] ? -STATE.sort.dir : (c[2] === "name" || c[2] === "grade" || c[2] === "className" ? 1 : -1) };
+        STATE.sort = { k: c[2], dir: STATE.sort.k === c[2] ? -STATE.sort.dir : (/^(name|grade|className|gub|tz|age)$/.test(c[2]) ? 1 : -1) };
         try { localStorage.setItem("legion.sort", JSON.stringify(STATE.sort)); } catch (e) {}
         render();
       });
@@ -192,11 +236,31 @@
     });
     var thead = el("thead"); thead.appendChild(hr); t.appendChild(thead);
     var tb = el("tbody");
-    list.forEach(function (m, i) {
-      var tr = el("tr", m.pending ? "pend" : m.ok === false ? "fail" : "");
-      tr.appendChild(td(String(i + 1), "rk"));
-      tr.appendChild(td('<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.name) + "</a>", "l nm2",
-        m.pending ? "추가됨 · 다음 수집 때 반영" : m.ok === false ? "최근 수집 실패 (이전 값 표시)" : (m.level ? "Lv." + m.level : "")));
+    var link = function (m, txt) { return '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(txt) + "</a>"; };
+    entries.forEach(function (e) {
+      if (e.kind === "head") {
+        var hr2 = el("tr", "grp-head"), h = td(e.text, "l");
+        h.colSpan = cols.length; hr2.appendChild(h); tb.appendChild(hr2); return;
+      }
+      var m = e.m;
+      var tr = el("tr", (m.pending ? "pend " : m.ok === false ? "fail " : "") + (e.kind === "alt" ? "alt" : e.kind === "main" ? "mainrow" : ""));
+      tr.appendChild(td(e.rank ? String(e.rank) : "", "rk"));
+      var tip = m.pending ? "추가됨 · 다음 수집 때 반영" : m.ok === false ? "최근 수집 실패 (이전 값 표시)" : (m.level ? "Lv." + m.level : "");
+      var nm = td("", "l nm2", tip);
+      if (e.kind === "main" && e.cnt) {
+        var b = el("button", "tg", (e.open ? "▾ " : "▸ ") + esc(m.name) + ' <span class="acnt">부캐 ' + e.cnt + "</span>");
+        b.title = "눌러서 부캐 " + (e.open ? "접기" : "보기");
+        b.addEventListener("click", function () { STATE.open[m.id] = !STATE.open[m.id]; render(); });
+        nm.appendChild(b);
+        nm.appendChild(el("a", "ext", "↗")).href = m.url;
+        nm.lastChild.target = "_blank"; nm.lastChild.rel = "noopener"; nm.lastChild.title = "캐릭터정보실";
+      } else if (e.kind === "alt") {
+        nm.innerHTML = '<span class="br">└</span> ' + link(m, m.name);
+        if (e.loose) nm.title = "구분 '" + noteOf(m) + "' → " + e.owner + " 로 추정";
+      } else {
+        nm.innerHTML = (e.kind === "main" ? '<span class="tg-sp"></span>' : "") + link(m, m.name);
+      }
+      tr.appendChild(nm);
       var gc = m.grade === "군단장" ? "g-lead" : m.grade === "엘리트장교" ? "g-elite" : "";
       tr.appendChild(td('<span class="' + gc + '">' + esc(m.grade || "–") + "</span>", "l gr"));
       tr.appendChild(td(esc(m.className || "–"), "l cls"));
@@ -204,13 +268,11 @@
       tr.appendChild(deltaTd(weekDelta(m, "ilv")));
       tr.appendChild(td(N(m.cp), "num"));
       tr.appendChild(deltaTd(weekDelta(m, "cp")));
-      var nc = td("", "l note"), inp = el("input", "note-inp");
-      inp.value = STATE.fb.notes[m.id] || "";
-      inp.placeholder = STATE.fbOk === false ? "(저장 불가)" : "";
-      inp.disabled = !STATE.fbOk;
-      inp.maxLength = 200;
-      inp.addEventListener("change", function () { fbSet("notes/" + m.id, inp.value.trim() || null); });
-      nc.appendChild(inp); tr.appendChild(nc);
+      var own = GROUPS && GROUPS.owner[m.id];   // 부캐면 본캐 id
+      tr.appendChild(inputCell("notes", m, "l gub", 40, e.kind === "main" ? "본캐" : ""));
+      tr.appendChild(inputCell("age", m, "age", 3, own ? STATE.fb.age[own] || "" : ""));
+      tr.appendChild(inputCell("tz", m, "l tz", 30, own ? STATE.fb.tz[own] || "" : ""));
+      tr.appendChild(inputCell("memo", m, "l note", 200, ""));
       if (edit) {
         var ac = td("", "act"), x = el("button", "xbtn", "삭제");
         x.addEventListener("click", function () {
@@ -228,32 +290,75 @@
 
   function render() {
     if (!STATE.data) return;
-    var all = rows();
+    var all = rows(), g = groups(all), isMain = STATE.view === "main";
+    GROUPS = g;
     var gen = STATE.data.generatedAt;
     document.getElementById("sub").textContent = "공식 캐릭터정보실에서 매일 00:30(KST) 자동 수집" + (gen ? " · 마지막 " + fmtDT(gen) : "");
     app.innerHTML = "";
     if (STATE.fbOk === false)
       app.appendChild(el("div", "warn", "저장할 수 없습니다. (Firebase 연결 문제)"));
     if (STATE.mode === "edit") app.appendChild(adminBox());
-    app.appendChild(statCards(all));
+
+    var vt = el("div", "subtabs vtabs");
+    [["main", "본캐 " + g.mains.length], ["all", "전체 " + all.length]].forEach(function (v) {
+      var b = el("button", STATE.view === v[0] ? "active" : "", esc(v[1]));
+      b.addEventListener("click", function () {
+        STATE.view = v[0];
+        render();
+      });
+      vt.appendChild(b);
+    });
+    app.appendChild(vt);
+    app.appendChild(statCards(isMain ? g.mains : all, isMain ? "본캐" : "전체"));
+
     var bar = el("div", "lg-bar"), q = el("input");
-    q.type = "search"; q.placeholder = "이름 · 특이사항 검색"; q.value = STATE.q;
+    q.type = "search"; q.placeholder = isMain ? "본캐·부캐 이름 · 특이사항 검색" : "이름 · 구분 · 특이사항 검색"; q.value = STATE.q;
     q.addEventListener("input", function () { STATE.q = q.value; drawTable(); });
     bar.appendChild(q);
     var cnt = el("span", "cnt"); bar.appendChild(cnt);
+    if (isMain) {
+      var anyOpen = g.mains.some(function (m) { return STATE.open[m.id]; });
+      var ob = el("button", "openall", anyOpen ? "모두 접기" : "모두 펼치기");
+      ob.addEventListener("click", function () {
+        STATE.open = {};
+        if (!anyOpen) g.mains.forEach(function (m) { STATE.open[m.id] = true; });
+        render();
+      });
+      bar.appendChild(ob);
+    }
     app.appendChild(bar);
     var scroll = el("div", "table-scroll"); app.appendChild(scroll);
+
     function drawTable() {
-      var qq = STATE.q.trim();
-      var list = sorted(all.filter(function (m) {
-        if (STATE.cls && m.className !== STATE.cls) return false;
-        return !qq || (m.name || "").indexOf(qq) >= 0 || (STATE.fb.notes[m.id] || "").indexOf(qq) >= 0;
-      }));
-      cnt.textContent = list.length + "명" + (STATE.cls ? " · " + STATE.cls : "");
-      scroll.innerHTML = ""; scroll.appendChild(table(list));
+      var qq = STATE.q.trim(), entries = [];
+      if (!isMain) {
+        sorted(all.filter(function (m) {
+          if (STATE.cls && m.className !== STATE.cls) return false;
+          return !qq || hit(m, qq) || noteOf(m).indexOf(qq) >= 0;
+        })).forEach(function (m, i) { entries.push({ m: m, kind: "row", rank: i + 1 }); });
+        cnt.textContent = entries.length + "명" + (STATE.cls ? " · " + STATE.cls : "");
+      } else {
+        var rank = 0, shownAlts = 0;
+        sorted(g.mains.filter(function (m) { return !STATE.cls || m.className === STATE.cls; })).forEach(function (m) {
+          var al = g.alts[m.id] || [];
+          var hitAlt = qq && al.some(function (a) { return hit(a, qq); });
+          if (qq && !hit(m, qq) && !hitAlt) return;
+          var open = !!STATE.open[m.id] || hitAlt;
+          entries.push({ m: m, kind: "main", rank: ++rank, cnt: al.length, open: open });
+          if (open) sorted(al).forEach(function (a) { shownAlts++; entries.push({ m: a, kind: "alt", owner: m.name, loose: g.loose[a.id] }); });
+        });
+        if (g.orphans.length && !STATE.cls && !qq) {
+          entries.push({ kind: "head", text: "본캐를 못 찾은 캐릭터 " + g.orphans.length + "명 — 구분에 본캐 이름을 정확히 적어 주세요" });
+          sorted(g.orphans).forEach(function (m) { entries.push({ m: m, kind: "row" }); });
+        }
+        cnt.textContent = "본캐 " + rank + "명" + (STATE.cls ? " · " + STATE.cls : "") + (shownAlts ? " · 부캐 " + shownAlts + "명 펼침" : "");
+      }
+      scroll.innerHTML = ""; scroll.appendChild(table(entries));
     }
     drawTable();
-    app.appendChild(el("p", "tbl-note", "7일 = 일주일 전 수집값 대비 변화 (기록이 쌓이기 전엔 가장 오래된 기록 대비). 머리글을 누르면 정렬. 이름을 누르면 캐릭터정보실."));
+    app.appendChild(el("p", "tbl-note", isMain ?
+      "본캐 = 구분이 빈 캐릭터. 부캐는 구분에 본캐 이름을 적으면 그 본캐 아래로 묶입니다. 본캐 이름을 누르면 부캐 펼치기, ↗ 는 캐릭터정보실. 나이·시간대는 본캐에 적으면 부캐에도 흐리게 보입니다." :
+      "7일 = 일주일 전 수집값 대비 변화 (기록이 쌓이기 전엔 가장 오래된 기록 대비). 머리글을 누르면 정렬. 이름을 누르면 캐릭터정보실."));
   }
 
   // 비밀키: #k=... → localStorage. 주소창에서 키는 지움 (화면 공유·캡처 때 노출 방지)
