@@ -7,10 +7,15 @@
   <meta name="description" content="NotMeter 연동 캐릭터 숙제·재화 관리" />
   <link rel="preconnect" href="https://www.gstatic.com" />
   <link rel="stylesheet" href="../style.css?v=38" />
-  <link rel="stylesheet" href="./party.css?v=7" />
+  <link rel="stylesheet" href="./party.css?v=9" />
 </head>
 <body>
   <div class="wrap">
+    <nav class="pnav">
+      <a href="../party/" class="on">🥔 캐릭터 관리</a>
+      <a href="../legion/" id="navLegion">🕊️ 자유 레기온 현황</a>
+    </nav>
+    <script>try { if (!localStorage.getItem("legion.key")) document.querySelector(".pnav").hidden = true; } catch (e) {}</script>
     <header class="top">
       <div>
         <h1>🥔 캐릭터 관리</h1>

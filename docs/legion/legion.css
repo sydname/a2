@@ -135,3 +135,10 @@ table.mgrid td.nm a { color: var(--text); font-weight: 700; text-decoration: non
 .who-ask button { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; border-radius: 8px; padding: 7px 16px; cursor: pointer; }
 .who-now { color: var(--muted); }
 .who-now a { color: var(--muted-2); font-size: 12px; }
+
+/* 페이지 메뉴 (캐릭터 관리 ↔ 레기온 현황). 레기온은 키가 있는 브라우저에서만 보임 */
+.pnav { display: flex; gap: 4px; margin: 0 0 12px; flex-wrap: wrap; }
+.pnav a { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; }
+.pnav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+.pnav a.on { color: var(--accent); background: var(--accent-soft); border-color: var(--border); }
+.pnav a[hidden] { display: none; }

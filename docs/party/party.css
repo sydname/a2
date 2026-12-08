@@ -62,3 +62,11 @@ table.grid td.trial { white-space: nowrap; }
   font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--surface); color: var(--text); cursor: pointer;
 }
 table.grid th.trial { text-align: center; }
+
+/* 페이지 메뉴 (캐릭터 관리 ↔ 레기온 현황). 레기온은 키가 있는 브라우저에서만 보임 */
+.pnav { display: flex; gap: 4px; margin: 0 0 12px; flex-wrap: wrap; }
+.pnav a { font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; padding: 5px 12px; border-radius: 999px; border: 1px solid transparent; }
+.pnav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
+.pnav a.on { color: var(--accent); background: var(--accent-soft); border-color: var(--border); }
+.pnav a[hidden] { display: none; }
+.pnav[hidden] { display: none; }
