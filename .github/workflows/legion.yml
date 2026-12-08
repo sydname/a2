@@ -1,0 +1,29 @@
+name: 레기온 현황 갱신
+
+# 매일 00:30 KST + 수동 실행.
+# 레기온 자료는 저장소에 커밋하지 않는다: 결과는 Firebase legion/<비밀키>/data 에만 저장.
+# 비밀키는 저장소 Settings → Secrets and variables → Actions 의 LEGION_KEY. 로그에는 인원수만 남는다.
+on:
+  schedule:
+    - cron: "30 15 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  legion:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 레기온원 수집 → Firebase
+        env:
+          LEGION_KEY: ${{ secrets.LEGION_KEY }}
+        run: |
+          if [ -z "$LEGION_KEY" ]; then echo "LEGION_KEY 시크릿이 없어 건너뜀"; exit 0; fi
+          python scripts/fetch_legion.py

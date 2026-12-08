@@ -1,0 +1,56 @@
+/* 레기온 현황 — ../style.css 위에 베이지 테마 + 추가분 (캐릭터 관리 페이지와 같은 톤) */
+:root {
+  --bg: #fffcf6; --surface: #ffffff; --surface-2: #f8f1e5;
+  --border: #e7dccb; --border-strong: #d6c7ae;
+  --text: #2e261f; --muted: #75685a; --muted-2: #a29482;
+  --accent: #8f6232; --accent-soft: #f5eadb;
+  --shadow: 0 1px 2px rgba(60,40,20,.05), 0 10px 26px rgba(60,40,20,.07);
+}
+.toggle { background: #fffcf6; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); padding: 10px 14px; }
+.stat .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+.stat .v { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.stat .s { font-size: 11.5px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+.stat.main { background: #fffcf6; }
+.stat.on { outline: 2px solid var(--accent); }
+.stat.cls { cursor: pointer; }
+
+.lg-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.lg-bar input[type=search] { border: 1px solid var(--border); border-radius: 8px; padding: 7px 12px; font: inherit; font-size: 13px; background: var(--surface); min-width: 200px; }
+.lg-bar .cnt { font-size: 12.5px; color: var(--muted); }
+
+table.grid col.rk { width: 40px; }
+table.grid col.nm2 { width: 150px; }
+table.grid col.gr { width: 84px; }
+table.grid col.dl { width: 86px; }
+table.grid col.note { width: 280px; }
+table.grid col.act { width: 44px; }
+table.grid thead th.sort { cursor: pointer; }
+table.grid thead th.sort.on { color: var(--accent); }
+table.grid td.rk { color: var(--muted-2); font-weight: 600; text-align: right; }
+table.grid td.nm2 a { color: var(--text); text-decoration: none; font-weight: 700; }
+table.grid td.nm2 a:hover { color: var(--accent); text-decoration: underline; }
+table.grid td.dl { font-size: 12px; font-weight: 600; }
+.up { color: var(--pos); } .down { color: var(--neg); } .zero { color: var(--muted-2); }
+.g-lead { color: var(--accent); font-weight: 800; }
+.g-elite { color: #6b7a2e; font-weight: 700; }
+table.grid td.note { padding: 4px 8px; text-align: left; }
+.note-inp { width: 100%; border: 1px solid transparent; border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 12.5px; background: transparent; color: var(--text); }
+.note-inp:hover { border-color: var(--border); }
+.note-inp:focus { outline: 2px solid var(--accent); background: #fffcf6; }
+table.grid tr.pend td { color: var(--muted-2); font-style: italic; }
+table.grid tr.fail td.nm2 a { color: var(--neg); }
+.xbtn { border: 1px solid var(--border); background: var(--surface); color: var(--neg); border-radius: 6px; font: inherit; font-size: 12px; padding: 2px 7px; cursor: pointer; }
+
+.admin { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; margin-bottom: 16px; font-size: 13px; }
+.admin h3 { margin: 0 0 8px; font-size: 14px; }
+.admin form { display: flex; flex-wrap: wrap; gap: 6px; }
+.admin input, .admin select { border: 1px solid var(--border); border-radius: 7px; padding: 6px 10px; font: inherit; font-size: 13px; background: #fffcf6; }
+.admin input.url { flex: 1 1 360px; }
+.admin button { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; border-radius: 7px; padding: 6px 14px; cursor: pointer; }
+.admin .hint { color: var(--muted); font-size: 12px; margin-top: 8px; line-height: 1.6; }
+.admin ul { margin: 6px 0 0; padding-left: 18px; }
+.admin li button { background: transparent; color: var(--accent); padding: 0 4px; font-weight: 600; }
+.warn { background: #fff4e0; color: #8a5300; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; margin-bottom: 12px; }

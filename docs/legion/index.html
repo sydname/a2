@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>🥔 레기온 현황</title>
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="stylesheet" href="../style.css?v=38" />
+  <link rel="stylesheet" href="./legion.css?v=1" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <h1>🥔 레기온 현황</h1>
+        <div class="sub" id="sub">공식 캐릭터정보실에서 매일 00:30(KST) 자동 수집</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="toggle" id="modeToggle">
+        <button data-mode="view" class="active">보기</button>
+        <button data-mode="edit">관리</button>
+      </div>
+    </header>
+    <main id="app"><div class="empty">불러오는 중…</div></main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="../firebase-config.js?v=31"></script>
+  <script src="./legion.js?v=1"></script>
+</body>
+</html>

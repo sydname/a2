@@ -6,3 +6,8 @@ NotMeter.zip
 scripts/notmeter/*.log
 scripts/party/party_config.txt
 scripts/party/*.log
+
+# 레기온 자료는 저장소에 올리지 않음 (Firebase legion/<비밀키>/ 에만)
+/legion/
+legion_members.*
+레기온 인원*
