@@ -19,6 +19,8 @@
     { key: "muspel", label: "무스펠", dow: 3, hour: 5 },
     { key: "grief", label: "비탄", dow: 3, hour: 5 },
   ];
+  // 시련: 미터기 데이터 없음 → 수동 체크(매주 초기화) + 단수 기록(4~24단, 초기화 안 됨, party/<사용자>/trial/<캐릭터>)
+  var TRIAL = { key: "trial", label: "시련", dow: 3, hour: 5 }, TRIAL_MIN = 4, TRIAL_MAX = 24;
   var ACCOUNT_FIELDS = [
     { key: "awaken", label: "각성전", dow: 3, hour: 5 },
     { key: "daily", label: "일일던전", dow: 3, hour: 5 },
@@ -169,12 +171,18 @@
     fbdb.ref("party/" + u + "/checks/" + periodKey(f) + "/" + who + "/" + f.key).set(on ? true : null)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
+  function trialGet(u, ck) { var v = ((STATE.party[u] || {}).trial || {})[ck]; return v == null ? null : Number(v); }
+  function trialSet(u, ck, v) {
+    if (DEMO) { var t = STATE.party[u].trial = STATE.party[u].trial || {}; t[ck] = v; render(); return; }
+    fbdb.ref("party/" + u + "/trial/" + ck).set(v == null ? null : v)
+      .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
+  }
   // 지난 기간의 수동 체크는 정리 (이번 기간 키만 남김)
   function pruneChecks(u) {
     var c = (STATE.party[u] || {}).checks;
     if (!c || DEMO) return;
     var keep = {};
-    SANCT_FIELDS.concat(ACCOUNT_FIELDS).forEach(function (f) { keep[periodKey(f)] = 1; });
+    SANCT_FIELDS.concat(ACCOUNT_FIELDS, [TRIAL]).forEach(function (f) { keep[periodKey(f)] = 1; });
     Object.keys(c).forEach(function (pk) { if (!keep[pk]) fbdb.ref("party/" + u + "/checks/" + pk).remove(); });
   }
 
@@ -275,6 +283,23 @@
   function nameTd(c) { return td('<span class="cn">' + esc(c.name) + "</span>", "l name", c.server ? "서버 " + c.server : ""); }
   function jobTd(c) { return td(esc(JOBS[c.job] || "–"), "l cls"); }
 
+  function trialCell(u, c) {
+    var cell = td("", "chk trial"), cb = el("input"), sel = el("select", "trial-sel");
+    cb.type = "checkbox";
+    cb.checked = chkGet(u, TRIAL, c._key);
+    cb.addEventListener("change", function () { chkSet(u, TRIAL, c._key, cb.checked); });
+    var cur = trialGet(u, c._key);
+    sel.appendChild(new Option("–단", ""));
+    for (var i = TRIAL_MIN; i <= TRIAL_MAX; i++) sel.appendChild(new Option(i + "단", String(i)));
+    sel.value = cur == null ? "" : String(cur);
+    sel.title = "시련 단수 (주간 초기화 안 됨)";
+    sel.addEventListener("change", function () { trialSet(u, c._key, sel.value === "" ? null : Number(sel.value)); });
+    if (cb.checked) cell.classList.add("on");
+    cell.appendChild(cb);
+    cell.appendChild(sel);
+    return cell;
+  }
+
   function contentTable(u, chars) {
     var round = null;
     chars.forEach(function (c) { if (c.cr && (!round || String(c.cr.start) > String(round.start))) round = c.cr; });
@@ -287,6 +312,7 @@
     SANCT_FIELDS.forEach(function (f) {
       cols.push({ label: f.label, cls: "chk", title: f.label + " · " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 남은 횟수 0 이면 자동 체크" });
     });
+    cols.push({ label: "체크 · 단수", cls: "trial", title: "시련 · 체크는 " + DOW_KO[TRIAL.dow] + " " + TRIAL.hour + "시(KST) 초기화 · 단수(" + TRIAL_MIN + "~" + TRIAL_MAX + ")는 유지" });
     CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: "회랑 " + a[1] + (round ? " · " + fmtDT(round.start) + " 회차" : "") });
     });
@@ -297,6 +323,7 @@
     var gr = el("tr", "grouprow");
     var g1 = el("th", ""); g1.colSpan = 6; gr.appendChild(g1);
     var g2 = el("th", "grp", "성역"); g2.colSpan = SANCT_FIELDS.length; gr.appendChild(g2);
+    var gt = el("th", "grp", "시련"); gr.appendChild(gt);
     var g3 = el("th", "grp", "회랑" + (round ? " · " + esc(fmtDT(round.start)) + " 회차" : "")); g3.colSpan = CORRIDORS.length; gr.appendChild(g3);
     thead.appendChild(gr);
     thead.appendChild(headerRow(cols));
@@ -328,6 +355,8 @@
         cell.appendChild(cb);
         tr.appendChild(cell);
       });
+
+      tr.appendChild(trialCell(u, c));
 
       // 회랑: 이 사용자의 최신 회차 기준. 캐릭터 기록이 그 회차가 아니면 미감지
       CORRIDORS.forEach(function (a) {
@@ -485,7 +514,7 @@
     note.innerHTML = STATE.tab === "cur" ?
       "값은 NotMeter 가 마지막으로 감지한 값입니다. 칸에 마우스를 올리면 감지 시각이 보입니다." :
       "자동 초기화(KST): <b>성역 · 각성전 · 일일던전</b> 수 05시. <b>성역</b>은 남은 횟수 0(또는 미터기 완료 체크)이면 자동 체크, " +
-      "<b>각성전</b>은 티켓 0 감지 시 자동 체크. <b>회랑</b>은 미터기가 감지한 최신 회차 기준 (✓ 입장 · – 미입장 · · 미감지). " +
+      "<b>각성전</b>은 티켓 0 감지 시 자동 체크. <b>시련</b>은 직접 체크(단수는 초기화 안 됨). <b>회랑</b>은 미터기가 감지한 최신 회차 기준 (✓ 입장 · – 미입장 · · 미감지). " +
       "오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다.";
     note.innerHTML += ' · 연동 프로그램: <a href="./party_sync.zip">party_sync.zip</a>';
     app.appendChild(note);

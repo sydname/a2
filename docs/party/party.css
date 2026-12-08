@@ -53,3 +53,12 @@ table.grid td.stale-v { color: var(--muted-2); }
 .who-f input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--surface-2); }
 .who-f input:focus { outline: 2px solid var(--accent); background: var(--surface); }
 .who-f button { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; padding: 0 18px; border-radius: 8px; cursor: pointer; }
+
+/* 시련: 체크 + 단수 선택 */
+table.grid col.trial { width: 104px; }
+table.grid td.trial { white-space: nowrap; }
+.trial-sel {
+  margin-left: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 2px;
+  font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--surface); color: var(--text); cursor: pointer;
+}
+table.grid th.trial { text-align: center; }
