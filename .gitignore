@@ -4,3 +4,5 @@ __pycache__/
 NotMeter.exe
 NotMeter.zip
 scripts/notmeter/*.log
+scripts/party/party_config.txt
+scripts/party/*.log
