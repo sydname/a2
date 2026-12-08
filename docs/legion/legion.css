@@ -84,3 +84,20 @@ table.grid td.gub, table.grid td.age, table.grid td.tz { padding: 4px 4px; }
 table.grid th.age, table.grid td.age .note-inp { text-align: center; }
 .note-inp::placeholder { color: var(--muted-2); opacity: .75; }
 .lg-bar input[type=search] { min-width: 270px; }
+
+/* 요약 칸 정렬 토글 · 고른 칸 평균 */
+.stats-wrap { margin-bottom: 18px; }
+.stats-wrap .stats { margin-bottom: 8px; }
+.stats-head { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+.csort { background: #fffcf6; }
+.csort button { font-size: 12px; padding: 4px 12px; }
+.stat-detail { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; font-size: 13px; color: var(--muted); padding: 8px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.stat-detail > b { color: var(--text); font-size: 14px; }
+.stat-detail span b { color: var(--text); font-variant-numeric: tabular-nums; }
+.stats-head { justify-content: space-between; align-items: center; }
+.stats-head .subtabs { margin-bottom: 0; }
+table.grid col.alts { width: 48px; }
+table.grid th.alts, table.grid td.alts { text-align: center; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+table.grid col.alts { width: 76px; }
+td.alts .tg { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; white-space: nowrap; }
+td.alts .tg:hover, td.alts .tg.on { background: var(--accent); color: #fff; }

@@ -13,6 +13,7 @@
     data: null, fb: { notes: {}, memo: {}, age: {}, tz: {}, add: {}, del: {} }, fbOk: null,
     mode: "view", q: "", cls: "", open: {},
     view: "main",   // 열 때마다 본캐 탭부터
+    csort: (function () { try { return localStorage.getItem("legion.csort") || "n"; } catch (e) { return "n"; } })(),
     sort: (function () { try { return JSON.parse(localStorage.getItem("legion.sort")) || null; } catch (e) { return null; } })() || { k: "cp", dir: -1 },
   };
 
@@ -88,6 +89,7 @@
     if (k === "dIlv") { var a = weekDelta(m, "ilv"); return a ? a.v : null; }
     if (k === "dCp") { var b = weekDelta(m, "cp"); return b ? b.v : null; }
     if (k === "gub") return noteOf(m);
+    if (k === "alts") return GROUPS && GROUPS.alts[m.id] ? GROUPS.alts[m.id].length : 0;
     if (k === "tz") return String(STATE.fb.tz[m.id] || "");
     if (k === "age") { var ag = parseInt(STATE.fb.age[m.id], 10); return isNaN(ag) ? null : ag; }
     if (k === "name" || k === "className") return m[k] || "";
@@ -114,25 +116,56 @@
     render();
   });
 
+  // 요약 칸: 본캐/전체 + 직업별. 평균은 마우스오버 + 고른 칸의 평균을 아래 줄에.
+  // 정렬: 인원순 / 직업순 (게임 직업 순서)
+  var CLASS_ORDER = ["검성", "수호성", "살성", "궁성", "마도성", "정령성", "치유성", "호법성", "권성"];
   function statCards(list, label) {
-    var box = el("div", "stats");
+    var wrap = el("div", "stats-wrap");
     var got = list.filter(function (m) { return m.cp != null; });
     function avg(a, k) { return a.length ? a.reduce(function (s, m) { return s + Number(m[k] || 0); }, 0) / a.length : null; }
+    function tip(a) { return "평균 아이템레벨 " + N(avg(a, "ilv")) + "\n평균 전투력 " + N(avg(a, "cp")); }
+
+    var head = el("div", "stats-head"), st = el("div", "subtabs csort");
+    [["n", "인원순"], ["cls", "직업순"]].forEach(function (o) {
+      var b = el("button", STATE.csort === o[0] ? "active" : "", o[1]);
+      b.addEventListener("click", function () {
+        STATE.csort = o[0];
+        try { localStorage.setItem("legion.csort", o[0]); } catch (e) {}
+        render();
+      });
+      st.appendChild(b);
+    });
+    head.appendChild(STATE.vtabs || el("span"));
+    head.appendChild(st);
+    wrap.appendChild(head);
+
+    var box = el("div", "stats");
     var main = el("div", "stat main" + (STATE.cls ? "" : " on") + " cls");
     main.innerHTML = '<div class="k">' + esc(label || "전체") + '</div><div class="v">' + list.length + "명</div>";
-    main.title = "평균 아이템레벨 " + N(avg(got, "ilv")) + "\n평균 전투력 " + N(avg(got, "cp"));
+    main.title = tip(got);
     main.addEventListener("click", function () { STATE.cls = ""; render(); });
     box.appendChild(main);
     var by = {};
     got.forEach(function (m) { (by[m.className || "?"] = by[m.className || "?"] || []).push(m); });
-    Object.keys(by).sort(function (a, b) { return by[b].length - by[a].length || a.localeCompare(b, "ko"); }).forEach(function (c) {
+    function ord(c) { var i = CLASS_ORDER.indexOf(c); return i < 0 ? 99 : i; }
+    var keys = Object.keys(by).sort(STATE.csort === "cls" ?
+      function (a, b) { return ord(a) - ord(b) || a.localeCompare(b, "ko"); } :
+      function (a, b) { return by[b].length - by[a].length || ord(a) - ord(b); });
+    keys.forEach(function (c) {
       var s = el("div", "stat cls" + (STATE.cls === c ? " on" : ""));
       s.innerHTML = '<div class="k">' + esc(c) + '</div><div class="v">' + by[c].length + "명</div>";
-      s.title = "평균 아이템레벨 " + N(avg(by[c], "ilv")) + "\n평균 전투력 " + N(avg(by[c], "cp")) + "\n눌러서 " + c + " 만 보기";
+      s.title = tip(by[c]) + "\n눌러서 " + c + " 만 보기";
       s.addEventListener("click", function () { STATE.cls = STATE.cls === c ? "" : c; render(); });
       box.appendChild(s);
     });
-    return box;
+    wrap.appendChild(box);
+
+    var sel = STATE.cls && by[STATE.cls] ? by[STATE.cls] : got;
+    wrap.appendChild(el("div", "stat-detail",
+      "<b>" + esc(STATE.cls && by[STATE.cls] ? STATE.cls : (label || "전체")) + " " + (STATE.cls && by[STATE.cls] ? by[STATE.cls].length : list.length) + "명</b>" +
+      "<span>평균 아이템레벨 <b>" + N(avg(sel, "ilv")) + "</b></span>" +
+      "<span>평균 전투력 <b>" + N(avg(sel, "cp")) + "</b></span>"));
+    return wrap;
   }
 
   function adminBox() {
@@ -215,9 +248,9 @@
   function table(entries) {
     var edit = STATE.mode === "edit";
     var cols = [
-      ["", "rk"], ["이름", "l nm2", "name"], ["계급", "l gr", "grade"], ["직업", "l cls", "className"],
+      ["", "rk"], ["이름", "l nm2", "name"]].concat(STATE.view === "main" ? [["부캐", "alts", "alts"]] : []).concat([["계급", "l gr", "grade"], ["직업", "l cls", "className"],
       ["아이템레벨", "num", "ilv"], ["7일", "dl", "dIlv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["구분", "l gub", "gub"], ["나이", "age", "age"], ["시간대", "l tz", "tz"], ["특이사항", "l note"],
-    ];
+    ]);
     if (edit) cols.push(["", "act"]);
     var t = el("table", "grid");
     var cg = el("colgroup");
@@ -247,20 +280,23 @@
       tr.appendChild(td(e.rank ? String(e.rank) : "", "rk"));
       var tip = m.pending ? "추가됨 · 다음 수집 때 반영" : m.ok === false ? "최근 수집 실패 (이전 값 표시)" : (m.level ? "Lv." + m.level : "");
       var nm = td("", "l nm2", tip);
-      if (e.kind === "main" && e.cnt) {
-        var b = el("button", "tg", (e.open ? "▾ " : "▸ ") + esc(m.name) + ' <span class="acnt">부캐 ' + e.cnt + "</span>");
-        b.title = "눌러서 부캐 " + (e.open ? "접기" : "보기");
-        b.addEventListener("click", function () { STATE.open[m.id] = !STATE.open[m.id]; render(); });
-        nm.appendChild(b);
-        nm.appendChild(el("a", "ext", "↗")).href = m.url;
-        nm.lastChild.target = "_blank"; nm.lastChild.rel = "noopener"; nm.lastChild.title = "캐릭터정보실";
-      } else if (e.kind === "alt") {
+      if (e.kind === "alt") {
         nm.innerHTML = '<span class="br">└</span> ' + link(m, m.name);
         if (e.loose) nm.title = "구분 '" + noteOf(m) + "' → " + e.owner + " 로 추정";
       } else {
-        nm.innerHTML = (e.kind === "main" ? '<span class="tg-sp"></span>' : "") + link(m, m.name);
+        nm.innerHTML = link(m, m.name);
       }
       tr.appendChild(nm);
+      if (STATE.view === "main") {
+        var ac2 = td("", "alts");
+        if (e.kind === "main" && e.cnt) {
+          var b = el("button", "tg" + (e.open ? " on" : ""), "부캐" + e.cnt + (e.open ? " ▾" : " ▸"));
+          b.title = "눌러서 부캐 " + (e.open ? "접기" : "보기");
+          b.addEventListener("click", function () { STATE.open[m.id] = !STATE.open[m.id]; render(); });
+          ac2.appendChild(b);
+        }
+        tr.appendChild(ac2);
+      }
       var gc = m.grade === "군단장" ? "g-lead" : m.grade === "엘리트장교" ? "g-elite" : "";
       tr.appendChild(td('<span class="' + gc + '">' + esc(m.grade || "–") + "</span>", "l gr"));
       tr.appendChild(td(esc(m.className || "–"), "l cls"));
@@ -308,7 +344,7 @@
       });
       vt.appendChild(b);
     });
-    app.appendChild(vt);
+    STATE.vtabs = vt;
     app.appendChild(statCards(isMain ? g.mains : all, isMain ? "본캐" : "전체"));
 
     var bar = el("div", "lg-bar"), q = el("input");
@@ -357,7 +393,7 @@
     }
     drawTable();
     app.appendChild(el("p", "tbl-note", isMain ?
-      "본캐 = 구분이 빈 캐릭터. 부캐는 구분에 본캐 이름을 적으면 그 본캐 아래로 묶입니다. 본캐 이름을 누르면 부캐 펼치기, ↗ 는 캐릭터정보실. 나이·시간대는 본캐에 적으면 부캐에도 흐리게 보입니다." :
+      "본캐 = 구분이 빈 캐릭터. 부캐는 구분에 본캐 이름을 적으면 그 본캐 아래로 묶입니다. 부캐 칸을 누르면 부캐 펼치기, 이름을 누르면 캐릭터정보실. 나이·시간대는 본캐에 적으면 부캐에도 흐리게 보입니다." :
       "7일 = 일주일 전 수집값 대비 변화 (기록이 쌓이기 전엔 가장 오래된 기록 대비). 머리글을 누르면 정렬. 이름을 누르면 캐릭터정보실."));
   }
 
