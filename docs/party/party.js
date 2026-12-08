@@ -1,4 +1,4 @@
-/* 레기온 공용 페이지 (NotMeter 연동 값만).
+/* 캐릭터 관리 페이지 (NotMeter 연동 값만).
    데이터: Firebase party/<사용자키>/
      name                 표시 이름 (스크립트 설정)
      status               { at, ok, code, msg, chars, ver, pc }  마지막 동기화 결과
@@ -388,14 +388,58 @@
     return t;
   }
 
+  // 기본: 내 캐릭터 이름을 입력하면 그 캐릭터가 있는 사용자 데이터만 보임 (이 브라우저에 기억).
+  // ?all 로 열면 전체 + 사용자 선택 버튼 (관리자용). 보안 장치가 아니라 화면 정리용.
+  var ALL = /[?&]all\b/.test(location.search);
+  (function () {   // ?me=캐릭터이름 → 기억 (링크로 나눠주기용)
+    var m = location.search.match(/[?&]me=([^&]*)/);
+    if (m) { try { lsSet("party.me", decodeURIComponent(m[1].replace(/\+/g, " ")).trim()); } catch (e) {} }
+  })();
+  function ownersOf(name) {
+    var n = String(name || "").trim();
+    if (!n) return [];
+    return usersOf().filter(function (u) { return charsOf(u).some(function (c) { return c.name === n; }); });
+  }
   function renderUsers(users) {
     userBar.innerHTML = "";
+    if (!ALL) {
+      var me = lsGet("party.me");
+      if (!me) return;
+      userBar.appendChild(el("span", "me-lbl", "<b>" + esc(me) + "</b> 의 캐릭터"));
+      var chg = el("button", "", "다른 캐릭터로");
+      chg.addEventListener("click", function () { lsSet("party.me", ""); render(); });
+      userBar.appendChild(chg);
+      return;
+    }
     if (users.length < 2) return;
     [["all", "전체"]].concat(users.map(function (u) { return [u, STATE.party[u].name || u]; })).forEach(function (x) {
       var b = el("button", STATE.user === x[0] ? "active" : "", esc(x[1]));
       b.addEventListener("click", function () { STATE.user = x[0]; lsSet("party.user", x[0]); render(); });
       userBar.appendChild(b);
     });
+  }
+  function askName(msg) {
+    var box = el("div", "who");
+    box.appendChild(el("div", "who-t", "내 캐릭터 이름을 입력하세요"));
+    box.appendChild(el("div", "who-s", msg || "NotMeter 에 잡힌 캐릭터 중 아무거나 하나. 이 브라우저에 기억됩니다."));
+    var f = el("form", "who-f"), inp = el("input"), b = el("button", "", "보기");
+    inp.type = "text"; inp.placeholder = "캐릭터 이름"; inp.autocomplete = "off";
+    f.appendChild(inp); f.appendChild(b);
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = inp.value.trim();
+      if (!v) return;
+      if (!ownersOf(v).length) { askFail(v); return; }
+      lsSet("party.me", v); render();
+    });
+    box.appendChild(f);
+    app.innerHTML = "";
+    if (DEMO) app.appendChild(el("div", "sync old demo-ban", "데모 화면 — 감자밍 · 데모검성 · 예시살성 중 하나를 입력해 보세요."));
+    app.appendChild(box);
+    setTimeout(function () { inp.focus(); }, 0);
+  }
+  function askFail(v) {
+    askName("'" + esc(v) + "' 캐릭터를 찾지 못했습니다. NotMeter 에서 감지된 이름 그대로 입력하세요. (동기화가 한 번은 되어야 함)");
   }
 
   function render() {
@@ -404,8 +448,16 @@
     });
     if (STATE.error) { userBar.innerHTML = ""; app.innerHTML = '<div class="err">' + STATE.error + "</div>"; return; }
     if (!STATE.party) return;
-    var users = usersOf();
-    if (STATE.user !== "all" && users.indexOf(STATE.user) < 0) STATE.user = "all";
+    var users = usersOf(), show;
+    if (ALL) {
+      if (STATE.user !== "all" && users.indexOf(STATE.user) < 0) STATE.user = "all";
+      show = users.filter(function (u) { return STATE.user === "all" || STATE.user === u; });
+    } else {
+      var me = lsGet("party.me");
+      if (!me) { renderUsers(users); askName(); return; }
+      show = ownersOf(me);
+      if (!show.length) { lsSet("party.me", ""); renderUsers(users); askFail(me); return; }
+    }
     renderUsers(users);
     if (!users.length) {
       app.innerHTML = '<div class="empty">아직 올라온 데이터가 없습니다. <a href="./party_sync.zip">party_sync.zip</a> 을 받아 setup.cmd 를 실행하세요.</div>';
@@ -414,7 +466,7 @@
     buildSanctMap();
     app.innerHTML = "";
     if (DEMO) app.appendChild(el("div", "sync old demo-ban", "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
-    users.filter(function (u) { return STATE.user === "all" || STATE.user === u; }).forEach(function (u) {
+    show.forEach(function (u) {
       pruneChecks(u);
       var chars = charsOf(u);
       var sec = el("section", "usec");

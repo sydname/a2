@@ -25,3 +25,14 @@ table.grid td.ro { color: var(--text); }
 table.grid td.ro .bn { color: var(--muted-2); font-weight: 500; }
 table.grid td.stale-v { color: var(--muted-2); }
 .demo-ban { display: block; margin-bottom: 14px; padding: 8px 12px; }
+
+/* 내 캐릭터 이름 입력 */
+.users .me-lbl { align-self: center; font-size: 14px; color: var(--muted); margin-right: 4px; }
+.users .me-lbl b { color: var(--text); }
+.who { max-width: 420px; margin: 40px auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 24px; }
+.who-t { font-size: 16px; font-weight: 800; margin-bottom: 4px; }
+.who-s { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
+.who-f { display: flex; gap: 8px; }
+.who-f input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--surface-2); }
+.who-f input:focus { outline: 2px solid var(--accent); background: #fff; }
+.who-f button { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; padding: 0 18px; border-radius: 8px; cursor: pointer; }
