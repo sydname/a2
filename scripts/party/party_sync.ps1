@@ -24,6 +24,7 @@ param(
   [switch]$Setup,
   [switch]$InstallStartup,
   [int]$IntervalMinutes = 5,
+  [string]$OutFile,
   [string]$DbUrl = "https://a2-tracker-default-rtdb.asia-southeast1.firebasedatabase.app"
 )
 
@@ -31,6 +32,7 @@ $Version = "1"
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $LogFile = Join-Path $PSScriptRoot "party_sync.log"
+$script:DateKind = (Get-Command ConvertFrom-Json).Parameters.ContainsKey("DateKind")
 $ConfFile = Join-Path $PSScriptRoot "party_config.txt"
 
 function Log($msg) {
@@ -99,7 +101,12 @@ function Find-AetherFile {
 function Read-Json($file) {
   # NotMeter 가 쓰는 도중이면 잠겨있을 수 있어 몇 번 재시도
   for ($i = 0; $i -lt 5; $i++) {
-    try { return (Get-Content -Path $file -Raw -Encoding UTF8 | ConvertFrom-Json) }
+    # PowerShell 7 은 날짜 문자열을 DateTime 으로 바꿔버림 → 문자열 그대로 (5.1 은 원래 문자열)
+    try {
+      $raw = Get-Content -Path $file -Raw -Encoding UTF8
+      if ($script:DateKind) { return ($raw | ConvertFrom-Json -DateKind String) }
+      return ($raw | ConvertFrom-Json)
+    }
     catch { Start-Sleep -Milliseconds 500 }
   }
   Fail "E11" "JSON 읽기 실패: $file"
@@ -254,6 +261,7 @@ function Sync-Once($conf, [switch]$Force) {
       $(if ($c.cr) { $c.cr.start } else { "-" }))
   }
   $payload = $body | ConvertTo-Json -Compress -Depth 10
+  if ($OutFile) { [IO.File]::WriteAllText($OutFile, $payload, (New-Object Text.UTF8Encoding $false)); Log "저장: $OutFile" }
   if ($DryRun) { Log ("DryRun: PATCH party/{0}/chars ({1} bytes, {2}명)" -f $conf.key, $payload.Length, $body.Count); return }
   if (-not $Force -and $payload -eq $script:LastPayload) { Log "변경 없음 - 업로드 생략"; return }
   Fb "PATCH" "$($conf.key)/chars" $body | Out-Null

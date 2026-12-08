@@ -30,7 +30,7 @@
   ];
 
   var STATE = {
-    tab: lsGet("party.tab") || "content",
+    tab: (location.search.match(/[?&]tab=(content|cur)\b/) || [])[1] || lsGet("party.tab") || "content",
     user: lsGet("party.user") || "all",
     party: null,       // Firebase party 전체
     error: null,
@@ -133,7 +133,15 @@
 
   // ---------- Firebase ----------
   var FB_CFG = window.AION2_FIREBASE || null, fbdb = null;
+  // ?demo 로 열면 Firebase 대신 demo.json (체크는 이 화면에서만 바뀌고 저장 안 됨)
+  var DEMO = /[?&]demo\b/.test(location.search);
+  function demoInit() {
+    fetch("./demo.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+      STATE.party = d; render();
+    }).catch(function (e) { STATE.error = "demo.json 을 못 읽음: " + esc(e.message); render(); });
+  }
   function fbInit() {
+    if (DEMO) { demoInit(); return; }
     if (!FB_CFG || !window.firebase || !FB_CFG.databaseURL) { STATE.error = "Firebase 설정 없음"; render(); return; }
     firebase.initializeApp(FB_CFG);
     fbdb = firebase.database();
@@ -153,13 +161,18 @@
     return !!(p[who] && p[who][f.key]);
   }
   function chkSet(u, f, who, on) {
+    if (DEMO) {
+      var c = STATE.party[u].checks = STATE.party[u].checks || {}, pk = periodKey(f);
+      c[pk] = c[pk] || {}; c[pk][who] = c[pk][who] || {}; c[pk][who][f.key] = on || null;
+      render(); return;
+    }
     fbdb.ref("party/" + u + "/checks/" + periodKey(f) + "/" + who + "/" + f.key).set(on ? true : null)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
   // 지난 기간의 수동 체크는 정리 (이번 기간 키만 남김)
   function pruneChecks(u) {
     var c = (STATE.party[u] || {}).checks;
-    if (!c) return;
+    if (!c || DEMO) return;
     var keep = {};
     SANCT_FIELDS.concat(ACCOUNT_FIELDS).forEach(function (f) { keep[periodKey(f)] = 1; });
     Object.keys(c).forEach(function (pk) { if (!keep[pk]) fbdb.ref("party/" + u + "/checks/" + pk).remove(); });
@@ -400,6 +413,7 @@
     }
     buildSanctMap();
     app.innerHTML = "";
+    if (DEMO) app.appendChild(el("div", "sync old demo-ban", "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
     users.filter(function (u) { return STATE.user === "all" || STATE.user === u; }).forEach(function (u) {
       pruneChecks(u);
       var chars = charsOf(u);

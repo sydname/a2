@@ -24,3 +24,4 @@ table.grid th.cr { text-align: center; padding-left: 2px; padding-right: 2px; }
 table.grid td.ro { color: var(--text); }
 table.grid td.ro .bn { color: var(--muted-2); font-weight: 500; }
 table.grid td.stale-v { color: var(--muted-2); }
+.demo-ban { display: block; margin-bottom: 14px; padding: 8px 12px; }
