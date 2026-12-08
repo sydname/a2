@@ -1,4 +1,19 @@
 /* 레기온 공용 페이지 — 기본 스타일은 ../style.css 를 그대로 쓰고 추가분만 */
+/* 베이지 테마: ../style.css 의 색 변수만 덮어씀 */
+:root {
+  --bg: #f3ece0;
+  --surface: #fffcf6;
+  --surface-2: #f8f1e5;
+  --border: #e7dccb;
+  --border-strong: #d6c7ae;
+  --text: #2e261f;
+  --muted: #75685a;
+  --muted-2: #a29482;
+  --accent: #8f6232;
+  --accent-soft: #f5eadb;
+  --shadow: 0 1px 2px rgba(60,40,20,.05), 0 10px 26px rgba(60,40,20,.07);
+}
+.who-f input:focus { background: var(--surface); }
 .users { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
 .users button {
   border: 1px solid var(--border); background: var(--surface); color: var(--muted);
@@ -34,5 +49,5 @@ table.grid td.stale-v { color: var(--muted-2); }
 .who-s { font-size: 12.5px; color: var(--muted); margin-bottom: 14px; }
 .who-f { display: flex; gap: 8px; }
 .who-f input { flex: 1; border: 1px solid var(--border); border-radius: 8px; padding: 9px 12px; font: inherit; font-size: 14px; background: var(--surface-2); }
-.who-f input:focus { outline: 2px solid var(--accent); background: #fff; }
+.who-f input:focus { outline: 2px solid var(--accent); background: var(--surface); }
 .who-f button { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 700; padding: 0 18px; border-radius: 8px; cursor: pointer; }
