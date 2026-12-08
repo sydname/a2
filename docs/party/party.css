@@ -1,8 +1,8 @@
 /* 레기온 공용 페이지 — 기본 스타일은 ../style.css 를 그대로 쓰고 추가분만 */
 /* 베이지 테마: ../style.css 의 색 변수만 덮어씀 */
 :root {
-  --bg: #f3ece0;
-  --surface: #fffcf6;
+  --bg: #fffcf6;
+  --surface: #ffffff;
   --surface-2: #f8f1e5;
   --border: #e7dccb;
   --border-strong: #d6c7ae;
@@ -14,6 +14,8 @@
   --shadow: 0 1px 2px rgba(60,40,20,.05), 0 10px 26px rgba(60,40,20,.07);
 }
 .who-f input:focus { background: var(--surface); }
+/* 계정 주간 · 컨텐츠/재화 토글은 이전 미색 유지 */
+.toggle, .acct-chk { background: #fffcf6; }
 .users { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 16px; }
 .users button {
   border: 1px solid var(--border); background: var(--surface); color: var(--muted);
