@@ -92,6 +92,7 @@
     if (k === "alts") return GROUPS && GROUPS.alts[m.id] ? GROUPS.alts[m.id].length : 0;
     if (k === "tz") return String(STATE.fb.tz[m.id] || "");
     if (k === "age") return ageOf(m);
+    if (k === "by") return birthYear(m);
     if (k === "name" || k === "className") return m[k] || "";
     return m[k] == null ? null : Number(m[k]);
   }
@@ -373,7 +374,7 @@
       return c * MSORT.dir || (Number(b.cp) || 0) - (Number(a.cp) || 0);
     });
     var t = el("table", "mgrid"), hr = el("tr");
-    [["이름", "name", "l"], ["직업", "className", "l"], ["전투력", "cp", "num"], ["나이", "age", "num"]].forEach(function (c) {
+    [["이름", "name", "l"], ["직업", "className", "l"], ["전투력", "cp", "num"], ["년생", "by", "num"]].forEach(function (c) {
       var on = MSORT.k === c[1];
       var th = el("th", c[2] + (on ? " on" : ""), c[0] + (on ? (MSORT.dir > 0 ? " ▲" : " ▼") : ""));
       th.addEventListener("click", function () {
@@ -390,8 +391,8 @@
       tr.appendChild(td('<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.name) + "</a>", "l nm"));
       tr.appendChild(td(esc(m.className || "–"), "l"));
       tr.appendChild(td(N(m.cp), "num"));
-      var ag = ageOf(m);
-      tr.appendChild(td(ag == null ? "–" : String(ag), "num"));
+      var by = birthYear(m);
+      tr.appendChild(td(by == null ? "–" : String(by).slice(2), "num", by == null ? "" : by + "년생 · " + ageOf(m) + "세"));
       tb.appendChild(tr);
     });
     t.appendChild(tb);
