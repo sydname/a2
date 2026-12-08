@@ -8,12 +8,12 @@
 
   준비 (한 번): Firebase 콘솔 → 프로젝트 설정 → 서비스 계정 → 데이터베이스 비밀번호 → 표시 → 복사
               → legion/db.secret 파일에 붙여넣기 (git 제외 폴더)
-  실행:        python3 scripts/legion_visits.py                     화면 (기기 / 수정 / 접속 탭, 60초마다 자동 갱신)
+  실행:        python3 scripts/legion_visits.py                     화면 (기기 / 수정 / 접속 탭, 처음만 전체를 받고 60초마다 새 기록만)
               python3 scripts/legion_visits.py --plain [--days 30] 글자로 한 번 출력 (기기별 요약 + 최근 수정)
               python3 scripts/legion_visits.py --edits [--days 30] 수정 기록 전체 (글자)
               python3 scripts/legion_visits.py --all               접속 한 건씩 전부 (글자)
 
-  화면 조작:   ←→ 또는 1 2 3 탭 · ↑↓ PgUp PgDn Home End 이동 · d 기간 · r 새로고침 · q 종료
+  화면 조작:   ←→ 또는 1 2 3 탭 · ↑↓ PgUp PgDn Home End 이동 · d 기간 · r 새 기록 · R 전체 다시 · q 종료
               기기 탭에서 고른 기기의 접속·수정 내역이 아래에 나온다.
 
 이름(who)은 본인이 페이지에서 입력한 값 (거짓일 수 있음). 기기 번호는 브라우저마다 무작위.
@@ -98,13 +98,28 @@ def tm(t):
     return t.strftime("%m/%d %H:%M")
 
 
-def load(key, secret, days):
-    url = "%s/legion_log/%s.json?auth=%s" % (fl.DB, key, urllib.parse.quote(secret))
+def fetch(key, secret, after=None):
+    """기록 받기. after(마지막 push 키)를 주면 그 뒤에 쌓인 것만 받는다 (push 키는 시간순)."""
+    q = {"auth": secret}
+    if after:
+        q["orderBy"] = '"$key"'
+        q["startAt"] = '"%s"' % after
+    url = "%s/legion_log/%s.json?%s" % (fl.DB, key, urllib.parse.urlencode(q))
     try:
         with urllib.request.urlopen(url, timeout=30) as r:
-            log = json.loads(r.read().decode("utf-8") or "null") or {}
+            return json.loads(r.read().decode("utf-8") or "null") or {}
     except urllib.error.HTTPError as e:
         raise RuntimeError("읽기 실패 (%s). legion/db.secret 의 데이터베이스 비밀번호를 확인하세요." % e.code)
+
+
+def last_key(log):
+    ks = [k for k in log if k.startswith("-")]  # push 키만 ('_ruletest' 같은 수동 키 제외)
+    return max(ks) if ks else None
+
+
+def load(key, secret, days, log=None):
+    if log is None:
+        log = fetch(key, secret)
     since = dt.datetime.now(KST) - dt.timedelta(days=days)
     ev = []
     for v in log.values():
@@ -197,17 +212,27 @@ class UI:
         self.top = [0, 0, 0]
         self.page = 10
         self.D = None
+        self.log = None
         self.err = ""
         self.last = 0
         self.refresh()
 
-    def refresh(self):
+    def refresh(self, full=False):
+        """처음(또는 full)만 전체를 받고, 이후엔 마지막 기록 뒤에 쌓인 것만 받아 합친다."""
         try:
-            self.D = load(self.key, self.secret, self.days)
+            if full or self.log is None:
+                self.log = fetch(self.key, self.secret)
+            else:
+                self.log.update(fetch(self.key, self.secret, last_key(self.log)))
+            self.rebuild()
             self.err = ""
         except Exception as e:  # noqa: BLE001
             self.err = str(e)
         self.last = time.time()
+
+    def rebuild(self):
+        if self.log is not None:
+            self.D = load(self.key, self.secret, self.days, self.log)
 
     def rows(self):
         if not self.D:
@@ -273,7 +298,7 @@ class UI:
             L.append((fit(" " + self.err, W), "err"))
         else:
             nxt = max(0, int(AUTO - (time.time() - self.last)))
-            L.append((fit(" ←→/1-3 탭   ↑↓ PgUp PgDn 이동   d 기간(%d일)   r 새로고침(%d초 뒤 자동)   q 종료"
+            L.append((fit(" ←→/1-3 탭   ↑↓ PgUp PgDn 이동   d 기간(%d일)   r 새 기록(%d초 뒤 자동)  R 전체   q 종료"
                           % (self.days, nxt), W), "foot"))
         return L[:H]
 
@@ -301,11 +326,13 @@ class UI:
             self.sel[t] = 0
         elif k in (curses.KEY_END, ord("G")):
             self.sel[t] = len(rows) - 1
-        elif k in (ord("r"), ord("R")):
+        elif k == ord("r"):
             self.refresh()
-        elif k in (ord("d"), ord("D")):
+        elif k == ord("R"):
+            self.refresh(full=True)
+        elif k in (ord("d"), ord("D")):  # 기간만 바꿈 — 다시 받지 않음
             self.days = DAYS[(DAYS.index(self.days) + 1) % len(DAYS)] if self.days in DAYS else 30
-            self.refresh()
+            self.rebuild()
         self.sel[t] = max(0, self.sel[t])
         return True
 
