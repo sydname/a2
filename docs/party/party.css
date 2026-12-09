@@ -56,6 +56,7 @@ table.grid td.stale-v { color: var(--muted-2); }
 
 /* 시련: 체크 + 단수 선택 */
 table.grid col.trial { width: 104px; }
+table.grid col.trial.trans { width: 92px; }
 table.grid td.trial { white-space: nowrap; }
 .trial-sel {
   margin-left: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 2px;
