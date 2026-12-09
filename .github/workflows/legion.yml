@@ -1,11 +1,11 @@
 name: 레기온 현황 갱신
 
-# 매일 00:30 KST + 수동 실행.
+# 매일 04:00 KST (05시 초기화 전, 전날 밤 플레이까지 반영) + 수동 실행.
 # 레기온 자료는 저장소에 커밋하지 않는다: 결과는 Firebase legion/<비밀키>/data 에만 저장.
 # 비밀키는 저장소 Settings → Secrets and variables → Actions 의 LEGION_KEY. 로그에는 인원수만 남는다.
 on:
   schedule:
-    - cron: "30 15 * * *"
+    - cron: "0 19 * * *"   # 19:00 UTC = 04:00 KST
   workflow_dispatch: {}
 
 permissions:

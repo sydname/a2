@@ -91,8 +91,10 @@ def main():
     log = (lambda *a: print(*a)) if args.verbose else (lambda *a: None)
 
     prev = (fb("GET", key, "data") or {}).get("members") or {}
-    today = (dt.datetime.utcnow() + dt.timedelta(hours=9)).strftime("%Y-%m-%d")
-    cutoff = (dt.datetime.utcnow() + dt.timedelta(hours=9) - dt.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
+    # 날짜는 게임 하루 기준 (KST 05시 초기화): 04시 수집분은 전날 밤까지 논 결과라 전날 날짜로 기록
+    gday = dt.datetime.utcnow() + dt.timedelta(hours=9) - dt.timedelta(hours=5)
+    today = gday.strftime("%Y-%m-%d")
+    cutoff = (gday - dt.timedelta(days=KEEP_DAYS)).strftime("%Y-%m-%d")
     members = roster(key)
     if not members:
         print("명단이 비어 있습니다 (legion_import.py 로 먼저 올리세요)", file=sys.stderr)

@@ -275,7 +275,7 @@
       box.appendChild(ul);
     }
     box.appendChild(el("div", "hint",
-      "추가·삭제는 바로 표에 반영되고, 아이템레벨·전투력은 <b>다음 자동 수집(매일 00:30)</b> 때 채워집니다. " +
+      "추가·삭제는 바로 표에 반영되고, 아이템레벨·전투력은 <b>다음 자동 수집(매일 04:00)</b> 때 채워집니다. " +
       "가입·탈퇴가 많을 때는 공식 레기온원 페이지를 Ctrl+S 로 저장해서 관리자에게 주면 명단을 한 번에 갱신합니다."));
     return box;
   }
@@ -433,7 +433,7 @@
     var all = rows(), g = groups(all);
     GROUPS = g;
     document.body.classList.add("mobile");
-    document.getElementById("sub").textContent = "본캐 " + g.mains.length + "명 · 매일 00:30 갱신";
+    document.getElementById("sub").textContent = "본캐 " + g.mains.length + "명 · 매일 04:00 갱신";
     var mt = document.getElementById("modeToggle"); if (mt) mt.style.display = "none";
     app.innerHTML = "";
     if (!WHO) app.appendChild(whoBox()); else document.getElementById("sub").appendChild(whoLine());
@@ -479,7 +479,7 @@
     var all = rows(), g = groups(all), isMain = STATE.view === "main";
     GROUPS = g;
     var gen = STATE.data.generatedAt;
-    document.getElementById("sub").textContent = "공식 캐릭터정보실에서 매일 00:30(KST) 자동 수집" + (gen ? " · 마지막 " + fmtDT(gen) : "");
+    document.getElementById("sub").textContent = "공식 캐릭터정보실에서 매일 04:00(KST) 자동 수집" + (gen ? " · 마지막 " + fmtDT(gen) : "");
     app.innerHTML = "";
     if (!WHO) app.appendChild(whoBox()); else document.getElementById("sub").appendChild(whoLine());
     if (STATE.fbOk === false)
