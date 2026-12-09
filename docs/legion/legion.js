@@ -14,7 +14,8 @@
     mode: "view", q: "", cls: "", open: {},
     view: "main",   // 열 때마다 본캐 탭부터
     // 가리기: "" 모두 보기 · "age" 나이만 · "info" 나이·시간대·특이사항 (화면 공유용, 이 브라우저에 기억)
-    hide: (function () { try { return localStorage.getItem("legion.hide") || ""; } catch (e) { return ""; } })(),
+    // 기본은 정보 가리기 — '모두 보기'를 누른 브라우저만 ""(빈 값)로 기억돼 펼쳐 보임
+    hide: (function () { try { var v = localStorage.getItem("legion.hide"); return v == null ? "info" : v; } catch (e) { return "info"; } })(),
     csort: (function () { try { return localStorage.getItem("legion.csort") || "cls"; } catch (e) { return "cls"; } })(),
     sort: (function () { try { return JSON.parse(localStorage.getItem("legion.sort")) || null; } catch (e) { return null; } })() || { k: "cp", dir: -1 },
   };
