@@ -142,3 +142,12 @@ table.mgrid td.nm a { color: var(--text); font-weight: 700; text-decoration: non
 .pnav a:hover { color: var(--text); background: var(--surface); border-color: var(--border); }
 .pnav a.on { color: var(--accent); background: var(--accent-soft); border-color: var(--border); }
 .pnav a[hidden] { display: none; }
+
+/* 가리기 토글 */
+.stats-right { display: flex; gap: 8px; align-items: center; }
+.hidetg { background: #fffcf6; }
+.hidetg button { font-size: 12px; padding: 4px 12px; }
+.hidetg.mhide { margin: 6px auto 0; width: fit-content; }
+/* 정보 가리기: 빈 오른쪽 없이 '구분' 열이 남는 폭을 채움 */
+table.grid.fill { width: 100%; }
+table.grid.fill col.gub { width: auto; }

@@ -13,6 +13,8 @@
     data: null, fb: { notes: {}, memo: {}, age: {}, tz: {}, add: {}, del: {} }, fbOk: null,
     mode: "view", q: "", cls: "", open: {},
     view: "main",   // 열 때마다 본캐 탭부터
+    // 가리기: "" 모두 보기 · "age" 나이만 · "info" 나이·시간대·특이사항 (화면 공유용, 이 브라우저에 기억)
+    hide: (function () { try { return localStorage.getItem("legion.hide") || ""; } catch (e) { return ""; } })(),
     csort: (function () { try { return localStorage.getItem("legion.csort") || "cls"; } catch (e) { return "cls"; } })(),
     sort: (function () { try { return JSON.parse(localStorage.getItem("legion.sort")) || null; } catch (e) { return null; } })() || { k: "cp", dir: -1 },
   };
@@ -24,6 +26,22 @@
     });
   }
   function N(n) { return (n == null || n === "" || isNaN(n)) ? "–" : Math.round(Number(n)).toLocaleString("ko-KR"); }
+  function hidAge() { return STATE.hide === "age" || STATE.hide === "info"; }
+  function hidInfo() { return STATE.hide === "info"; }
+  function hideToggle(rerender) {
+    var box = el("div", "subtabs hidetg");
+    [["", "모두 보기"], ["age", "나이 가리기"], ["info", "정보 가리기"]].forEach(function (o) {
+      var b = el("button", STATE.hide === o[0] ? "active" : "", o[1]);
+      if (o[0] === "info") b.title = "나이 · 시간대 · 특이사항 가리기";
+      b.addEventListener("click", function () {
+        STATE.hide = o[0];
+        try { localStorage.setItem("legion.hide", o[0]); } catch (e) {}
+        rerender();
+      });
+      box.appendChild(b);
+    });
+    return box;
+  }
   function td(html, cls, title) { var n = el("td", cls || "", html); if (title) n.title = title; return n; }
   function memberId(server, cid) { return (server + "_" + cid).replace(/[.#$\[\]\/]/g, "_"); }
   function kstDate(ms) { return new Date(ms + 9 * 3600000).toISOString().slice(0, 10); }
@@ -208,7 +226,10 @@
       st.appendChild(b);
     });
     head.appendChild(STATE.vtabs || el("span"));
-    head.appendChild(st);
+    var right = el("div", "stats-right");
+    right.appendChild(hideToggle(render));
+    right.appendChild(st);
+    head.appendChild(right);
     wrap.appendChild(head);
 
     var box = el("div", "stats");
@@ -237,7 +258,7 @@
       "<b>" + esc(STATE.cls && by[STATE.cls] ? STATE.cls : (label || "전체")) + " " + (STATE.cls && by[STATE.cls] ? by[STATE.cls].length : list.length) + "명</b>" +
       "<span>평균 아이템레벨 <b>" + N(avg(sel, "ilv")) + "</b></span>" +
       "<span>평균 전투력 <b>" + N(avg(sel, "cp")) + "</b></span>" +
-      (function () { var a = avgAge(STATE.cls && by[STATE.cls] ? by[STATE.cls] : list); return a ? "<span>평균 나이 <b>" + a.v.toFixed(1) + "세</b> (" + a.n + "명 입력)</span>" : '<span class="dim">평균 나이 — 출생년도 입력 시</span>'; })()));
+      (hidAge() ? "" : function () { var a = avgAge(STATE.cls && by[STATE.cls] ? by[STATE.cls] : list); return a ? "<span>평균 나이 <b>" + a.v.toFixed(1) + "세</b> (" + a.n + "명 입력)</span>" : '<span class="dim">평균 나이 — 출생년도 입력 시</span>'; }())));
     return wrap;
   }
 
@@ -344,9 +365,11 @@
     var cols = [
       ["", "rk"], ["이름", "l nm2", "name"]].concat(STATE.view === "main" ? [["부캐", "alts", "alts"]] : []).concat([["계급", "l gr", "grade"], ["직업", "l cls", "className"],
       ["아이템레벨", "num", "ilv"], ["전투력", "num", "cp"], ["7일", "dl", "dCp"], ["구분", "l gub", "gub"], ["나이", "age", "age"], ["시간대", "l tz", "tz"], ["특이사항", "l note"],
-    ]);
+    ]).filter(function (c) {
+      return !(hidAge() && c[1] === "age") && !(hidInfo() && (c[1] === "l tz" || c[1] === "l note"));
+    });
     if (edit) cols.push(["", "act"]);
-    var t = el("table", "grid");
+    var t = el("table", "grid" + (hidInfo() ? " fill" : ""));
     var cg = el("colgroup");
     cols.forEach(function (c) { cg.appendChild(el("col", c[1].replace(/^l /, ""))); });
     t.appendChild(cg);
@@ -406,9 +429,11 @@
       var agc = inputCell("age", m, "age", 4, own ? STATE.fb.age[own] || "" : "출생년"), ag = ageOf(m);
       agc.appendChild(el("span", "agev", ag == null ? "" : String(ag)));
       agc.title = "출생년도 입력 (94 또는 1994) → 올해 기준 나이" + (own && !STATE.fb.age[m.id] ? "\n부캐: 본캐의 출생년도 사용" : "");
-      tr.appendChild(agc);
-      tr.appendChild(inputCell("tz", m, "l tz", 30, own ? STATE.fb.tz[own] || "" : ""));
-      tr.appendChild(inputCell("memo", m, "l note", 200, ""));
+      if (!hidAge()) tr.appendChild(agc);
+      if (!hidInfo()) {
+        tr.appendChild(inputCell("tz", m, "l tz", 30, own ? STATE.fb.tz[own] || "" : ""));
+        tr.appendChild(inputCell("memo", m, "l note", 200, ""));
+      }
       if (edit) {
         var ac = td("", "act"), x = el("button", "xbtn", "삭제");
         x.addEventListener("click", function () {
@@ -446,7 +471,7 @@
       return c * MSORT.dir || (Number(b.cp) || 0) - (Number(a.cp) || 0);
     });
     var t = el("table", "mgrid"), hr = el("tr");
-    [["이름", "name", "l"], ["직업", "className", "l"], ["전투력", "cp", "num"], ["년생", "by", "num"]].forEach(function (c) {
+    [["이름", "name", "l"], ["직업", "className", "l"], ["전투력", "cp", "num"]].concat(hidAge() ? [] : [["년생", "by", "num"]]).forEach(function (c) {
       var on = MSORT.k === c[1];
       var th = el("th", c[2] + (on ? " on" : ""), c[0] + (on ? (MSORT.dir > 0 ? " ▲" : " ▼") : ""));
       th.addEventListener("click", function () {
@@ -464,13 +489,15 @@
       tr.appendChild(td(esc(m.className || "–"), "l"));
       tr.appendChild(td(N(m.cp), "num"));
       var by = birthYear(m);
-      tr.appendChild(td(by == null ? "–" : String(by).slice(2), "num", by == null ? "" : by + "년생 · " + ageOf(m) + "세"));
+      if (!hidAge()) tr.appendChild(td(by == null ? "–" : String(by).slice(2), "num", by == null ? "" : by + "년생 · " + ageOf(m) + "세"));
       tb.appendChild(tr);
     });
     t.appendChild(tb);
     app.appendChild(t);
     var f = el("p", "mfoot", '머리글을 누르면 정렬 · <a href="?pc">PC 화면</a>');
     app.appendChild(f);
+    var hb = hideToggle(renderMobile); hb.classList.add("mhide");
+    app.appendChild(hb);
   }
 
   function render() {

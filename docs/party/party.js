@@ -467,6 +467,9 @@
       lsSet("party.me", v); render();
     });
     box.appendChild(f);
+    box.appendChild(el("div", "who-dl",
+      '처음이신가요? 연동 프로그램 <a href="./party_sync.zip" download>party_sync.zip 받기</a> → 압축 풀고 <b>setup.cmd</b> 실행 · ' +
+      "NotMeter 가 켜진 PC 에서 한 번 동기화되면 위에 캐릭터 이름을 넣을 수 있습니다."));
     app.innerHTML = "";
     if (DEMO) app.appendChild(el("div", "sync old demo-ban", "데모 화면 — 감자밍 · 데모검성 · 예시살성 중 하나를 입력해 보세요."));
     app.appendChild(box);

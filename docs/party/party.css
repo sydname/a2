@@ -71,3 +71,8 @@ table.grid th.trial { text-align: center; }
 .pnav a.on { color: var(--accent); background: var(--accent-soft); border-color: var(--border); }
 .pnav a[hidden] { display: none; }
 .pnav[hidden] { display: none; }
+
+/* 첫 화면: 연동 프로그램 받기 */
+.who-dl { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.who-dl a { color: var(--accent); font-weight: 700; }
+.who-dl b { color: var(--text); }
