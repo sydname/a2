@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-10T03:57:05Z",
+ "generatedAt": "2026-12-10T05:20:11Z",
  "characters": [
   {
    "key": "2010-d7b11559c850",
@@ -1954,7 +1954,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-10T03:56:37Z",
+   "updatedAt": "2026-12-10T05:19:44Z",
    "ok": true
   },
   {
@@ -3910,7 +3910,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 2
    },
-   "updatedAt": "2026-12-10T03:56:43Z",
+   "updatedAt": "2026-12-10T05:19:48Z",
    "ok": true
   },
   {
@@ -5866,7 +5866,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 24
    },
-   "updatedAt": "2026-12-10T03:56:46Z",
+   "updatedAt": "2026-12-10T05:19:53Z",
    "ok": true
   },
   {
@@ -7822,7 +7822,7 @@
     "accessoryExceed": 1,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-10T03:56:50Z",
+   "updatedAt": "2026-12-10T05:19:57Z",
    "ok": true
   },
   {
@@ -9756,7 +9756,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-10T03:56:55Z",
+   "updatedAt": "2026-12-10T05:20:02Z",
    "ok": true
   },
   {
@@ -11701,7 +11701,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-10T03:57:00Z",
+   "updatedAt": "2026-12-10T05:20:06Z",
    "ok": true
   },
   {
@@ -13507,7 +13507,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-10T03:57:05Z",
+   "updatedAt": "2026-12-10T05:20:11Z",
    "ok": true
   }
  ]
