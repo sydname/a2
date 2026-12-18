@@ -421,7 +421,11 @@
       var imp = el("form", "sx-imp"), inp = el("input", "sx-inp imp"), dl = el("datalist"), go = el("button", "btn", "레기온에서 불러오기");
       inp.placeholder = "본캐 닉네임"; inp.setAttribute("list", "sxMains"); inp.autocomplete = "off";
       dl.id = "sxMains";
-      STATE.legion.mains.forEach(function (m) { if (!have[m.id]) { var o = el("option"); o.value = m.name; dl.appendChild(o); } });
+      // 선택지: 아직 안 넣었고, 전투력 800k 이상 부캐가 1명 이상 있는 본캐만
+      STATE.legion.mains.forEach(function (m) {
+        if (have[m.id] || !hasAlt(m)) return;
+        var o = el("option"); o.value = m.name; dl.appendChild(o);
+      });
       imp.appendChild(inp); imp.appendChild(dl); imp.appendChild(go);
       imp.addEventListener("submit", function (e) {
         e.preventDefault();
@@ -430,6 +434,7 @@
         if (!m) { alert("레기온 명단에 '" + q + "' 이(가) 없습니다."); return; }
         if (m.note && STATE.legion.byName[m.note]) m = STATE.legion.byName[m.note];   // 부캐 이름을 넣으면 본캐로
         if (have[m.id]) { alert(m.name + " 은(는) 이미 추가되어 있습니다."); return; }
+        if (!hasAlt(m) && !confirm(m.name + " 은(는) 전투력 " + fmtP(ALT_MIN) + " 이상 부캐가 없습니다. 본캐만 추가할까요?")) return;
         STATE.pick = m.id; render();
       });
       bar.appendChild(imp);
@@ -539,6 +544,7 @@
 
   // 레기온에서 불러오기: 본캐 + 전투력 기준(80만) 이상 부캐를 골라서 추가
   var ALT_MIN = 800000;
+  function hasAlt(m) { return m.alts.some(function (a) { return (a.cp || 0) >= ALT_MIN; }); }
   function pickBox(m) {
     var box = el("div", "sx-pick");
     var ok = m.alts.filter(function (a) { return (a.cp || 0) >= ALT_MIN; });
