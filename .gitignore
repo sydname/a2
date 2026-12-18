@@ -14,3 +14,8 @@ legion_members.*
 
 # 배포 설정·토큰·빌드 (scripts/deploy.py)
 /deploy/
+
+# 패킷 캡처 결과 (public 레포 — 세션 정보 포함 가능)
+scripts/capture/out/
+*.pcapng
+*.etl
