@@ -524,7 +524,7 @@
       "<h4>서버명 적는 법 (레기온원이 아닌 사람)</h4>" +
       "<p><b>플레이어명</b> 끝에 <code>[서버]</code> 를 붙이면, 그 사람 캐릭터 닉네임에 서버가 <b>자동으로</b> 붙습니다. 캐릭터 닉네임엔 이름만 적으면 돼요.</p>" +
       '<table class="sx-ex"><thead><tr><th></th><th>플레이어</th><th>본캐</th><th>부캐1</th><th>부캐2</th><th>편성표 · 복사 결과</th></tr></thead><tbody>' +
-      "<tr><td class=\"k\">① 레기온원</td><td>하늘</td><td>하늘방패</td><td>하늘이슬</td><td>하늘칼날</td><td>하늘방패, 하늘이슬, 하늘칼날</td></tr>" +
+      "<tr><td class=\"k\">① 레기온원</td><td>감자</td><td>감자</td><td>감자유</td><td>고구마유</td><td>감자, 감자유, 고구마유</td></tr>" +
       "<tr><td class=\"k\">② 다른 서버 사람</td><td>자유<em>[지켈]</em></td><td>자유마법</td><td>자유검</td><td>자유치유</td><td>자유마법<em>[지켈]</em>, 자유검<em>[지켈]</em>, 자유치유<em>[지켈]</em></td></tr>" +
       "<tr><td class=\"k\">③ 캐릭터마다 서버가 다름</td><td>자유<em>[지켈]</em></td><td>자유마법</td><td>자유검</td><td>자유치유<em>[하달]</em></td><td>자유마법<em>[지켈]</em>, 자유검<em>[지켈]</em>, 자유치유<em>[하달]</em></td></tr>" +
       "</tbody></table>" +
