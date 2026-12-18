@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>🏰 성역 본부 파티</title>
+  <link rel="preconnect" href="https://www.gstatic.com" />
+  <link rel="stylesheet" href="../style.css?v=38" />
+  <link rel="stylesheet" href="../legion/legion.css?v=16" />
+  <link rel="stylesheet" href="./sanct.css?v=1" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="pnav">
+      <a href="../party/">🥔 캐릭터 관리</a>
+      <a href="../legion/">🕊️ 자유 레기온 현황</a>
+      <a href="../sanct/" class="on">🏰 성역 본부 파티</a>
+    </nav>
+    <header class="top">
+      <div>
+        <h1>🏰 성역 본부 파티</h1>
+        <div class="sub" id="sub">포스 자동 편성 · 플레이어마다 캐릭터 수만큼 교대</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="toggle" id="tabToggle">
+        <button data-tab="roster" class="active">파티원 입력</button>
+        <button data-tab="force">포스 편성</button>
+        <button data-tab="check">밸런스 · 모집</button>
+      </div>
+    </header>
+    <main id="app"><div class="empty">불러오는 중…</div></main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="../firebase-config.js?v=31"></script>
+  <script src="./sanct.js?v=1"></script>
+</body>
+</html>
