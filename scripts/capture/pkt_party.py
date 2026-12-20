@@ -24,6 +24,7 @@ C_CR_LO = 208         # 하층 회랑 열쇠 (남은 입장 횟수)
 C_CR_MID = 209        # 중층 회랑 열쇠
 C_GRIEF = 90000008    # 성역 비탄의설원 남은 횟수
 C_AWAKEN = 80000001   # 각성전 입장권 (기본 + 추가)
+C_DAILY = 101         # 일일던전 (서버당, 기본 + 추가)
 I_KINA = 0x3770333F       # 일반 키나
 I_ENGRAVED = 0x37703321   # 각인 키나
 I_STONE = 0x37703337      # 강화석
@@ -285,6 +286,7 @@ def build(chars, names):
         if reg(C_NM): c['nm'] = reg(C_NM)
         if reg(C_SHUGO): c['shugo'] = reg(C_SHUGO)
         if reg(C_AWAKEN): c['aw'] = reg(C_AWAKEN)
+        if reg(C_DAILY): c['dd'] = reg(C_DAILY)
         if ch.wk:
             c['wk'] = {k: {'used': u, 'at': iso(a), 'resets': iso(r)} for k, (u, a, r) in ch.wk.items()}
         if C_CR_LO in ch.cnt or C_CR_MID in ch.cnt:

@@ -277,6 +277,13 @@
       cb.addEventListener("change", function () { chkSet(u, f, "_acct", cb.checked); });
       lab.appendChild(cb);
       lab.appendChild(document.createTextNode(" " + f.label));
+      if (PKT && f.key === "daily") {   // 일일던전(서버당): 패킷 테스트 화면에서만 감지값 표시
+        var dd = null;
+        chars.forEach(function (c) { if (c.dd && (!dd || tms(c.dd.at) > tms(dd.at))) dd = c.dd; });
+        var dc = el("span", "acct-cnt", dd ? esc(dd.base) + "(+" + esc(dd.bonus || 0) + ")" : "–");
+        dc.title = dd ? "일일던전 · " + seen(dd.at) : "미감지";
+        lab.appendChild(dc);
+      }
       if (f.key === "awaken") {
         var cnt = el("span", "acct-cnt", aw ? esc(aw.base) + "(+" + esc(aw.bonus || 0) + ")" : "–");
         cnt.title = aw ? "각성전 티켓 · " + seen(aw.at) : "NotMeter 미감지";
