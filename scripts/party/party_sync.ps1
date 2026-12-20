@@ -28,7 +28,7 @@ param(
   [string]$DbUrl = "https://a2-tracker-default-rtdb.asia-southeast1.firebasedatabase.app"
 )
 
-$Version = "1"
+$Version = "2"
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $LogFile = Join-Path $PSScriptRoot "party_sync.log"
@@ -295,6 +295,8 @@ function Install-Startup {
 trap { Log ("오류로 종료 {0}: {1}" -f (CodeOf $_.Exception.Message), $_.Exception.Message); break }
 
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+# 인터넷에서 받은 zip 을 풀면 파일마다 "인터넷에서 받음" 표시가 붙어 실행할 때마다 보안 경고가 뜸 → 이 폴더 파일들의 표시를 지움
+try { Get-ChildItem -LiteralPath $PSScriptRoot -File | Unblock-File -ErrorAction SilentlyContinue } catch {}
 if ($Setup) { Run-Setup; return }
 if ($InstallStartup) { Install-Startup; return }
 
