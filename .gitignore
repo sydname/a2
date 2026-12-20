@@ -19,3 +19,9 @@ legion_members.*
 scripts/capture/out/
 *.pcapng
 *.etl
+
+# 공개하지 않는 로컬 메모
+*.local.md
+
+# 패킷 테스트 페이지용 로컬 데이터
+docs/party/pkt.json

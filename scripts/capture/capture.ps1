@@ -38,9 +38,15 @@ New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 $Etl = Join-Path $Dir "capture.etl"
 $Pcap = Join-Path $Dir "capture.pcapng"
 $Events = Join-Path $Dir "events.tsv"
-$Conns = Join-Path $Dir "connections.tsv"
+$ConnLog = Join-Path $Dir "connections.tsv"   # ($conns 와 이름이 겹치면 안 됨 — PowerShell 변수는 대소문자 구분 없음)
 $Info = Join-Path $Dir "info.txt"
 function Now { (Get-Date).ToString("yyyy-MM-ddTHH:mm:ss.fffzzz") }
+# pktmon 실행. PowerShell 5.1 은 ErrorActionPreference=Stop 일 때 네이티브 stderr 를 오류로 바꿔 스크립트를 멈추므로
+# 이 함수 안에서만 Continue 로 두고 출력(stdout+stderr)을 문자열로 돌려줌. 성공 여부는 $LASTEXITCODE 로.
+function Pkt {
+  $ErrorActionPreference = "Continue"
+  & pktmon @args 2>&1 | ForEach-Object { "$_" }
+}
 function Info($s) { Add-Content -Path $Info -Value $s -Encoding UTF8; Write-Host $s }
 
 # ── 게임 프로세스 / 연결 찾기 ──
@@ -72,21 +78,21 @@ $conns | ForEach-Object { Info ("  {0}:{1} -> {2}:{3}" -f $_.LocalAddress, $_.Lo
 # ── 필터: 서버 IP 전부 + (80/443 이 아닌) 서버 포트 전부 → 서버가 바뀌어도 같은 포트면 잡힘 ──
 $ips = @($conns | ForEach-Object { $_.RemoteAddress } | Sort-Object -Unique)
 $ports = @($conns | ForEach-Object { [int]$_.RemotePort } | Where-Object { $_ -ne 80 -and $_ -ne 443 } | Sort-Object -Unique)
-pktmon stop 2>&1 | Out-Null
-pktmon filter remove 2>&1 | Out-Null
+Pkt stop | Out-Null            # 이전 캡처가 없으면 "실행되고 있지 않습니다" — 무시
+Pkt filter remove | Out-Null
 $n = 0
-foreach ($ip in $ips) { $n++; pktmon filter add "ip$n" -t TCP -i $ip | Out-Null }
-foreach ($p in $ports) { $n++; pktmon filter add "port$n" -t TCP -p $p | Out-Null }
+foreach ($ip in $ips) { $n++; Pkt filter add "ip$n" -t TCP -i $ip | Out-Null }
+foreach ($p in $ports) { $n++; Pkt filter add "port$n" -t TCP -p $p | Out-Null }
 if ($n -eq 0) {
   Write-Host "[경고] 게임 연결을 못 찾아 필터 없이 TCP 전체를 캡처합니다 (다른 프로그램 트래픽도 담김)." -ForegroundColor Yellow
-  pktmon filter add "tcp" -t TCP | Out-Null
+  Pkt filter add "tcp" -t TCP | Out-Null
 }
 Info "필터: IP [$($ips -join ', ')] / 포트 [$($ports -join ', ')]"
-pktmon filter list 2>&1 | ForEach-Object { Add-Content -Path $Info -Value "  $_" -Encoding UTF8 }
+Pkt filter list | ForEach-Object { Add-Content -Path $Info -Value "  $_" -Encoding UTF8 }
 
 # ── 연결 변화 기록 (백그라운드, 1초마다) ──
-"time`tevent`tlocal`tremote`tpid" | Set-Content -Path $Conns -Encoding UTF8
-$watch = Start-Job -ArgumentList $pids, $Conns -ScriptBlock {
+"time`tevent`tlocal`tremote`tpid" | Set-Content -Path $ConnLog -Encoding UTF8
+$watch = Start-Job -ArgumentList $pids, $ConnLog -ScriptBlock {
   param($pids, $path)
   $prev = @{}
   while ($true) {
@@ -104,9 +110,10 @@ $watch = Start-Job -ArgumentList $pids, $Conns -ScriptBlock {
 
 # ── 캡처 ──
 "time`tmemo" | Set-Content -Path $Events -Encoding UTF8
-pktmon start --capture --comp nics --pkt-size 0 --file-name $Etl --file-size $MaxMB | Out-Null
+$startOut = Pkt start --capture --comp nics --pkt-size 0 --file-name $Etl --file-size $MaxMB
 if ($LASTEXITCODE -ne 0) {
   Write-Host "[오류] pktmon 캡처 시작 실패 (exit $LASTEXITCODE)." -ForegroundColor Red
+  $startOut | ForEach-Object { Write-Host "  $_" }
   Stop-Job $watch; Remove-Job $watch -Force
   exit 1
 }
@@ -128,25 +135,26 @@ try {
   }
 } finally {
   Add-Content -Path $Events -Value "$(Now)`t[캡처 종료]" -Encoding UTF8
-  pktmon stop | Out-Null
-  pktmon filter remove | Out-Null
+  Pkt stop | Out-Null
+  Pkt filter remove | Out-Null
   Stop-Job $watch -ErrorAction SilentlyContinue; Remove-Job $watch -Force -ErrorAction SilentlyContinue
   Info "종료: $(Now)"
 }
 
 # ── pcapng 변환 + 압축 ──
 Write-Host "pcapng 로 변환 중..."
-pktmon etl2pcap $Etl --out $Pcap | Out-Null
+$convOut = Pkt etl2pcap $Etl --out $Pcap
 if (-not (Test-Path $Pcap)) {
   Write-Host "[오류] 변환 실패. $Etl 은 남아있습니다." -ForegroundColor Red
+  $convOut | ForEach-Object { Write-Host "  $_" }
   exit 1
 }
 Info ("pcapng: {0:N0} bytes" -f (Get-Item $Pcap).Length)
 $Zip = Join-Path $OutRoot "capture-$stamp.zip"
-Compress-Archive -Path $Pcap, $Events, $Conns, $Info -DestinationPath $Zip -Force
+Compress-Archive -Path $Pcap, $Events, $ConnLog, $Info -DestinationPath $Zip -Force
 Remove-Item $Etl -ErrorAction SilentlyContinue   # 원본 etl 은 크고 pcapng 로 충분
 Write-Host ""
 Write-Host ("완료: {0}  ({1:N1} MB)" -f $Zip, ((Get-Item $Zip).Length / 1MB)) -ForegroundColor Green
 Write-Host "이 zip 을 사무실 PC 로 옮겨주세요 (구글 드라이브/카톡 '나에게' 등)."
 Write-Host "※ GitHub(public 레포)에는 올리지 마세요. 세션 정보가 들어 있을 수 있습니다."
-Start-Process explorer.exe "/select,`"$Zip`""
+# (끝나도 탐색기는 열지 않음)
