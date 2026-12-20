@@ -29,6 +29,7 @@ I_KINA = 0x3770333F       # 일반 키나
 I_ENGRAVED = 0x37703321   # 각인 키나
 I_STONE = 0x37703337      # 강화석
 I_ABYSS = 0x37703323      # 어비스 포인트
+I_SEASON = 0x37703349     # 시즌 코인 (사용자 추정)
 SHOP_WEEKLY = 0x29B93662  # 주간 상점 상품 (구매 수, 최대 4) — 상점을 열거나 살 때만 옴
 CRAFT_WEEKLY = 0x01E95971 # 주간 제작 (횟수, 최대 4) — 제작할 때만 옴
 
@@ -131,6 +132,7 @@ def item_count(b, iid):
     return struct.unpack_from('<Q', b, i + 4)[0]
 
 
+CUR_RX = re.compile(rb'(?=[\x00-\xff]\x33\x70\x37)', re.S)   # 0x377033xx (키나·강화석·어비스 등이 이 범위)
 NAME_RX = re.compile(rb'[\x02-\x18][\xea-\xed]')
 
 
@@ -155,22 +157,44 @@ def iso(t):
     return dt.datetime.fromtimestamp(t, dt.timezone.utc).isoformat(timespec='milliseconds')
 
 
+LOG = []   # 값 변화 기록 → 후보 페이지 (cands.json)
+
+
 class Char:
     def __init__(self, cid, srv):
         self.cid, self.srv = cid, srv
         self.cnt = {}; self.cnt_at = {}
         self.inv = {}; self.inv_at = {}
+        self.cur = {}; self.cur_at = {}   # 재화류 아이템 전체 (0x377033xx) — 후보용
         self.wk = {}   # shop/craft → (used, at, resets)
 
-    def set_counter(self, cid, e, t):
+    def _note(self, kind, iid, old, new, t, src, prev_t):
+        LOG.append({'t': t, 'who': (self.cid, self.srv) if self.cid else None, 'kind': kind, 'id': iid,
+                    'from': old, 'to': new, 'src': src, 'prev': prev_t})
+
+    def set_counter(self, cid, e, t, src='live'):
+        old = self.cnt.get(cid)
+        new = [e['base'], e['bonus']]
+        if old is not None and [old['base'], old['bonus']] != new:
+            self._note('c', cid, [old['base'], old['bonus']], new, t, src, self.cnt_at[cid])
+        elif old is None and src == 'live':
+            self._note('c', cid, None, new, t, src, None)
         self.cnt[cid] = e; self.cnt_at[cid] = t
 
     def set_item(self, iid, v, t):
         self.inv[iid] = v; self.inv_at[iid] = t
 
+    def set_cur(self, iid, v, t, src):
+        old = self.cur.get(iid)
+        if old != v and (old is not None or src == 'live'):
+            self._note('i', iid, old, v, t, src, self.cur_at.get(iid))
+        self.cur[iid] = v; self.cur_at[iid] = t
 
-def process(path, chars, names, verbose):
-    pcap, _, _ = load_inputs(path)
+
+def process(path, chars, names, verbose, memos=None):
+    pcap, events, _ = load_inputs(path)
+    if memos is not None:
+        memos += [{'t': t, 'memo': m} for t, m in events]
     flows = build_flows(read_packets(pcap))
     stream = []
     for i, f in enumerate(flows):
@@ -180,13 +204,14 @@ def process(path, chars, names, verbose):
         stream += [(t, i, b) for t, b in ms]
     stream.sort(key=lambda x: x[0])
     cur = {}       # flow → (cid, srv)
+    anon = {}      # flow → 캐릭터 모르는 구간용 임시 기록
     pend = {}      # flow → [(t, body)] 캐릭터 확정 전 메시지
     seen = set()
     for t, fi, b in stream:
         op = b[:2]
         if len(b) > 12: harvest_names(b, names)
         if op == b'\xbe\x90':          # 캐릭터 입장 시작 → 다음 43e3 까지 보류
-            cur.pop(fi, None); pend[fi] = []
+            cur[fi] = None; pend[fi] = []
             continue
         if op == b'\x43\xe3' and len(b) >= 11:   # 입장: 내 캐릭터 번호
             cid, z, srv = struct.unpack_from('<IHH', b, 3)
@@ -201,7 +226,9 @@ def process(path, chars, names, verbose):
             pend[fi].append((t, b)); continue
         who = cur.get(fi)
         if who is None:
-            continue   # 캡처를 게임 접속 뒤에 켜서 캐릭터를 모름
+            # 캡처를 게임 접속 뒤에 켜서 캐릭터를 모름 → 값은 버리고 변화만 '캐릭터 모름' 으로 기록
+            apply(anon.setdefault(fi, Char(None, None)), t, b)
+            continue
         apply(chars[who], t, b)
     if verbose:
         print(f'  {os.path.basename(path)}: 흐름 {len(flows)}, 메시지 {len(stream):,}, 캐릭터 {len(seen)}')
@@ -213,15 +240,22 @@ def apply(ch, t, b):
         if op == b'\x0b\x61':       # 접속 시 카운터 전체
             n, p = varint(b, 2)
             for _ in range(n):
-                cid, e, p = counter(b, p); ch.set_counter(cid, e, t)
+                cid, e, p = counter(b, p); ch.set_counter(cid, e, t, 'login')
         elif op == b'\x0c\x61':     # 카운터 하나 변경
             cid, e, _ = counter(b, 3); ch.set_counter(cid, e, t)
         elif op in (b'\x11\x56', b'\x1b\x56'):   # 인벤토리 전체 / 변경
             full = op == b'\x11\x56'
-            for iid in (I_KINA, I_ENGRAVED, I_STONE, I_ABYSS):
+            seen_here = set()
+            for iid in (I_KINA, I_ENGRAVED, I_STONE, I_ABYSS, I_SEASON):
                 v = item_count(b, iid)
                 if v is None and full: v = 0   # 전체 목록에 없으면 0개
                 if v is not None: ch.set_item(iid, v, t)
+            for m in CUR_RX.finditer(b):   # 재화류 아이템 전부 (후보용)
+                if m.start() + 12 > len(b): continue
+                iid = struct.unpack_from('<I', b, m.start())[0]
+                v = struct.unpack_from('<Q', b, m.start() + 4)[0]
+                if v < 1 << 40 and iid not in seen_here:
+                    seen_here.add(iid); ch.set_cur(iid, v, t, 'login' if full else 'live')
         elif op == b'\x8e\x56':     # 상점 구매 수 목록: <u32 상품><u32 구매 수><u64 초기화 ms>
             i = b.find(struct.pack('<I', SHOP_WEEKLY))
             if i >= 0:
@@ -298,9 +332,74 @@ def build(chars, names):
         if ch.inv:
             c['kn'] = {'kina': ch.inv.get(I_KINA), 'engraved': ch.inv.get(I_ENGRAVED),
                        'at': iso(max(ch.inv_at.get(I_KINA, 0), ch.inv_at.get(I_ENGRAVED, 0))),
-                       'stone': ch.inv.get(I_STONE), 'abyss': ch.inv.get(I_ABYSS)}
+                       'stone': ch.inv.get(I_STONE), 'abyss': ch.inv.get(I_ABYSS),
+                       'season': ch.inv.get(I_SEASON)}
         out[f'{srv}_{name}'] = c
     return out
+
+
+# ───────────── 후보 (이름 없는 값의 변화) ─────────────
+
+KNOWN_C = {C_ODE: '오드', C_NM: '악몽', C_SHUGO: '슈고 열쇠', C_CR_LO: '하층 회랑 열쇠', C_CR_MID: '중층 회랑 열쇠',
+           C_GRIEF: '성역 비탄', C_AWAKEN: '각성전', C_DAILY: '일일던전'}
+KNOWN_I = {I_KINA: '키나', I_ENGRAVED: '각인키나', I_STONE: '강화석', I_ABYSS: '어비스 포인트', I_SEASON: '시즌 코인'}
+
+
+def hint(e):
+    """이름 없는 값에 붙일 추측"""
+    h = []
+    k, i = e['kind'], e['id']
+    if k == 'c':
+        if 90000001 <= i <= 90000099: h.append('성역 계열 (90000008 = 비탄)')
+        elif 80000001 <= i <= 80000099: h.append('각성전 계열')
+        elif 60000001 <= i <= 60000099: h.append('오드 계열')
+        elif 200 <= i <= 299: h.append('회랑 열쇠 계열 (208·209)')
+        elif 100 <= i <= 199: h.append('일일던전 계열 (101)')
+        if e['from'] is not None:
+            d = sum(e['to']) - sum(e['from'])
+            if d == -1: h.append('1회 사용 → 입장권/횟수')
+            elif d < 0: h.append(f'{-d} 감소')
+            elif d > 0: h.append(f'{d} 증가 (충전/초기화?)')
+    else:
+        if e['from'] is not None:
+            d = e['to'] - e['from']
+            h.append(('+' if d > 0 else '') + f'{d:,}')
+    return h
+
+
+def build_cands(names, chars_out, memos):
+    who_name = {}
+    for c in chars_out.values():
+        who_name[(c['cid'], int(c['server']))] = c['name']
+    evs = []
+    for e in sorted(LOG, key=lambda x: x['t']):
+        known = (KNOWN_C if e['kind'] == 'c' else KNOWN_I).get(e['id'])
+        evs.append({'t': iso(e['t']), 'ts': e['t'], 'who': who_name.get(e['who'], '캐릭터 모름') if e['who'] else '캐릭터 모름',
+                    'kind': e['kind'], 'id': e['id'], 'hex': f"0x{e['id']:08X}" if e['kind'] == 'i' else '',
+                    'from': e['from'], 'to': e['to'], 'src': e['src'], 'prev': iso(e['prev']) if e['prev'] else '',
+                    'known': known or '', 'hint': [] if known else hint(e)})
+    # 같은 순간(3초 안)에 바뀐 다른 값 → 함께 표시 (확인된 값 옆에서 바뀐 미확인 값이 단서)
+    for e in evs:
+        if e['src'] != 'live': continue
+        w = []
+        for x in evs:
+            if (x['kind'], x['id']) == (e['kind'], e['id']) or x['src'] != 'live' or x['who'] != e['who'] or abs(x['ts'] - e['ts']) > 3:
+                continue
+            n = x['known'] or (f"카운터 {x['id']}" if x['kind'] == 'c' else x['hex'])
+            if n not in w: w.append(n)
+        e['with'] = w
+    # 이름 없는 값 요약
+    summ = {}
+    for e in evs:
+        if e['known']: continue
+        key = (e['kind'], e['id'])
+        s = summ.setdefault(key, {'kind': e['kind'], 'id': e['id'], 'hex': e['hex'], 'n': 0, 'live': 0, 'who': {}, 'hint': hint(e)[:1]})
+        s['n'] += 1; s['live'] += e['src'] == 'live'
+        s['who'][e['who']] = e['to']
+    memo = [{'t': iso(m['t']), 'ts': m['t'], 'memo': m['memo']} for m in memos]
+    for e in evs: del e['ts']
+    return {'events': evs, 'unknown': sorted(summ.values(), key=lambda x: (-x['live'], -x['n'])),
+            'memos': sorted(memo, key=lambda m: m['ts'])}
 
 
 def default_inputs():
@@ -323,10 +422,15 @@ def main():
     inputs = a.inputs or default_inputs()
     if not inputs:
         sys.exit('캡처가 없습니다 (scripts/capture/out/)')
-    chars, names = {}, {}
+    chars, names, memos = {}, {}, []
     for p in inputs:   # 시간순 → 뒤 캡처 값이 덮어씀
-        process(p, chars, names, a.verbose)
+        process(p, chars, names, a.verbose, memos)
     body = build(chars, names)
+    cands = build_cands(names, body, memos)
+    cpath = os.path.join(os.path.dirname(a.out), 'cands.json')
+    with open(cpath, 'w', encoding='utf-8') as fp:
+        json.dump(cands, fp, ensure_ascii=False, indent=1)
+    print(f'후보: {cpath}  (변화 {len(cands["events"])}건, 이름 없는 값 {len(cands["unknown"])}개)')
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     doc = {'p0': {'name': '패킷 테스트', 'status': {'at': now, 'ok': now, 'code': 'OK', 'chars': len(body), 'ver': 'pkt', 'pc': 'LOCAL'},
                   'chars': body}}

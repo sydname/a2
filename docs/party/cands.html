@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>🔎 값 후보 (패킷 테스트)</title>
+  <link rel="stylesheet" href="../style.css?v=38" />
+  <link rel="stylesheet" href="./party.css?v=11" />
+  <style>
+    .cd-sec { margin: 18px 0 28px; }
+    .cd-sec h2 { font-size: 16px; margin: 0 0 6px; }
+    .cd-sec .hint { color: #8a7a66; font-size: 12px; margin-bottom: 8px; }
+    .cd-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 8px 0; font-size: 13px; }
+    .cd-bar select { font: inherit; padding: 2px 6px; }
+    table.cd { border-collapse: collapse; width: 100%; font-size: 13px; }
+    table.cd th, table.cd td { border-bottom: 1px solid #eee3d3; padding: 5px 8px; text-align: left; vertical-align: top; }
+    table.cd th { background: #faf4ea; font-weight: 600; position: sticky; top: 0; }
+    table.cd td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    table.cd tr.known td { color: #a99a86; }
+    table.cd tr.memo td { background: #fff8d8; color: #6b5a1e; }
+    table.cd tr.login td.t::after { content: " 접속"; color: #b0a08a; font-size: 11px; }
+    .id { font-family: ui-monospace, Consolas, monospace; }
+    .tag { display: inline-block; background: #efe6d6; border-radius: 4px; padding: 0 5px; margin: 1px 2px 1px 0; font-size: 12px; }
+    .tag.k { background: #dcefdc; }
+    .dn { color: #c0392b; } .up { color: #2e7d32; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav class="pnav">
+      <a href="./pkt.html">🧪 패킷 테스트</a>
+      <a href="./cands.html" class="on">🔎 값 후보</a>
+    </nav>
+    <header class="top">
+      <div>
+        <h1>🔎 값 후보</h1>
+        <div class="sub">캡처에서 바뀐 값 중 아직 이름이 없는 것 · cands.json (scripts/capture/pkt_party.py 로 생성)</div>
+      </div>
+    </header>
+    <main id="app"><div class="empty">불러오는 중…</div></main>
+  </div>
+<script>
+(function () {
+  "use strict";
+  var app = document.getElementById("app");
+  var D = null, F = { who: "", known: false, login: false, items: true };
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function N(n) { return n == null ? "–" : Number(n).toLocaleString("ko-KR"); }
+  function kst(iso) {
+    var d = new Date(Date.parse(iso) + 9 * 3600000);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return (d.getUTCMonth() + 1) + "/" + d.getUTCDate() + " " + p(d.getUTCHours()) + ":" + p(d.getUTCMinutes()) + ":" + p(d.getUTCSeconds());
+  }
+  function val(kind, v) {
+    if (v == null) return "?";
+    return kind === "c" ? (v[1] ? v[0] + "+" + v[1] : String(v[0])) : N(v);
+  }
+  function total(kind, v) { return v == null ? null : kind === "c" ? v[0] + v[1] : v; }
+  function label(e) {
+    var id = e.kind === "c" ? "카운터 " + e.id : "아이템 " + e.hex;
+    return e.known ? esc(e.known) : '<span class="id">' + esc(id) + "</span>";
+  }
+  function change(e) {
+    var a = total(e.kind, e.from), b = total(e.kind, e.to);
+    var cls = a == null ? "" : b < a ? "dn" : b > a ? "up" : "";
+    return '<span class="' + cls + '">' + esc(val(e.kind, e.from)) + " → " + esc(val(e.kind, e.to)) + "</span>";
+  }
+
+  function summary() {
+    var rows = D.unknown.filter(function (u) { return F.items || u.kind === "c"; });
+    var h = '<section class="cd-sec"><h2>이름 없는 값 (' + rows.length + "개)</h2>" +
+      '<div class="hint">이번 캡처들 동안 바뀐 값만 나옵니다. 아래 타임라인에서 언제 바뀌었는지 보고, 그때 한 일과 맞춰 이름을 알려주세요.</div>' +
+      '<div class="table-scroll"><table class="cd"><thead><tr><th>값</th><th>추측</th><th class="n">실시간 변화</th><th class="n">접속 사이 변화</th><th>캐릭터별 마지막 값</th></tr></thead><tbody>';
+    rows.forEach(function (u) {
+      var who = Object.keys(u.who).map(function (w) { return '<span class="tag">' + esc(w) + " " + esc(val(u.kind, u.who[w])) + "</span>"; }).join("");
+      h += "<tr><td>" + label(u) + "</td><td>" + (u.hint || []).map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") +
+        '</td><td class="n">' + u.live + '</td><td class="n">' + (u.n - u.live) + "</td><td>" + who + "</td></tr>";
+    });
+    if (!rows.length) h += '<tr><td colspan="5">없음</td></tr>';
+    return h + "</tbody></table></div></section>";
+  }
+
+  function timeline() {
+    var whos = {};
+    D.events.forEach(function (e) { whos[e.who] = 1; });
+    var h = '<section class="cd-sec"><h2>타임라인</h2>' +
+      '<div class="hint">실시간 = 게임 중에 바뀐 순간 · <b>접속</b> = 캐릭터에 들어갈 때 보니 지난번과 달라진 값 (그 사이 언제 바뀌었는지는 모름). 노란 줄은 캡처 메모.</div>' +
+      '<div class="cd-bar"><label>캐릭터 <select id="fWho"><option value="">전체</option>' +
+      Object.keys(whos).map(function (w) { return "<option" + (F.who === w ? " selected" : "") + ">" + esc(w) + "</option>"; }).join("") +
+      "</select></label>" +
+      '<label><input type="checkbox" id="fKnown"' + (F.known ? " checked" : "") + "> 이름 있는 값도 보기</label>" +
+      '<label><input type="checkbox" id="fLogin"' + (F.login ? " checked" : "") + "> 접속 때 변화도 보기</label>" +
+      '<label><input type="checkbox" id="fItems"' + (F.items ? " checked" : "") + "> 아이템(재화) 보기</label></div>";
+    var rows = D.events.filter(function (e) {
+      return (!F.who || e.who === F.who) && (F.known || !e.known) && (F.login || e.src === "live") && (F.items || e.kind === "c");
+    }).map(function (e) { return { t: e.t, e: e }; });
+    rows = rows.concat(D.memos.map(function (m) { return { t: m.t, m: m }; }));
+    rows.sort(function (a, b) { return Date.parse(a.t) - Date.parse(b.t); });
+    h += '<div class="table-scroll"><table class="cd"><thead><tr><th>시각 (KST)</th><th>캐릭터</th><th>값</th><th class="n">변화</th><th>단서</th></tr></thead><tbody>';
+    var shown = 0;
+    rows.forEach(function (r) {
+      if (r.m) { h += '<tr class="memo"><td class="t">' + kst(r.t) + '</td><td colspan="4">📝 ' + esc(r.m.memo) + "</td></tr>"; return; }
+      var e = r.e; shown++;
+      var clue = (e.hint || []).map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") +
+        (e.with || []).map(function (x) { return '<span class="tag k">같은 순간: ' + esc(x) + "</span>"; }).join("") +
+        (e.src !== "live" && e.prev ? '<span class="tag">지난 확인 ' + kst(e.prev) + "</span>" : "");
+      h += '<tr class="' + (e.known ? "known " : "") + (e.src !== "live" ? "login" : "") + '"><td class="t">' + kst(e.t) + "</td><td>" + esc(e.who) +
+        "</td><td>" + label(e) + '</td><td class="n">' + change(e) + "</td><td>" + clue + "</td></tr>";
+    });
+    if (!shown) h += '<tr><td colspan="5">조건에 맞는 변화가 없습니다</td></tr>';
+    return h + "</tbody></table></div></section>";
+  }
+
+  function render() {
+    app.innerHTML = summary() + timeline();
+    [["fWho", "who", "value"], ["fKnown", "known", "checked"], ["fLogin", "login", "checked"], ["fItems", "items", "checked"]].forEach(function (x) {
+      document.getElementById(x[0]).addEventListener("change", function (ev) { F[x[1]] = ev.target[x[2]]; render(); });
+    });
+  }
+
+  fetch("./cands.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) { D = d; render(); })
+    .catch(function (e) { app.innerHTML = '<div class="err">cands.json 을 못 읽음: ' + esc(e.message) + "</div>"; });
+})();
+</script>
+</body>
+</html>

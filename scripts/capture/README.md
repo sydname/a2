@@ -16,7 +16,17 @@
    - 게임을 못 찾으면 프로세스 이름을 물어본다. 작업 관리자 > 세부 정보에서 게임 exe 이름(확장자 빼고)을 입력.
 3. "캡처 중" 이 뜨면 게임에서 아래 시나리오대로 하면서, **할 때마다 콘솔에 메모를 쓰고 Enter**.
 4. 끝나면 콘솔에 `q` Enter. (창을 X로 닫으면 캡처가 계속 돌아감 → 그땐 관리자 PowerShell 에서 `pktmon stop`)
-5. 탐색기가 `out\capture-날짜.zip` 을 보여준다 → 그 zip 을 사무실 PC 로 옮기기 (구글 드라이브, 카톡 '나에게' 등).
+5. 결과는 `out\capture-날짜.zip` 에 저장된다 (탐색기는 열지 않음).
+
+## 캡처를 사이트 형식으로 보기 (로컬 테스트)
+
+```
+py -I -X utf8 scripts\capture\pkt_party.py
+```
+
+`out\` 의 캡처를 전부 읽어 `docs\party\pkt.json`·`cands.json` 을 만든다 (git 제외).
+`docs\` 에서 로컬 서버를 띄우고 `party/pkt.html`(캐릭터 관리 표), `party/cands.html`(이름 없는 값 후보)을 연다.
+캐릭터에 **접속하기 전에** 캡처를 켜야 그 캐릭터의 값으로 잡힌다.
 
 > ⚠️ **zip 을 GitHub 에 올리지 말 것.** 레포가 public 이고 캡처에는 세션 정보가 들어 있을 수 있다.
 > `out/` 폴더는 `.gitignore` 로 막아두었다.

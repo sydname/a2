@@ -410,10 +410,11 @@
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · " + WK_CRAFT_MAX + "회면 체크" },
     ];
+    if (PKT) cols.splice(7, 0, { label: "시즌코인", cls: "num" });
     var t = el("table", "grid");
     t.appendChild(makeCols(cols));
     var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
-    var tb = el("tbody"), sum = { kina: 0, engraved: 0, stone: 0, abyss: 0 };
+    var tb = el("tbody"), sum = { kina: 0, engraved: 0, stone: 0, abyss: 0, season: 0 };
     chars.forEach(function (c) {
       var tr = el("tr"), kn = c.kn || {}, wk = c.wk || {};
       tr.appendChild(nameTd(c));
@@ -423,6 +424,7 @@
       tr.appendChild(td(kinaFmt(kn.ik), "num kina", kn.ik == null ? "NotMeter 미감지" : N(kn.ik) + " · " + seen(kn.iat)));
       tr.appendChild(td(N(kn.stone), "num", PKT ? (kn.stone == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
       tr.appendChild(td(N(kn.abyss), "num", PKT ? (kn.abyss == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
+      if (PKT) tr.appendChild(td(N(kn.season), "num", kn.season == null ? "미감지" : seen(kn.at)));
       Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
       var su = wkUsed(wk.shop), done = su != null && su >= WK_SHOP_MAX;
       tr.appendChild(td(su == null ? "–" : done ? "✓" : su + "/" + WK_SHOP_MAX, "sm chk" + (done ? " on" : ""), wk.shop ? seen(wk.shop.at) : ""));
@@ -438,6 +440,7 @@
     tot.appendChild(td("", "num kina", "통합 키나는 계정 공유라 합산 안 함"));
     tot.appendChild(td("<b>" + N(sum.stone) + "</b>", "num"));
     tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
+    if (PKT) tot.appendChild(td("<b>" + N(sum.season) + "</b>", "num"));
     tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
     tb.appendChild(tot);
     t.appendChild(tb);
@@ -525,7 +528,7 @@
     buildSanctMap();
     app.innerHTML = "";
     if (DEMO) app.appendChild(el("div", "sync old demo-ban", PKT ?
-      "패킷 테스트 화면 — 로컬 pkt.json (scripts/capture/pkt_party.py 로 생성). 체크는 저장되지 않습니다." :
+      "패킷 테스트 화면 — 로컬 pkt.json (scripts/capture/pkt_party.py 로 생성). 체크는 저장되지 않습니다. · <a href=\"./cands.html\">🔎 값 후보 보기</a>" :
       "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
     show.forEach(function (u) {
       pruneChecks(u);

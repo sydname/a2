@@ -25,3 +25,4 @@ scripts/capture/out/
 
 # 패킷 테스트 페이지용 로컬 데이터
 docs/party/pkt.json
+docs/party/cands.json
