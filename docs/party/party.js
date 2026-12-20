@@ -139,11 +139,14 @@
   // ---------- Firebase ----------
   var FB_CFG = window.AION2_FIREBASE || null, fbdb = null;
   // ?demo 로 열면 Firebase 대신 demo.json (체크는 이 화면에서만 바뀌고 저장 안 됨)
-  var DEMO = /[?&]demo\b/.test(location.search);
+  // pkt.html: window.PARTY_PKT 가 있으면 패킷 테스트 화면 (로컬 pkt.json, 저장 안 함)
+  var PKT = !!window.PARTY_PKT;
+  var DEMO = PKT || /[?&]demo\b/.test(location.search);
+  var SRC = PKT ? "./pkt.json" : "./demo.json";
   function demoInit() {
-    fetch("./demo.json?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(SRC + "?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       STATE.party = d; render();
-    }).catch(function (e) { STATE.error = "demo.json 을 못 읽음: " + esc(e.message); render(); });
+    }).catch(function (e) { STATE.error = SRC.slice(2) + " 을 못 읽음: " + esc(e.message); render(); });
   }
   function fbInit() {
     if (DEMO) { demoInit(); return; }
@@ -208,6 +211,7 @@
     });
     var list = Object.keys(ids).sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : 1); });
     SANCT_MAP = {};
+    if (PKT) { SANCT_MAP.grief = "t90000008"; return; }
     if (list.length === 4 || list.length === 5)
       list.slice(0, 4).forEach(function (id, i) { SANCT_MAP[SANCT_FIELDS[i].key] = "t" + id; });
   }
@@ -318,7 +322,10 @@
     STAGED.forEach(function (f) {
       cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
     });
-    CORRIDORS.forEach(function (a) {
+    if (PKT) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
+      cols.push({ label: a[1], cls: "cr", title: a[1] + " 회랑 남은 입장 횟수" });
+    });
+    else CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: "회랑 " + a[1] + (round ? " · " + fmtDT(round.start) + " 회차" : "") });
     });
 
@@ -329,7 +336,7 @@
     var g1 = el("th", ""); g1.colSpan = 6; gr.appendChild(g1);
     var g2 = el("th", "grp", "성역"); g2.colSpan = SANCT_FIELDS.length; gr.appendChild(g2);
     STAGED.forEach(function (f) { gr.appendChild(el("th", "grp", f.label)); });
-    var g3 = el("th", "grp", "회랑" + (round ? " · " + esc(fmtDT(round.start)) + " 회차" : "")); g3.colSpan = CORRIDORS.length; gr.appendChild(g3);
+    var g3 = el("th", "grp", PKT ? "회랑 남은 횟수" : "회랑" + (round ? " · " + esc(fmtDT(round.start)) + " 회차" : "")); g3.colSpan = PKT ? 2 : CORRIDORS.length; gr.appendChild(g3);
     thead.appendChild(gr);
     thead.appendChild(headerRow(cols));
     t.appendChild(thead);
@@ -363,6 +370,14 @@
 
       STAGED.forEach(function (f) { tr.appendChild(stageCell(f, u, c)); });
 
+      if (PKT) {
+        ["lo", "mid"].forEach(function (k) {
+          var v = c.crk ? c.crk[k] : null;
+          tr.appendChild(td(v == null ? "·" : esc(v), "cr num" + (v === 0 ? " on" : ""), c.crk ? seen(c.crk.at) : "미감지"));
+        });
+        tb.appendChild(tr);
+        return;
+      }
       // 회랑: 이 사용자의 최신 회차 기준. 캐릭터 기록이 그 회차가 아니면 미감지
       CORRIDORS.forEach(function (a) {
         var e = c.cr && round && c.cr.round === round.round ? c.cr["a" + a[0]] : null;
@@ -399,8 +414,8 @@
       tr.appendChild(td(kinaFmt(kn.kina), "num kina", kn.kina == null ? "NotMeter 미감지" : N(kn.kina) + " · " + seen(kn.at)));
       tr.appendChild(td(kinaFmt(kn.engraved), "num kina", kn.engraved == null ? "NotMeter 미감지" : N(kn.engraved) + " · " + seen(kn.at)));
       tr.appendChild(td(kinaFmt(kn.ik), "num kina", kn.ik == null ? "NotMeter 미감지" : N(kn.ik) + " · " + seen(kn.iat)));
-      tr.appendChild(td(N(kn.stone), "num", c.pat ? seen(c.pat) : ""));
-      tr.appendChild(td(N(kn.abyss), "num", c.pat ? seen(c.pat) : ""));
+      tr.appendChild(td(N(kn.stone), "num", PKT ? (kn.stone == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
+      tr.appendChild(td(N(kn.abyss), "num", PKT ? (kn.abyss == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
       Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
       var su = wkUsed(wk.shop), done = su != null && su >= WK_SHOP_MAX;
       tr.appendChild(td(su == null ? "–" : done ? "✓" : su + "/" + WK_SHOP_MAX, "sm chk" + (done ? " on" : ""), wk.shop ? seen(wk.shop.at) : ""));
@@ -424,7 +439,7 @@
 
   // 기본: 내 캐릭터 이름을 입력하면 그 캐릭터가 있는 사용자 데이터만 보임 (이 브라우저에 기억).
   // ?all 로 열면 전체 + 사용자 선택 버튼 (관리자용). 보안 장치가 아니라 화면 정리용.
-  var ALL = /[?&]all\b/.test(location.search);
+  var ALL = PKT || /[?&]all\b/.test(location.search);
   (function () {   // ?me=캐릭터이름 → 기억 (링크로 나눠주기용)
     var m = location.search.match(/[?&]me=([^&]*)/);
     if (m) { try { lsSet("party.me", decodeURIComponent(m[1].replace(/\+/g, " ")).trim()); } catch (e) {} }
@@ -502,7 +517,9 @@
     }
     buildSanctMap();
     app.innerHTML = "";
-    if (DEMO) app.appendChild(el("div", "sync old demo-ban", "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
+    if (DEMO) app.appendChild(el("div", "sync old demo-ban", PKT ?
+      "패킷 테스트 화면 — 로컬 pkt.json (scripts/capture/pkt_party.py 로 생성). 체크는 저장되지 않습니다." :
+      "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
     show.forEach(function (u) {
       pruneChecks(u);
       var chars = charsOf(u);

@@ -1,0 +1,345 @@
+#!/usr/bin/env python3
+"""캡처(zip/폴더) → 캐릭터 관리 페이지 형식 JSON (로컬 테스트용, 파이썬 표준 라이브러리만).
+
+사용:
+  py -I -X utf8 scripts/capture/pkt_party.py                       # out/ 의 캡처 전부
+  py -I -X utf8 scripts/capture/pkt_party.py <zip|폴더> [...] [--out docs/party/pkt.json] [-v]
+
+캡처를 시간순으로 읽어 캐릭터별 마지막 값만 남긴다.
+결과 파일은 docs/party/pkt.html 이 읽는다 (git 에 올리지 않음).
+"""
+import argparse, bisect, datetime as dt, glob, json, os, re, struct, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from analyze import load_inputs, read_packets, build_flows  # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(HERE))
+
+# ───────────── 값 정의 (직접 관찰로 확인한 것만) ─────────────
+C_ODE = 60000001      # 오드 (기본 + 충전)
+C_NM = 4              # 악몽 (기본 + 추가)
+C_SHUGO = 1           # 슈고 열쇠
+C_CR_LO = 208         # 하층 회랑 열쇠 (남은 입장 횟수)
+C_CR_MID = 209        # 중층 회랑 열쇠
+C_GRIEF = 90000008    # 성역 비탄의설원 남은 횟수
+C_AWAKEN = 80000001   # 각성전 입장권 (기본 + 추가)
+I_KINA = 0x3770333F       # 일반 키나
+I_ENGRAVED = 0x37703321   # 각인 키나
+I_STONE = 0x37703337      # 강화석
+I_ABYSS = 0x37703323      # 어비스 포인트
+SHOP_WEEKLY = 0x29B93662  # 주간 상점 상품 (구매 수, 최대 4) — 상점을 열거나 살 때만 옴
+CRAFT_WEEKLY = 0x01E95971 # 주간 제작 (횟수, 최대 4) — 제작할 때만 옴
+
+# ───────────── 메시지 분리 ─────────────
+
+def varint(b, p):
+    v = s = 0
+    while True:
+        x = b[p]; p += 1
+        v |= (x & 0x7f) << s; s += 7
+        if not x & 0x80:
+            return v, p
+
+
+def lz4_block(src, rawlen):
+    out = bytearray(); p = 0
+    while p < len(src):
+        tok = src[p]; p += 1
+        lit = tok >> 4
+        if lit == 15:
+            while True:
+                x = src[p]; p += 1; lit += x
+                if x != 255: break
+        out += src[p:p + lit]; p += lit
+        if p >= len(src): break
+        off = src[p] | src[p + 1] << 8; p += 2
+        ml = tok & 15
+        if ml == 15:
+            while True:
+                x = src[p]; p += 1; ml += x
+                if x != 255: break
+        ml += 4
+        if off == 0 or off > len(out): raise ValueError('lz4 offset')
+        for _ in range(ml): out.append(out[-off])
+    if len(out) != rawlen: raise ValueError('lz4 size')
+    return bytes(out)
+
+
+def _next(d, p):
+    L, q = varint(d, p)
+    end = q + L - 4
+    if L < 6 or end > len(d): raise ValueError
+    return q, end
+
+
+def _ok_run(d, p, n=8):
+    try:
+        for _ in range(n):
+            if p >= len(d): return True
+            _, p = _next(d, p)
+        return True
+    except (ValueError, IndexError):
+        return False
+
+
+def split(d):
+    """[(offset, body)] — 깨진 구간(캡처 누락)은 건너뛰고 다시 맞춤"""
+    p = 0; out = []
+    while p < len(d):
+        try:
+            q, end = _next(d, p); out.append((p, d[q:end])); p = end
+        except (ValueError, IndexError):
+            s = p + 1
+            while s < len(d) and not _ok_run(d, s): s += 1
+            p = s
+    return out
+
+
+def flow_messages(st):
+    """서버→클라 스트림 → [(epoch, body)] (묶음 메시지는 풀어서)"""
+    offs = [s[0] for s in st.segs]
+    out = []
+    for p, b in split(st.data):
+        t = st.segs[max(bisect.bisect_right(offs, p) - 1, 0)][1] if offs else 0
+        if b[:2] == b'\xff\xff' and len(b) >= 6:
+            try:
+                inner = lz4_block(b[6:], struct.unpack_from('<I', b, 2)[0])
+            except (ValueError, IndexError):
+                continue
+            out += [(t, ib) for _, ib in split(inner)]
+        else:
+            out.append((t, b))
+    return out
+
+# ───────────── 해석 ─────────────
+
+def counter(b, p):
+    mask = b[p]; cid = struct.unpack_from('<I', b, p + 1)[0]; p += 5
+    e = {'base': 0, 'bonus': 0}
+    if mask & 1: e['t1'] = struct.unpack_from('<Q', b, p)[0]; p += 8
+    if mask & 2: e['t2'] = struct.unpack_from('<Q', b, p)[0]; p += 8
+    if mask & 4: e['base'], p = varint(b, p)
+    if mask & 8: e['bonus'], p = varint(b, p)
+    return cid, e, p
+
+
+def item_count(b, iid):
+    i = b.find(struct.pack('<I', iid))
+    if i < 0 or i + 12 > len(b): return None
+    return struct.unpack_from('<Q', b, i + 4)[0]
+
+
+NAME_RX = re.compile(rb'[\x02-\x18][\xea-\xed]')
+
+
+def harvest_names(b, names):
+    """<u32 캐릭터번호><u16 0><u16 서버>[u32] <u8 길이><이름> 형태에서 이름 수집"""
+    for m in NAME_RX.finditer(b):
+        j = m.start(); n = b[j]
+        try:
+            s = b[j + 1:j + 1 + n].decode('utf-8')
+        except UnicodeDecodeError:
+            continue
+        if not re.fullmatch(r'[가-힣A-Za-z0-9]{1,12}', s): continue
+        for k in (j - 8, j - 12):
+            if k < 0: continue
+            cid, z, srv = struct.unpack_from('<IHH', b, k)
+            if z == 0 and 1000 < srv < 3000 and cid:
+                d = names.setdefault((cid, srv), {})
+                d[s] = d.get(s, 0) + 1
+
+
+def iso(t):
+    return dt.datetime.fromtimestamp(t, dt.timezone.utc).isoformat(timespec='milliseconds')
+
+
+class Char:
+    def __init__(self, cid, srv):
+        self.cid, self.srv = cid, srv
+        self.cnt = {}; self.cnt_at = {}
+        self.inv = {}; self.inv_at = {}
+        self.wk = {}   # shop/craft → (used, at, resets)
+
+    def set_counter(self, cid, e, t):
+        self.cnt[cid] = e; self.cnt_at[cid] = t
+
+    def set_item(self, iid, v, t):
+        self.inv[iid] = v; self.inv_at[iid] = t
+
+
+def process(path, chars, names, verbose):
+    pcap, _, _ = load_inputs(path)
+    flows = build_flows(read_packets(pcap))
+    stream = []
+    for i, f in enumerate(flows):
+        ms = flow_messages(f['s2c'])
+        if sum(1 for _, b in ms if b[:2] == b'\x00\x36') < 3:
+            continue   # 게임 서버 흐름이 아님 (주기 신호 없음)
+        stream += [(t, i, b) for t, b in ms]
+    stream.sort(key=lambda x: x[0])
+    cur = {}       # flow → (cid, srv)
+    pend = {}      # flow → [(t, body)] 캐릭터 확정 전 메시지
+    seen = set()
+    for t, fi, b in stream:
+        op = b[:2]
+        if len(b) > 12: harvest_names(b, names)
+        if op == b'\xbe\x90':          # 캐릭터 입장 시작 → 다음 43e3 까지 보류
+            cur.pop(fi, None); pend[fi] = []
+            continue
+        if op == b'\x43\xe3' and len(b) >= 11:   # 입장: 내 캐릭터 번호
+            cid, z, srv = struct.unpack_from('<IHH', b, 3)
+            cur[fi] = (cid, srv)
+            ch = chars.setdefault((cid, srv), Char(cid, srv)); seen.add((cid, srv))
+            for pt, pb in pend.pop(fi, []):
+                apply(ch, pt, pb)
+            continue
+        if op not in (b'\x0b\x61', b'\x0c\x61', b'\x11\x56', b'\x1b\x56', b'\x8e\x56', b'\x8b\x8d'):
+            continue
+        if fi in pend:
+            pend[fi].append((t, b)); continue
+        who = cur.get(fi)
+        if who is None:
+            continue   # 캡처를 게임 접속 뒤에 켜서 캐릭터를 모름
+        apply(chars[who], t, b)
+    if verbose:
+        print(f'  {os.path.basename(path)}: 흐름 {len(flows)}, 메시지 {len(stream):,}, 캐릭터 {len(seen)}')
+
+
+def apply(ch, t, b):
+    op = b[:2]
+    try:
+        if op == b'\x0b\x61':       # 접속 시 카운터 전체
+            n, p = varint(b, 2)
+            for _ in range(n):
+                cid, e, p = counter(b, p); ch.set_counter(cid, e, t)
+        elif op == b'\x0c\x61':     # 카운터 하나 변경
+            cid, e, _ = counter(b, 3); ch.set_counter(cid, e, t)
+        elif op in (b'\x11\x56', b'\x1b\x56'):   # 인벤토리 전체 / 변경
+            full = op == b'\x11\x56'
+            for iid in (I_KINA, I_ENGRAVED, I_STONE, I_ABYSS):
+                v = item_count(b, iid)
+                if v is None and full: v = 0   # 전체 목록에 없으면 0개
+                if v is not None: ch.set_item(iid, v, t)
+        elif op == b'\x8e\x56':     # 상점 구매 수 목록: <u32 상품><u32 구매 수><u64 초기화 ms>
+            i = b.find(struct.pack('<I', SHOP_WEEKLY))
+            if i >= 0:
+                used, rs = struct.unpack_from('<IQ', b, i + 4)
+                ch.wk['shop'] = (used, t, rs / 1000)
+        elif op == b'\x8b\x8d':     # 제작 횟수: <u32 레시피> 50 05 <u32 레시피><u32 횟수>
+            k = struct.pack('<I', CRAFT_WEEKLY)
+            i = b.find(k)
+            if i >= 0 and b[i + 6:i + 10] == k:
+                ch.wk['craft'] = (struct.unpack_from('<I', b, i + 10)[0], t, next_reset(t))
+    except (IndexError, struct.error):
+        pass
+
+
+def next_reset(t):
+    """t 이후 첫 수요일 05:00 KST (주간 초기화)"""
+    kst = dt.timezone(dt.timedelta(hours=9))
+    d = dt.datetime.fromtimestamp(t, kst)
+    r = d.replace(hour=5, minute=0, second=0, microsecond=0) + dt.timedelta(days=(2 - d.weekday()) % 7)
+    if r <= d: r += dt.timedelta(days=7)
+    return r.timestamp()
+
+
+JOBS = ['검성', '수호성', '궁성', '살성', '마도성', '치유성', '정령성', '호법성', '권성']
+
+
+def official():
+    """docs/data/all.json (공식 홈페이지 수집) → {(charKey, 서버): (이름, 직업, 아이템레벨, 전투력, 시각)}"""
+    res = {}
+    try:
+        with open(os.path.join(ROOT, 'docs', 'data', 'all.json'), encoding='utf-8') as fp:
+            arr = json.load(fp)['characters']
+    except (OSError, ValueError, KeyError):
+        return res
+    for x in arr:
+        pr = x.get('profile') or {}
+        m = re.search(r'charKey=(\d+)', pr.get('profileImage') or '')
+        if m:
+            res[(int(m.group(1)), x.get('serverId'))] = (pr.get('name'), pr.get('className'), pr.get('itemLevel'),
+                                                       pr.get('combatPower'), x.get('updatedAt'))
+    return res
+
+
+def build(chars, names):
+    out = {}
+    off = official()
+    for (cid, srv), ch in chars.items():
+        cands = names.get((cid, srv), {})
+        name = max(cands, key=cands.get) if cands else f'#{cid}'
+        c = {'name': name, 'server': str(srv), 'cid': cid}
+        # 공식 홈페이지 charKey = (서버 << 48) | 캐릭터 번호 — 패킷의 8바이트 값과 같음
+        o = next((v for (k, s), v in off.items() if s == srv and k & 0xffffffff == cid), None)
+        if o:
+            c['job'] = JOBS.index(o[1]) if o[1] in JOBS else None
+            c['ilv'], c['cp'], c['pat'] = o[2], o[3], o[4] or ''
+
+        def reg(k):
+            if k in ch.cnt:
+                e = ch.cnt[k]
+                return {'base': e['base'], 'bonus': e['bonus'], 'at': iso(ch.cnt_at[k])}
+        if reg(C_ODE): c['ode'] = reg(C_ODE)
+        if reg(C_NM): c['nm'] = reg(C_NM)
+        if reg(C_SHUGO): c['shugo'] = reg(C_SHUGO)
+        if reg(C_AWAKEN): c['aw'] = reg(C_AWAKEN)
+        if ch.wk:
+            c['wk'] = {k: {'used': u, 'at': iso(a), 'resets': iso(r)} for k, (u, a, r) in ch.wk.items()}
+        if C_CR_LO in ch.cnt or C_CR_MID in ch.cnt:
+            g = lambda k: (ch.cnt[k]['base'] + ch.cnt[k]['bonus']) if k in ch.cnt else None
+            c['crk'] = {'lo': g(C_CR_LO), 'mid': g(C_CR_MID),
+                        'at': iso(max(ch.cnt_at.get(C_CR_LO, 0), ch.cnt_at.get(C_CR_MID, 0)))}
+        if C_GRIEF in ch.cnt:
+            c['sc'] = {'t' + str(C_GRIEF): {'rem': ch.cnt[C_GRIEF]['base'], 'at': iso(ch.cnt_at[C_GRIEF])}}
+        if ch.inv:
+            c['kn'] = {'kina': ch.inv.get(I_KINA), 'engraved': ch.inv.get(I_ENGRAVED),
+                       'at': iso(max(ch.inv_at.get(I_KINA, 0), ch.inv_at.get(I_ENGRAVED, 0))),
+                       'stone': ch.inv.get(I_STONE), 'abyss': ch.inv.get(I_ABYSS)}
+        out[f'{srv}_{name}'] = c
+    return out
+
+
+def default_inputs():
+    base = os.path.join(HERE, 'out')
+    got = {}
+    for p in glob.glob(os.path.join(base, 'capture-*.zip')):
+        got[re.search(r'(\d{8}-\d{6})', p).group(1)] = p
+    for p in glob.glob(os.path.join(base, '*-*')):   # 압축 푼 폴더가 있으면 그쪽 (더 빠름)
+        if os.path.isdir(p) and os.path.exists(os.path.join(p, 'capture.pcapng')):
+            got[os.path.basename(p)] = p
+    return [got[k] for k in sorted(got)]
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('inputs', nargs='*')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'docs', 'party', 'pkt.json'))
+    ap.add_argument('-v', '--verbose', action='store_true')
+    a = ap.parse_args()
+    inputs = a.inputs or default_inputs()
+    if not inputs:
+        sys.exit('캡처가 없습니다 (scripts/capture/out/)')
+    chars, names = {}, {}
+    for p in inputs:   # 시간순 → 뒤 캡처 값이 덮어씀
+        process(p, chars, names, a.verbose)
+    body = build(chars, names)
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+    doc = {'p0': {'name': '패킷 테스트', 'status': {'at': now, 'ok': now, 'code': 'OK', 'chars': len(body), 'ver': 'pkt', 'pc': 'LOCAL'},
+                  'chars': body}}
+    with open(a.out, 'w', encoding='utf-8') as fp:
+        json.dump(doc, fp, ensure_ascii=False, indent=1)
+    print(f'저장: {a.out}  (캐릭터 {len(body)}명)')
+    for k, c in body.items():
+        o, n, kn, cr = c.get('ode'), c.get('nm'), c.get('kn', {}), c.get('crk', {})
+        print(f"  {c['name']:<6} 오드 {o['base'] if o else '-'}+{o['bonus'] if o else '-'}"
+              f"  악몽 {n['base'] if n else '-'}+{n['bonus'] if n else '-'}"
+              f"  키나 {kn.get('kina')}  각인 {kn.get('engraved')}  강화석 {kn.get('stone')}  회랑 하{cr.get('lo')}/중{cr.get('mid')}"
+              f"  비탄 {c.get('sc', {}).get('t' + str(C_GRIEF), {}).get('rem')}"
+              f"  각성 {(c.get('aw') or {}).get('base')}+{(c.get('aw') or {}).get('bonus')}  어비스 {kn.get('abyss')}"
+              f"  상점 {c.get('wk', {}).get('shop', {}).get('used')}  제작 {c.get('wk', {}).get('craft', {}).get('used')}")
+
+
+if __name__ == '__main__':
+    main()
