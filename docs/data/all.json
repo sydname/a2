@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-20T18:57:09Z",
+ "generatedAt": "2026-12-21T22:16:46Z",
  "characters": [
   {
    "key": "2010-d7b11559c850",
@@ -876,10 +876,10 @@
    ],
    "petwing": {
     "pet": {
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_Ghost_01.png",
-     "id": 1343,
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_Ludra_01.png",
+     "id": 1385,
      "level": 5,
-     "name": "꼬마 유령"
+     "name": "루드라"
     },
     "wing": {
      "enchantLevel": 10,
@@ -2053,18 +2053,28 @@
      "accessoryExceed": 45,
      "daevanionBasic": 573,
      "daevanionOpenNodes": 1080
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 1201271,
+     "itemLevel": 6898,
+     "weaponExceed": 10,
+     "armorExceed": 20,
+     "accessoryExceed": 45,
+     "daevanionBasic": 573,
+     "daevanionOpenNodes": 1080
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": 161318,
-    "itemLevel": 343,
+    "sinceDate": "2026-12-21",
+    "combatPower": 0,
+    "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:56:41Z",
+   "updatedAt": "2026-12-21T22:16:17Z",
    "ok": true
   },
   {
@@ -2082,10 +2092,10 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "자유",
-    "combatPower": 838332,
+    "combatPower": 846429,
     "itemLevel": 6171,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188725968",
-    "titleName": "비탄의 설원이 익숙한"
+    "titleName": ""
    },
    "exceed": {
     "weapon": {
@@ -2963,14 +2973,14 @@
     }
    },
    "titles": {
-    "ownedCount": 427,
+    "ownedCount": 428,
     "totalCount": 490,
     "equipped": [
      {
       "category": "Defense",
       "name": "알트가르드의 성자",
       "grade": "Unique",
-      "ownedPercent": 87
+      "ownedPercent": 88
      },
      {
       "category": "Attack",
@@ -4119,18 +4129,28 @@
      "accessoryExceed": 38,
      "daevanionBasic": 559,
      "daevanionOpenNodes": 1082
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 846429,
+     "itemLevel": 6171,
+     "weaponExceed": 9,
+     "armorExceed": 0,
+     "accessoryExceed": 38,
+     "daevanionBasic": 559,
+     "daevanionOpenNodes": 1082
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": 0,
+    "sinceDate": "2026-12-21",
+    "combatPower": 8097,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:56:45Z",
+   "updatedAt": "2026-12-21T22:16:22Z",
    "ok": true
   },
   {
@@ -4148,7 +4168,7 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "자유",
-    "combatPower": 807532,
+    "combatPower": 807928,
     "itemLevel": 6017,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188716923",
     "titleName": "비탄의 설원에 거주하는"
@@ -6185,18 +6205,28 @@
      "accessoryExceed": 27,
      "daevanionBasic": 537,
      "daevanionOpenNodes": 1062
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 807928,
+     "itemLevel": 6017,
+     "weaponExceed": 8,
+     "armorExceed": 0,
+     "accessoryExceed": 27,
+     "daevanionBasic": 537,
+     "daevanionOpenNodes": 1062
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": 911,
-    "itemLevel": 23,
+    "sinceDate": "2026-12-21",
+    "combatPower": 396,
+    "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:56:49Z",
+   "updatedAt": "2026-12-21T22:16:26Z",
    "ok": true
   },
   {
@@ -6214,8 +6244,8 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 953558,
-    "itemLevel": 6482,
+    "combatPower": 962087,
+    "itemLevel": 6529,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188640042",
     "titleName": "2026 메리 크리스마스"
    },
@@ -6251,11 +6281,11 @@
       {
        "slot": "Boots",
        "slotKo": "신발",
-       "name": "초월하는 데바의 장화",
+       "name": "해방된 백야의 장화",
        "grade": "Epic",
        "enchant": 20,
        "exceed": 3,
-       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Equip_AR_L_Zikel_01_Boots.png"
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_GM_0087_T05_Boots.png"
       },
       {
        "slot": "Cape",
@@ -6415,7 +6445,7 @@
      "Brooch1": 5,
      "Brooch2": 5
     },
-    "pendantEnchant": 15,
+    "pendantEnchant": 16,
     "amuletEnchant": 20
    },
    "stigma": [
@@ -6474,7 +6504,7 @@
     "보호진": 15,
     "고취의 주문": 16,
     "공격 준비": 23,
-    "충격 적중": 27,
+    "충격 적중": 28,
     "격노의 주문": 10,
     "대지의 약속": 16,
     "생존 의지": 12,
@@ -6635,7 +6665,7 @@
      "slotKo": "아르카나6",
      "name": "불굴의 천칭",
      "grade": "Unique",
-     "enchant": 4,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
      "isArcana": true
@@ -6767,11 +6797,11 @@
      "slotPos": 8,
      "slot": "Boots",
      "slotKo": "신발",
-     "name": "초월하는 데바의 장화",
+     "name": "해방된 백야의 장화",
      "grade": "Epic",
      "enchant": 20,
      "exceed": 3,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Equip_AR_L_Zikel_01_Boots.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_GM_0087_T05_Boots.png",
      "isArcana": false
     },
     {
@@ -6780,7 +6810,7 @@
      "slotKo": "펜던트",
      "name": "드라코닉 펜던트",
      "grade": "Unique",
-     "enchant": 15,
+     "enchant": 16,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Equip_ACC_Pendant_A_u_001.png",
      "isArcana": false
@@ -6868,7 +6898,7 @@
      "slotKo": "허리띠",
      "name": "고결의 허리띠",
      "grade": "Epic",
-     "enchant": 7,
+     "enchant": 10,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Acc_Belt_R_041.png",
      "isArcana": false
@@ -7022,7 +7052,7 @@
      "slotKo": "아르카나6",
      "name": "불굴의 천칭",
      "grade": "Unique",
-     "enchant": 4,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
      "isArcana": true
@@ -7200,10 +7230,10 @@
     {
      "type": "Life",
      "name": "생명[유스티엘]",
-     "value": 99,
+     "value": 101,
      "effects": [
-      "생명력 증가 +9.9%",
-      "재생 +9.9%"
+      "생명력 증가 +10.1%",
+      "재생 +10.1%"
      ]
     },
     {
@@ -7218,10 +7248,10 @@
     {
      "type": "Destruction",
      "name": "파괴[지켈]",
-     "value": 168,
+     "value": 170,
      "effects": [
-      "공격력 증가 +16.8%",
-      "완벽 저항 +16.8%"
+      "공격력 증가 +17%",
+      "완벽 저항 +17%"
      ]
     },
     {
@@ -8251,18 +8281,28 @@
      "accessoryExceed": 40,
      "daevanionBasic": 578,
      "daevanionOpenNodes": 1078
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 962087,
+     "itemLevel": 6529,
+     "weaponExceed": 10,
+     "armorExceed": 9,
+     "accessoryExceed": 40,
+     "daevanionBasic": 578,
+     "daevanionOpenNodes": 1078
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": -715,
-    "itemLevel": 0,
+    "sinceDate": "2026-12-21",
+    "combatPower": 8529,
+    "itemLevel": 47,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:56:54Z",
+   "updatedAt": "2026-12-21T22:16:32Z",
    "ok": true
   },
   {
@@ -8280,7 +8320,7 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 648793,
+    "combatPower": 649163,
     "itemLevel": 5151,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188785270",
     "titleName": "무스펠의 성배를 지배한"
@@ -10295,18 +10335,28 @@
      "accessoryExceed": 22,
      "daevanionBasic": 449,
      "daevanionOpenNodes": 853
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 649163,
+     "itemLevel": 5151,
+     "weaponExceed": 6,
+     "armorExceed": 9,
+     "accessoryExceed": 22,
+     "daevanionBasic": 449,
+     "daevanionOpenNodes": 853
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": 1046,
+    "sinceDate": "2026-12-21",
+    "combatPower": 370,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:56:59Z",
+   "updatedAt": "2026-12-21T22:16:37Z",
    "ok": true
   },
   {
@@ -12350,10 +12400,20 @@
      "accessoryExceed": 10,
      "daevanionBasic": 479,
      "daevanionOpenNodes": 883
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 605127,
+     "itemLevel": 5117,
+     "weaponExceed": 6,
+     "armorExceed": 0,
+     "accessoryExceed": 10,
+     "daevanionBasic": 479,
+     "daevanionOpenNodes": 883
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
+    "sinceDate": "2026-12-21",
     "combatPower": 0,
     "itemLevel": 0,
     "weaponExceed": 0,
@@ -12361,7 +12421,7 @@
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:57:04Z",
+   "updatedAt": "2026-12-21T22:16:41Z",
    "ok": true
   },
   {
@@ -14266,18 +14326,28 @@
      "accessoryExceed": 0,
      "daevanionBasic": 391,
      "daevanionOpenNodes": 894
+    },
+    {
+     "date": "2026-12-22",
+     "combatPower": 402518,
+     "itemLevel": 3994,
+     "weaponExceed": 0,
+     "armorExceed": 0,
+     "accessoryExceed": 0,
+     "daevanionBasic": 391,
+     "daevanionOpenNodes": 894
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-20",
-    "combatPower": 65294,
-    "itemLevel": 332,
+    "sinceDate": "2026-12-21",
+    "combatPower": 0,
+    "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-20T18:57:09Z",
+   "updatedAt": "2026-12-21T22:16:46Z",
    "ok": true
   }
  ]
