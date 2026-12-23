@@ -321,14 +321,21 @@ def main():
             if len(P.LOG) > 20000:
                 del P.LOG[:10000]; logged = max(0, logged - 10000)
             if dirty and now - last_write >= a.every:
-                base, _ = P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
-                dirty = False; last_write = now
+                last_write = now
+                try:
+                    base, _ = P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
+                    dirty = False
+                except OSError as e:   # 파일이 잠겨 있으면 수집은 계속하고 다음 차례에 다시 저장
+                    print(f'  {hhmm(now)}  [알림] 파일 저장을 미룸 (잠시 뒤 다시): {e.strerror}')
     except KeyboardInterrupt:
         pass
     finally:
-        if dirty:
-            P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
         if save: save.close()
+        if dirty:
+            try:
+                P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
+            except OSError as e:
+                print(f'[알림] 마지막 값을 파일에 저장하지 못했습니다: {e.strerror}')
         print('\n종료.')
 
 

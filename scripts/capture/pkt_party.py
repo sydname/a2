@@ -8,7 +8,7 @@
 캡처를 시간순으로 읽어 캐릭터별 마지막 값만 남긴다.
 결과 파일은 docs/party/pkt.html 이 읽는다 (git 에 올리지 않음).
 """
-import argparse, bisect, datetime as dt, glob, json, os, re, struct, sys
+import argparse, bisect, datetime as dt, glob, json, os, re, struct, sys, time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from analyze import load_inputs, read_packets, build_flows  # noqa: E402
@@ -460,7 +460,12 @@ def write_json(path, obj):
     tmp = path + '.tmp'
     with open(tmp, 'w', encoding='utf-8') as fp:
         json.dump(obj, fp, ensure_ascii=False, indent=1)
-    os.replace(tmp, path)
+    for i in range(20):   # 다른 프로그램(로컬 서버·동기화·백신)이 읽는 순간에는 Windows 가 거부함 → 잠깐 뒤 다시
+        try:
+            os.replace(tmp, path); return
+        except PermissionError:
+            if i == 19: raise
+            time.sleep(0.05)
 
 
 def write_outputs(chars, names, memos, out, base=None, pc='LOCAL', ver='pkt'):
