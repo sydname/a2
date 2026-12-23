@@ -25,7 +25,7 @@ C_CR_MID = 209        # 중층 회랑 열쇠
 C_GRIEF = 90000008    # 성역 비탄의설원 남은 횟수
 C_EROSION = 90000004  # 성역 침식의정화소 남은 횟수 (클리어 때 1→0 확인)
 C_RUDRA = 90000002    # 성역 루드라 (클리어 때 1→0 확인)
-C_MUSPEL = 90000006   # 성역 무스펠 (추정: 2·4·8 이 확인돼 남은 6 으로 짐작)
+C_MUSPEL = 90000006   # 성역 무스펠 (클리어 때 1→0 확인)
 SANCT = (C_RUDRA, C_EROSION, C_MUSPEL, C_GRIEF)
 C_AWAKEN = 80000001   # 각성전 입장권 (기본 + 추가)
 C_DAILY = 101         # 일일던전 (서버당, 기본 + 추가)
@@ -170,6 +170,7 @@ class Char:
     def __init__(self, cid, srv):
         self.cid, self.srv = cid, srv
         self.cnt = {}; self.cnt_at = {}
+        self.had = {}   # 카운터 → 1 이상으로 마지막에 본 시각 (회랑: 다 씀 / 아직 못 받음 구분)
         self.inv = {}; self.inv_at = {}
         self.cur = {}; self.cur_at = {}   # 재화류 아이템 전체 (0x377033xx) — 후보용
         self.wk = {}   # shop/craft → (used, at, resets)
@@ -187,6 +188,7 @@ class Char:
         elif old is None and src == 'live':
             self._note('c', cid, None, new, t, src, None)
         self.cnt[cid] = e; self.cnt_at[cid] = t
+        if e['base'] + e['bonus'] > 0: self.had[cid] = t
 
     def set_item(self, iid, v, t):
         self.inv[iid] = v; self.inv_at[iid] = t
@@ -371,6 +373,9 @@ def build(chars, names):
             g = lambda k: (ch.cnt[k]['base'] + ch.cnt[k]['bonus']) if k in ch.cnt else None
             c['crk'] = {'lo': g(C_CR_LO), 'mid': g(C_CR_MID),
                         'at': iso(max(ch.cnt_at.get(C_CR_LO, 0), ch.cnt_at.get(C_CR_MID, 0)))}
+            # 초기화(수·토 21시) 뒤에도 회랑에 들어가 열쇠를 받기 전까지 접속 목록은 0 → 열쇠가 있던 시각을 같이 남김
+            for k, i in (('loHad', C_CR_LO), ('midHad', C_CR_MID)):
+                if i in ch.had: c['crk'][k] = iso(ch.had[i])
         sc = {'t' + str(k): {'rem': ch.cnt[k]['base'], 'at': iso(ch.cnt_at[k])} for k in SANCT if k in ch.cnt}
         if sc: c['sc'] = sc
         if ch.inv:
@@ -388,7 +393,7 @@ def build(chars, names):
 # ───────────── 후보 (이름 없는 값의 변화) ─────────────
 
 KNOWN_C = {C_ODE: '오드', C_NM: '악몽', C_SHUGO: '슈고 열쇠', C_CR_LO: '하층 회랑 열쇠', C_CR_MID: '중층 회랑 열쇠',
-           C_GRIEF: '성역 비탄', C_EROSION: '성역 침식', C_RUDRA: '성역 루드라', C_MUSPEL: '성역 무스펠(추정)', C_AWAKEN: '각성전', C_DAILY: '일일던전'}
+           C_GRIEF: '성역 비탄', C_EROSION: '성역 침식', C_RUDRA: '성역 루드라', C_MUSPEL: '성역 무스펠', C_AWAKEN: '각성전', C_DAILY: '일일던전'}
 KNOWN_I = {I_KINA: '키나', I_ENGRAVED: '각인키나', I_STONE: '강화석', I_ABYSS: '어비스 포인트', I_SEASON: '시즌주화',
            I_NMCOIN: '악몽주화', I_GINSENG: '산삼 재료 (가방·서버 창고 같은 번호)'}
 
@@ -466,7 +471,9 @@ def write_outputs(chars, names, memos, out, base=None, pc='LOCAL', ver='pkt'):
     merged = dict(base or {})
     for k, c in body.items():   # 같은 캐릭터가 이름 없이(#번호) 남아 있으면 지움
         for k2 in [k2 for k2, c2 in merged.items() if c2.get('cid') == c['cid'] and c2.get('server') == c['server']]:
-            del merged[k2]
+            old = merged.pop(k2).get('crk') or {}
+            for h in ('loHad', 'midHad'):   # 수집기를 다시 켜도 열쇠가 있던 시각은 이어받음
+                if 'crk' in c and old.get(h, '') > c['crk'].get(h, ''): c['crk'][h] = old[h]
         merged[k] = c
     now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
     doc = {'p0': {'name': '패킷 테스트', 'status': {'at': now, 'ok': now, 'code': 'OK', 'chars': len(merged), 'ver': ver, 'pc': pc},

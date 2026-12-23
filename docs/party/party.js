@@ -111,6 +111,8 @@
     var day = Math.floor(kstNow / DAY_MS) - diff;
     return day * DAY_MS + hour * HOUR_MS - 9 * HOUR_MS;
   }
+  // 회랑 초기화: 수·토 21시(KST) 중 최근 것
+  function corridorStartMs() { return Math.max(periodStartMs(3, 21), periodStartMs(6, 21)); }
   function periodKey(f) {
     var d = new Date(periodStartMs(f.dow, f.hour) + 9 * HOUR_MS);
     function p(n) { return (n < 10 ? "0" : "") + n; }
@@ -226,7 +228,7 @@
     });
     var list = Object.keys(ids).sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : 1); });
     SANCT_MAP = {};
-    if (PKT) {   // 루드라·침식·비탄은 확인됨, 무스펠은 추정
+    if (PKT) {   // 네 성역 모두 확인됨
       ["t90000002", "t90000004", "t90000006", "t90000008"].forEach(function (id, i) { SANCT_MAP[SANCT_FIELDS[i].key] = id; });
       return;
     }
@@ -352,7 +354,7 @@
       cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
     });
     if (PKT) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
-      cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 남은 입장 0 이면 ✓, 아니면 남은 횟수" });
+      cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 수·토 21시(KST) 초기화 · 다 쓰면 ✓, 남았으면 남은 횟수, 입장 기록 없으면 –" });
     });
     else CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: "회랑 " + a[1] + (round ? " · " + fmtDT(round.start) + " 회차" : "") });
@@ -401,10 +403,12 @@
 
       if (PKT) {
         ["lo", "mid"].forEach(function (k) {
-          // 주간 상점처럼: 남은 0 → ✓, 아니면 남은 횟수
-          var v = c.crk ? c.crk[k] : null;
-          tr.appendChild(td(v == null ? "·" : v === 0 ? "✓" : esc(v), "sm chk" + (v === 0 ? " on" : ""),
-            c.crk ? (v === 0 ? "다 씀 · " : "남은 " + v + " · ") + seen(c.crk.at) : "미감지"));
+          // 이번 회차에 열쇠를 받아 다 쓴 것이 보이면 ✓, 남았으면 남은 횟수.
+          // 열쇠는 회랑에 들어갈 때 채워져서, 초기화 뒤 접속만 하면 0 으로 옴 → 완료가 아니라 –
+          var v = c.crk ? c.crk[k] : null, had = c.crk && tms(c.crk[k + "Had"]) >= corridorStartMs();
+          var done = had && v === 0;
+          tr.appendChild(td(v == null ? "·" : done ? "✓" : had ? esc(v) : "–", "sm chk" + (done ? " on" : ""),
+            c.crk ? (done ? "다 씀 · " : had ? "남은 " + v + " · " : "이번 회차 입장 기록 없음 · ") + seen(c.crk.at) : "미감지"));
         });
         tb.appendChild(tr);
         return;
