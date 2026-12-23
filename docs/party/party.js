@@ -146,7 +146,22 @@
   function demoInit() {
     fetch(SRC + "?v=" + Date.now()).then(function (r) { return r.json(); }).then(function (d) {
       STATE.party = d; render();
+      if (PKT) setInterval(pktPoll, 5000);
     }).catch(function (e) { STATE.error = SRC.slice(2) + " 을 못 읽음: " + esc(e.message); render(); });
+  }
+  // 패킷 테스트: 실시간 수집(live.py)이 pkt.json 을 고치면 다시 그림 (화면에서 바꾼 체크는 유지)
+  function pktPoll() {
+    if (document.hidden || document.querySelector("input:focus")) return;
+    fetch(SRC + "?v=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      Object.keys(d).forEach(function (u) {
+        var cur = STATE.party[u], nu = d[u];
+        if (!cur) { STATE.party[u] = nu; return; }
+        if (JSON.stringify(cur.status) === JSON.stringify(nu.status)) return;
+        cur.status = nu.status; cur.chars = nu.chars; cur.changed = true;
+      });
+      var any = Object.keys(STATE.party).some(function (u) { var c = STATE.party[u].changed; delete STATE.party[u].changed; return c; });
+      if (any) render();
+    }).catch(function () {});
   }
   function fbInit() {
     if (DEMO) { demoInit(); return; }
@@ -211,7 +226,10 @@
     });
     var list = Object.keys(ids).sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : 1); });
     SANCT_MAP = {};
-    if (PKT) { SANCT_MAP.grief = "t90000008"; return; }
+    if (PKT) {   // 루드라·침식·비탄은 확인됨, 무스펠은 추정
+      ["t90000002", "t90000004", "t90000006", "t90000008"].forEach(function (id, i) { SANCT_MAP[SANCT_FIELDS[i].key] = id; });
+      return;
+    }
     if (list.length === 4 || list.length === 5)
       list.slice(0, 4).forEach(function (id, i) { SANCT_MAP[SANCT_FIELDS[i].key] = "t" + id; });
   }
@@ -273,13 +291,17 @@
         cb.checked = true; cb.disabled = true;
         lab.title += " · NotMeter 티켓 0 감지로 자동 체크";
       }
+      var dd = null;   // 일일던전(서버당): 패킷 테스트 화면에서만 감지값 있음
+      if (PKT && f.key === "daily") chars.forEach(function (c) { if (c.dd && (!dd || tms(c.dd.at) > tms(dd.at))) dd = c.dd; });
+      if (dd && Number(dd.base) === 0 && tms(dd.at) >= periodStartMs(f.dow, f.hour)) {
+        cb.checked = true; cb.disabled = true;
+        lab.title += " · 기본 횟수 0 감지로 자동 체크 (추가 횟수는 따로)";
+      }
       lab.classList.toggle("on", cb.checked);
       cb.addEventListener("change", function () { chkSet(u, f, "_acct", cb.checked); });
       lab.appendChild(cb);
       lab.appendChild(document.createTextNode(" " + f.label));
-      if (PKT && f.key === "daily") {   // 일일던전(서버당): 패킷 테스트 화면에서만 감지값 표시
-        var dd = null;
-        chars.forEach(function (c) { if (c.dd && (!dd || tms(c.dd.at) > tms(dd.at))) dd = c.dd; });
+      if (PKT && f.key === "daily") {
         var dc = el("span", "acct-cnt", dd ? esc(dd.base) + "(+" + esc(dd.bonus || 0) + ")" : "–");
         dc.title = dd ? "일일던전 · " + seen(dd.at) : "미감지";
         lab.appendChild(dc);
@@ -330,7 +352,7 @@
       cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
     });
     if (PKT) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
-      cols.push({ label: a[1], cls: "cr", title: a[1] + " 회랑 남은 입장 횟수" });
+      cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 남은 입장 0 이면 ✓, 아니면 남은 횟수" });
     });
     else CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: "회랑 " + a[1] + (round ? " · " + fmtDT(round.start) + " 회차" : "") });
@@ -379,8 +401,10 @@
 
       if (PKT) {
         ["lo", "mid"].forEach(function (k) {
+          // 주간 상점처럼: 남은 0 → ✓, 아니면 남은 횟수
           var v = c.crk ? c.crk[k] : null;
-          tr.appendChild(td(v == null ? "·" : esc(v), "cr num" + (v === 0 ? " on" : ""), c.crk ? seen(c.crk.at) : "미감지"));
+          tr.appendChild(td(v == null ? "·" : v === 0 ? "✓" : esc(v), "sm chk" + (v === 0 ? " on" : ""),
+            c.crk ? (v === 0 ? "다 씀 · " : "남은 " + v + " · ") + seen(c.crk.at) : "미감지"));
         });
         tb.appendChild(tr);
         return;
@@ -410,11 +434,12 @@
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · " + WK_CRAFT_MAX + "회면 체크" },
     ];
-    if (PKT) cols.splice(7, 0, { label: "시즌코인", cls: "num" });
+    if (PKT) cols.splice(7, 0, { label: "시즌주화", cls: "num" }, { label: "악몽주화", cls: "num" },
+      { label: "산삼 재료", cls: "num", title: "서버 공용 창고 (합계 줄) · 캐릭터 줄은 그 캐릭터 가방" });
     var t = el("table", "grid");
     t.appendChild(makeCols(cols));
     var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
-    var tb = el("tbody"), sum = { kina: 0, engraved: 0, stone: 0, abyss: 0, season: 0 };
+    var tb = el("tbody"), sum = { kina: 0, engraved: 0, stone: 0, abyss: 0, season: 0, nmcoin: 0 }, gsSrv = {};
     chars.forEach(function (c) {
       var tr = el("tr"), kn = c.kn || {}, wk = c.wk || {};
       tr.appendChild(nameTd(c));
@@ -424,7 +449,13 @@
       tr.appendChild(td(kinaFmt(kn.ik), "num kina", kn.ik == null ? "NotMeter 미감지" : N(kn.ik) + " · " + seen(kn.iat)));
       tr.appendChild(td(N(kn.stone), "num", PKT ? (kn.stone == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
       tr.appendChild(td(N(kn.abyss), "num", PKT ? (kn.abyss == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
-      if (PKT) tr.appendChild(td(N(kn.season), "num", kn.season == null ? "미감지" : seen(kn.at)));
+      if (PKT) {
+        tr.appendChild(td(N(kn.season), "num", kn.season == null ? "미감지" : seen(kn.at)));
+        tr.appendChild(td(N(kn.nmcoin), "num", kn.nmcoin == null ? "미감지" : seen(kn.at)));
+        var gs = c.gs;   // 산삼 재료: 캐릭터 줄은 가방, 서버 창고는 서버별 최신 값
+        tr.appendChild(td(gs ? (gs.bag ? N(gs.bag) : "–") : "·", "num", gs ? "가방 " + N(gs.bag) + " · 창고 " + N(gs.store) + " · " + seen(gs.at) : "미감지"));
+        if (gs) { var g0 = gsSrv[c.server]; if (!g0 || tms(gs.at) > tms(g0.at)) gsSrv[c.server] = gs; }
+      }
       Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
       var su = wkUsed(wk.shop), done = su != null && su >= WK_SHOP_MAX;
       tr.appendChild(td(su == null ? "–" : done ? "✓" : su + "/" + WK_SHOP_MAX, "sm chk" + (done ? " on" : ""), wk.shop ? seen(wk.shop.at) : ""));
@@ -440,7 +471,13 @@
     tot.appendChild(td("", "num kina", "통합 키나는 계정 공유라 합산 안 함"));
     tot.appendChild(td("<b>" + N(sum.stone) + "</b>", "num"));
     tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
-    if (PKT) tot.appendChild(td("<b>" + N(sum.season) + "</b>", "num"));
+    if (PKT) {
+      tot.appendChild(td("<b>" + N(sum.season) + "</b>", "num"));
+      tot.appendChild(td("<b>" + N(sum.nmcoin) + "</b>", "num"));
+      var sv = Object.keys(gsSrv);
+      tot.appendChild(td(sv.length ? "<b>" + sv.map(function (k) { return (sv.length > 1 ? esc(k) + ": " : "") + N(gsSrv[k].store); }).join("<br>") + "</b>" : "·", "num",
+        sv.length ? sv.map(function (k) { return "서버 " + k + " 창고 " + N(gsSrv[k].store) + " · " + seen(gsSrv[k].at); }).join("\n") : "미감지"));
+    }
     tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
     tb.appendChild(tot);
     t.appendChild(tb);
@@ -528,7 +565,10 @@
     buildSanctMap();
     app.innerHTML = "";
     if (DEMO) app.appendChild(el("div", "sync old demo-ban", PKT ?
-      "패킷 테스트 화면 — 로컬 pkt.json (scripts/capture/pkt_party.py 로 생성). 체크는 저장되지 않습니다. · <a href=\"./cands.html\">🔎 값 후보 보기</a>" :
+      ((show.some(function (u) { return ((STATE.party[u] || {}).status || {}).pc === "LIVE"; }) ?
+        "🔴 실시간 수집 값 (scripts/capture/live.py, 5초마다 다시 읽음)" :
+        "패킷 테스트 화면 — 로컬 pkt.json (scripts/capture/pkt_party.py 로 생성)") +
+        ". 체크는 저장되지 않습니다. · <a href=\"./cands.html\">🔎 값 후보 보기</a>") :
       "데모 화면 — 실제 데이터가 아닙니다. 체크는 저장되지 않습니다."));
     show.forEach(function (u) {
       pruneChecks(u);
