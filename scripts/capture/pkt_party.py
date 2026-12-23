@@ -23,13 +23,19 @@ C_SHUGO = 1           # 슈고 열쇠
 C_CR_LO = 208         # 하층 회랑 열쇠 (남은 입장 횟수)
 C_CR_MID = 209        # 중층 회랑 열쇠
 C_GRIEF = 90000008    # 성역 비탄의설원 남은 횟수
+C_EROSION = 90000004  # 성역 침식의정화소 남은 횟수 (클리어 때 1→0 확인)
+C_RUDRA = 90000002    # 성역 루드라 (클리어 때 1→0 확인)
+C_MUSPEL = 90000006   # 성역 무스펠 (추정: 2·4·8 이 확인돼 남은 6 으로 짐작)
+SANCT = (C_RUDRA, C_EROSION, C_MUSPEL, C_GRIEF)
 C_AWAKEN = 80000001   # 각성전 입장권 (기본 + 추가)
 C_DAILY = 101         # 일일던전 (서버당, 기본 + 추가)
 I_KINA = 0x3770333F       # 일반 키나
 I_ENGRAVED = 0x37703321   # 각인 키나
 I_STONE = 0x37703337      # 강화석
 I_ABYSS = 0x37703323      # 어비스 포인트
-I_SEASON = 0x37703349     # 시즌 코인 (사용자 추정)
+I_SEASON = 0x37703349     # 시즌주화 (사용자 추정, 캐릭터별)
+I_NMCOIN = 0x37703331     # 악몽주화 (악몽 1회 +35,200, 캐릭터별)
+I_GINSENG = 0x3770332B    # 산삼 재료 — 가방(작은 묶음)과 서버 공용 창고(큰 묶음)에 같은 번호로 따로 있음
 SHOP_WEEKLY = 0x29B93662  # 주간 상점 상품 (구매 수, 최대 4) — 상점을 열거나 살 때만 옴
 CRAFT_WEEKLY = 0x01E95971 # 주간 제작 (횟수, 최대 4) — 제작할 때만 옴
 
@@ -167,6 +173,7 @@ class Char:
         self.inv = {}; self.inv_at = {}
         self.cur = {}; self.cur_at = {}   # 재화류 아이템 전체 (0x377033xx) — 후보용
         self.wk = {}   # shop/craft → (used, at, resets)
+        self.gs = {}; self.gs_at = None   # 산삼 재료 묶음별 개수 {묶음 번호: 개수}
 
     def _note(self, kind, iid, old, new, t, src, prev_t):
         LOG.append({'t': t, 'who': (self.cid, self.srv) if self.cid else None, 'kind': kind, 'id': iid,
@@ -203,35 +210,52 @@ def process(path, chars, names, verbose, memos=None):
             continue   # 게임 서버 흐름이 아님 (주기 신호 없음)
         stream += [(t, i, b) for t, b in ms]
     stream.sort(key=lambda x: x[0])
-    cur = {}       # flow → (cid, srv)
-    anon = {}      # flow → 캐릭터 모르는 구간용 임시 기록
-    pend = {}      # flow → [(t, body)] 캐릭터 확정 전 메시지
-    seen = set()
+    tr = Tracker(chars, names)
     for t, fi, b in stream:
+        tr.feed(t, fi, b)
+    if verbose:
+        print(f'  {os.path.basename(path)}: 흐름 {len(flows)}, 메시지 {len(stream):,}, 캐릭터 {len(tr.seen)}')
+
+
+WANT = (b'\x0b\x61', b'\x0c\x61', b'\x11\x56', b'\x1b\x56', b'\x8e\x56', b'\x8b\x8d')
+
+
+class Tracker:
+    """메시지를 시간순으로 받아 캐릭터별 값에 반영 (캡처 파일·실시간 공용). feed() 가 True 면 값이 바뀌었을 수 있음"""
+    def __init__(self, chars, names):
+        self.chars, self.names = chars, names
+        self.cur = {}    # flow → (cid, srv)
+        self.anon = {}   # flow → 캐릭터 모르는 구간용 임시 기록
+        self.pend = {}   # flow → [(t, body)] 캐릭터 확정 전 메시지
+        self.seen = set()
+
+    def feed(self, t, fi, b):
         op = b[:2]
-        if len(b) > 12: harvest_names(b, names)
+        if len(b) > 12: harvest_names(b, self.names)
         if op == b'\xbe\x90':          # 캐릭터 입장 시작 → 다음 43e3 까지 보류
-            cur[fi] = None; pend[fi] = []
-            continue
+            self.cur[fi] = None; self.pend[fi] = []
+            return False
         if op == b'\x43\xe3' and len(b) >= 11:   # 입장: 내 캐릭터 번호
             cid, z, srv = struct.unpack_from('<IHH', b, 3)
-            cur[fi] = (cid, srv)
-            ch = chars.setdefault((cid, srv), Char(cid, srv)); seen.add((cid, srv))
-            for pt, pb in pend.pop(fi, []):
+            self.cur[fi] = (cid, srv)
+            ch = self.chars.setdefault((cid, srv), Char(cid, srv)); self.seen.add((cid, srv))
+            for pt, pb in self.pend.pop(fi, []):
                 apply(ch, pt, pb)
-            continue
-        if op not in (b'\x0b\x61', b'\x0c\x61', b'\x11\x56', b'\x1b\x56', b'\x8e\x56', b'\x8b\x8d'):
-            continue
-        if fi in pend:
-            pend[fi].append((t, b)); continue
-        who = cur.get(fi)
+            return True
+        if op not in WANT:
+            return False
+        if op == b'\x0b\x61':          # 전체 카운터 목록 = 접속 직후 → 누구인지 43e3 로 확인될 때까지 보류
+            # (be90 은 패치로 번호가 바뀔 수 있음. 직전 캐릭터에 섞이는 것보다 비워 두는 편이 나음)
+            self.cur[fi] = None; self.pend[fi] = []
+        if fi in self.pend:
+            self.pend[fi].append((t, b)); return False
+        who = self.cur.get(fi)
         if who is None:
             # 캡처를 게임 접속 뒤에 켜서 캐릭터를 모름 → 값은 버리고 변화만 '캐릭터 모름' 으로 기록
-            apply(anon.setdefault(fi, Char(None, None)), t, b)
-            continue
-        apply(chars[who], t, b)
-    if verbose:
-        print(f'  {os.path.basename(path)}: 흐름 {len(flows)}, 메시지 {len(stream):,}, 캐릭터 {len(seen)}')
+            apply(self.anon.setdefault(fi, Char(None, None)), t, b)
+            return False
+        apply(self.chars[who], t, b)
+        return True
 
 
 def apply(ch, t, b):
@@ -246,10 +270,11 @@ def apply(ch, t, b):
         elif op in (b'\x11\x56', b'\x1b\x56'):   # 인벤토리 전체 / 변경
             full = op == b'\x11\x56'
             seen_here = set()
-            for iid in (I_KINA, I_ENGRAVED, I_STONE, I_ABYSS, I_SEASON):
+            for iid in (I_KINA, I_ENGRAVED, I_STONE, I_ABYSS, I_SEASON, I_NMCOIN):
                 v = item_count(b, iid)
                 if v is None and full: v = 0   # 전체 목록에 없으면 0개
                 if v is not None: ch.set_item(iid, v, t)
+            stacks(ch, b, full, t)
             for m in CUR_RX.finditer(b):   # 재화류 아이템 전부 (후보용)
                 if m.start() + 12 > len(b): continue
                 iid = struct.unpack_from('<I', b, m.start())[0]
@@ -268,6 +293,25 @@ def apply(ch, t, b):
                 ch.wk['craft'] = (struct.unpack_from('<I', b, i + 10)[0], t, next_reset(t))
     except (IndexError, struct.error):
         pass
+
+
+def stacks(ch, b, full, t):
+    """산삼 재료: 항목 = <u8 변경><u8><u32 묶음 번호><u8><u16 칸><u8><u32 아이템><u64 개수>. 개수 0 = 묶음 없어짐"""
+    k = struct.pack('<I', I_GINSENG)
+    got = {}
+    i = b.find(k)
+    while i >= 8:
+        if i + 12 <= len(b):
+            got[struct.unpack_from('<I', b, i - 8)[0]] = struct.unpack_from('<Q', b, i + 4)[0]
+        i = b.find(k, i + 1)
+    if full:
+        ch.gs = {}
+    elif not got:
+        return
+    for u, n in got.items():
+        if n: ch.gs[u] = n
+        else: ch.gs.pop(u, None)
+    ch.gs_at = t
 
 
 def next_reset(t):
@@ -327,13 +371,16 @@ def build(chars, names):
             g = lambda k: (ch.cnt[k]['base'] + ch.cnt[k]['bonus']) if k in ch.cnt else None
             c['crk'] = {'lo': g(C_CR_LO), 'mid': g(C_CR_MID),
                         'at': iso(max(ch.cnt_at.get(C_CR_LO, 0), ch.cnt_at.get(C_CR_MID, 0)))}
-        if C_GRIEF in ch.cnt:
-            c['sc'] = {'t' + str(C_GRIEF): {'rem': ch.cnt[C_GRIEF]['base'], 'at': iso(ch.cnt_at[C_GRIEF])}}
+        sc = {'t' + str(k): {'rem': ch.cnt[k]['base'], 'at': iso(ch.cnt_at[k])} for k in SANCT if k in ch.cnt}
+        if sc: c['sc'] = sc
         if ch.inv:
             c['kn'] = {'kina': ch.inv.get(I_KINA), 'engraved': ch.inv.get(I_ENGRAVED),
                        'at': iso(max(ch.inv_at.get(I_KINA, 0), ch.inv_at.get(I_ENGRAVED, 0))),
                        'stone': ch.inv.get(I_STONE), 'abyss': ch.inv.get(I_ABYSS),
-                       'season': ch.inv.get(I_SEASON)}
+                       'season': ch.inv.get(I_SEASON), 'nmcoin': ch.inv.get(I_NMCOIN)}
+        if ch.gs_at is not None:   # 큰 묶음 = 서버 공용 창고, 나머지 = 이 캐릭터 가방
+            v = sorted(ch.gs.values())
+            c['gs'] = {'store': v[-1] if v else 0, 'bag': sum(v[:-1]), 'at': iso(ch.gs_at)}
         out[f'{srv}_{name}'] = c
     return out
 
@@ -341,8 +388,9 @@ def build(chars, names):
 # ───────────── 후보 (이름 없는 값의 변화) ─────────────
 
 KNOWN_C = {C_ODE: '오드', C_NM: '악몽', C_SHUGO: '슈고 열쇠', C_CR_LO: '하층 회랑 열쇠', C_CR_MID: '중층 회랑 열쇠',
-           C_GRIEF: '성역 비탄', C_AWAKEN: '각성전', C_DAILY: '일일던전'}
-KNOWN_I = {I_KINA: '키나', I_ENGRAVED: '각인키나', I_STONE: '강화석', I_ABYSS: '어비스 포인트', I_SEASON: '시즌 코인'}
+           C_GRIEF: '성역 비탄', C_EROSION: '성역 침식', C_RUDRA: '성역 루드라', C_MUSPEL: '성역 무스펠(추정)', C_AWAKEN: '각성전', C_DAILY: '일일던전'}
+KNOWN_I = {I_KINA: '키나', I_ENGRAVED: '각인키나', I_STONE: '강화석', I_ABYSS: '어비스 포인트', I_SEASON: '시즌주화',
+           I_NMCOIN: '악몽주화', I_GINSENG: '산삼 재료 (가방·서버 창고 같은 번호)'}
 
 
 def hint(e):
@@ -402,14 +450,39 @@ def build_cands(names, chars_out, memos):
             'memos': sorted(memo, key=lambda m: m['ts'])}
 
 
+def write_json(path, obj):
+    """임시 파일에 쓰고 바꿔치기 → 페이지가 반쯤 쓴 파일을 읽지 않게"""
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as fp:
+        json.dump(obj, fp, ensure_ascii=False, indent=1)
+    os.replace(tmp, path)
+
+
+def write_outputs(chars, names, memos, out, base=None, pc='LOCAL', ver='pkt'):
+    """pkt.json + cands.json 저장. base: 이전 pkt.json 의 chars (이번에 안 본 캐릭터는 그대로 유지)"""
+    body = build(chars, names)
+    cands = build_cands(names, body, memos)
+    write_json(os.path.join(os.path.dirname(out), 'cands.json'), cands)
+    merged = dict(base or {})
+    for k, c in body.items():   # 같은 캐릭터가 이름 없이(#번호) 남아 있으면 지움
+        for k2 in [k2 for k2, c2 in merged.items() if c2.get('cid') == c['cid'] and c2.get('server') == c['server']]:
+            del merged[k2]
+        merged[k] = c
+    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+    doc = {'p0': {'name': '패킷 테스트', 'status': {'at': now, 'ok': now, 'code': 'OK', 'chars': len(merged), 'ver': ver, 'pc': pc},
+                  'chars': merged}}
+    write_json(out, doc)
+    return merged, cands
+
+
 def default_inputs():
     base = os.path.join(HERE, 'out')
     got = {}
     for p in glob.glob(os.path.join(base, 'capture-*.zip')):
         got[re.search(r'(\d{8}-\d{6})', p).group(1)] = p
-    for p in glob.glob(os.path.join(base, '*-*')):   # 압축 푼 폴더가 있으면 그쪽 (더 빠름)
-        if os.path.isdir(p) and os.path.exists(os.path.join(p, 'capture.pcapng')):
-            got[os.path.basename(p)] = p
+    for p in glob.glob(os.path.join(base, '*-*')):   # 압축 푼 폴더가 있으면 그쪽 (더 빠름), 실시간 수집 폴더(-live) 포함
+        if os.path.isdir(p) and any(os.path.exists(os.path.join(p, f)) for f in ('capture.pcapng', 'capture.pcap')):
+            got[re.search(r'(\d{8}-\d{6})', os.path.basename(p)).group(1)] = p
     return [got[k] for k in sorted(got)]
 
 
@@ -425,17 +498,8 @@ def main():
     chars, names, memos = {}, {}, []
     for p in inputs:   # 시간순 → 뒤 캡처 값이 덮어씀
         process(p, chars, names, a.verbose, memos)
-    body = build(chars, names)
-    cands = build_cands(names, body, memos)
-    cpath = os.path.join(os.path.dirname(a.out), 'cands.json')
-    with open(cpath, 'w', encoding='utf-8') as fp:
-        json.dump(cands, fp, ensure_ascii=False, indent=1)
-    print(f'후보: {cpath}  (변화 {len(cands["events"])}건, 이름 없는 값 {len(cands["unknown"])}개)')
-    now = dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
-    doc = {'p0': {'name': '패킷 테스트', 'status': {'at': now, 'ok': now, 'code': 'OK', 'chars': len(body), 'ver': 'pkt', 'pc': 'LOCAL'},
-                  'chars': body}}
-    with open(a.out, 'w', encoding='utf-8') as fp:
-        json.dump(doc, fp, ensure_ascii=False, indent=1)
+    body, cands = write_outputs(chars, names, memos, a.out)
+    print(f'후보: cands.json  (변화 {len(cands["events"])}건, 이름 없는 값 {len(cands["unknown"])}개)')
     print(f'저장: {a.out}  (캐릭터 {len(body)}명)')
     for k, c in body.items():
         o, n, kn, cr = c.get('ode'), c.get('nm'), c.get('kn', {}), c.get('crk', {})

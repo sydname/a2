@@ -28,6 +28,18 @@ py -I -X utf8 scripts\capture\pkt_party.py
 `docs\` 에서 로컬 서버를 띄우고 `party/pkt.html`(캐릭터 관리 표), `party/cands.html`(이름 없는 값 후보)을 연다.
 캐릭터에 **접속하기 전에** 캡처를 켜야 그 캐릭터의 값으로 잡힌다.
 
+## 실시간 수집 (로컬 테스트)
+
+1. 게임을 켜고 **캐릭터에 들어가기 전에** `live.cmd` 더블클릭 → UAC '예'. (파이썬 `py` 필요)
+   - 이미 들어가 있으면 캐릭터 선택 화면으로 나갔다가 다시 들어가면 된다.
+2. 창에 캐릭터 입장·값 변화가 찍히고, `docs\party\pkt.json`·`cands.json` 이 바로 갱신된다.
+3. 로컬 서버로 `party/pkt.html` 을 열어 두면 5초마다 새 값을 읽는다.
+4. 끝내려면 창에서 Ctrl+C 또는 창 닫기 (pktmon 을 쓰지 않으므로 그냥 닫아도 됨).
+
+- 받은 원본은 `out\<시각>-live\capture.pcap` 에도 남는다 → `pkt_party.py` 가 같이 읽는다. 남기기 싫으면 **관리자 권한** 터미널에서 `live.cmd --no-save` (더블클릭·일반 권한에서는 옵션이 전달되지 않음).
+- 보내는 패킷만 보이고 받는 패킷이 안 보인다는 경고가 뜨면 Windows 방화벽이 막는 경우다.
+- 시험: `py -I -X utf8 scripts\capture\live.py --replay scripts\capture\out\<캡처> --speed 10`
+
 > ⚠️ **zip 을 GitHub 에 올리지 말 것.** 레포가 public 이고 캡처에는 세션 정보가 들어 있을 수 있다.
 > `out/` 폴더는 `.gitignore` 로 막아두었다.
 
