@@ -128,6 +128,29 @@ class LiveStream:
 
 # ───────────── 패킷 원본: 원시 소켓 / 저장된 캡처 ─────────────
 
+def allow_firewall(prog, clean=False):
+    """Windows 방화벽에 이 프로그램의 받는 패킷 허용 규칙(a2live)을 둠. 원시 소켓도 방화벽이 막으면
+    보내는 패킷만 보이고 받는 패킷이 안 보인다. 관리자 권한 필요. → 알림 문구 (할 일 없으면 None)
+    clean: 이 프로그램을 막는 기존 규칙(예전 경고창에서 '취소' 하면 생김)도 지움 — exe 전용 (python.exe 규칙은 건드리지 않음)"""
+    if sys.platform != 'win32': return None
+    import subprocess
+    def netsh(*a):
+        return subprocess.run(['netsh', 'advfirewall', 'firewall', *a], capture_output=True,
+                              creationflags=0x08000000)   # CREATE_NO_WINDOW
+    try:
+        r = netsh('show', 'rule', 'name=a2live', 'verbose')
+        if r.returncode == 0 and prog.lower().encode('mbcs', 'replace') in r.stdout.lower():
+            return None
+        if clean:
+            netsh('delete', 'rule', 'name=all', 'dir=in', f'program={prog}')
+        r = netsh('add', 'rule', 'name=a2live', 'dir=in', 'action=allow', f'program={prog}', 'enable=yes', 'profile=any')
+    except OSError as e:
+        return f'[알림] 방화벽 규칙을 확인하지 못했습니다: {e}'
+    if r.returncode != 0:
+        return '[알림] 방화벽 허용 규칙을 추가하지 못했습니다 (관리자 권한 확인).'
+    return f'  방화벽: 받는 패킷 허용 규칙 추가 (a2live → {prog})'
+
+
 def local_ip():
     """기본 경로의 내 IP (UDP connect 는 실제로 보내지 않음)"""
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
@@ -293,8 +316,9 @@ class Collector:
                         self.n_out += 1
         if not self.replay and not self.warned and now - self.t_start > 20 and self.n_out > 20 and self.n_in == 0:
             self.warned = True
-            self.log('[경고] 보내는 패킷만 보이고 받는 패킷이 안 보입니다. Windows 방화벽이 막는 경우가 있습니다.\n'
-                     '       방화벽에서 이 프로그램을 허용하거나, 기존 캡처(capture.cmd)를 쓰세요.')
+            self.log('[경고] 보내는 패킷만 보이고 받는 패킷이 안 보입니다. 방화벽이 받는 패킷을 막는 경우입니다.\n'
+                     '       Windows 방화벽 규칙(a2live)은 시작할 때 넣었으니, 백신(V3·알약 등)의 방화벽이 켜져 있으면\n'
+                     '       거기서 이 프로그램을 허용하거나, 기존 캡처(capture.cmd)를 쓰세요.')
         for w in list(self.tr.seen):
             self.tr.seen.discard(w)
             self.log(f'  {hhmm(t)}  캐릭터 입장: {self.name(w)} (서버 {w[1]})')
@@ -343,6 +367,8 @@ def main():
         print(f'시험 재생: {a.replay}')
     else:
         ip = a.ip or local_ip()
+        msg = allow_firewall(sys.executable)
+        if msg: print(msg)
         try:
             src = raw_source(ip, ports)
         except PermissionError:

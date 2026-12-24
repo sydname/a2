@@ -37,7 +37,8 @@ py -I -X utf8 scripts\capture\pkt_party.py
 4. 끝내려면 창에서 Ctrl+C 또는 창 닫기 (pktmon 을 쓰지 않으므로 그냥 닫아도 됨).
 
 - 받은 원본은 `out\<시각>-live\capture.pcap` 에도 남는다 → `pkt_party.py` 가 같이 읽는다. 남기기 싫으면 **관리자 권한** 터미널에서 `live.cmd --no-save` (더블클릭·일반 권한에서는 옵션이 전달되지 않음).
-- 보내는 패킷만 보이고 받는 패킷이 안 보인다는 경고가 뜨면 Windows 방화벽이 막는 경우다.
+- 보내는 패킷만 보이고 받는 패킷이 안 보인다는 경고가 뜨면 방화벽이 막는 경우다. 시작할 때 Windows 방화벽에
+  허용 규칙(`a2live`, 실행한 프로그램 기준)을 자동으로 넣는다. 그래도 뜨면 백신 방화벽에서 허용.
 - 시험: `py -I -X utf8 scripts\capture\live.py --replay scripts\capture\out\<캡처> --speed 10`
 
 ## 확인 창 / exe (`live_app.py`, `a2live.exe`)
@@ -50,6 +51,7 @@ py -I -X utf8 scripts\capture\pkt_party.py
 - 실행: `a2live.exe` 더블클릭 → UAC '예'. 서명 없는 exe 라 처음에 "Windows의 PC 보호" 가 뜨면 **추가 정보 → 실행**.
 - 값·설정은 exe 옆 `a2live_data\` 에 남는다 (`pkt.json`, 다음에 켜면 이전 값부터 보임).
 - **원본 저장** 체크: 받은 패킷을 `a2live_data\out\<시각>-live\capture.pcap` 에 남김 (분석용, exe 는 기본 끔).
+- 파이썬이 있는 PC(집 PC)는 exe 없이 `live_app.cmd` 더블클릭 → UAC '예' 로 바로 실행.
 - 스크립트로: `py -I -X utf8 scripts\capture\live_app.py` (관리자 권한으로 다시 뜸, 값은 `docs\party\pkt.json`·원본은 `out\`, 원본 저장 기본 켬).
 - 시험: `py -I -X utf8 scripts\capture\live_app.py --replay <캡처> --speed 10 --out <임시 파일>`
 - 화면 규칙은 캐릭터 관리 페이지와 같다: 오드·악몽은 자연 충전 추정, 수요일 05시 초기화 값은 이번 주에 못 봤으면 `?`,

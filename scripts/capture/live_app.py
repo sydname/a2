@@ -173,6 +173,8 @@ class Worker(threading.Thread):
             self.q.put(('status', f'시험 재생: {os.path.basename(a.replay)}'))
         else:
             ip = a.ip or L.local_ip()
+            msg = L.allow_firewall(sys.executable, clean=FROZEN)
+            if msg: self.log(msg)
             try:
                 src = L.raw_source(ip, ports)
             except PermissionError:
