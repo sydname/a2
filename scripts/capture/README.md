@@ -40,6 +40,21 @@ py -I -X utf8 scripts\capture\pkt_party.py
 - 보내는 패킷만 보이고 받는 패킷이 안 보인다는 경고가 뜨면 Windows 방화벽이 막는 경우다.
 - 시험: `py -I -X utf8 scripts\capture\live.py --replay scripts\capture\out\<캡처> --speed 10`
 
+## 확인 창 / exe (`live_app.py`, `a2live.exe`)
+
+`live.py` 와 같은 수집에 **창**을 붙인 것. 캐릭터별 값(오드·악몽·각성전·일일던전·슈고·회랑·성역·재화·주간 상점/제작)을
+표로 바로 보여준다. 웹페이지를 열 필요 없음.
+
+- exe 받기: GitHub → Actions → `live-exe` → 최근 실행 → Artifacts 의 `a2live` (zip 안에 `a2live.exe`).
+  집 PC 에서 직접 만들려면 `build_exe.cmd` 더블클릭 → `dist\a2live.exe`.
+- 실행: `a2live.exe` 더블클릭 → UAC '예'. 서명 없는 exe 라 처음에 "Windows의 PC 보호" 가 뜨면 **추가 정보 → 실행**.
+- 값·설정은 exe 옆 `a2live_data\` 에 남는다 (`pkt.json`, 다음에 켜면 이전 값부터 보임).
+- **원본 저장** 체크: 받은 패킷을 `a2live_data\out\<시각>-live\capture.pcap` 에 남김 (분석용, exe 는 기본 끔).
+- 스크립트로: `py -I -X utf8 scripts\capture\live_app.py` (관리자 권한으로 다시 뜸, 값은 `docs\party\pkt.json`·원본은 `out\`, 원본 저장 기본 켬).
+- 시험: `py -I -X utf8 scripts\capture\live_app.py --replay <캡처> --speed 10 --out <임시 파일>`
+- 화면 규칙은 캐릭터 관리 페이지와 같다: 오드·악몽은 자연 충전 추정, 수요일 05시 초기화 값은 이번 주에 못 봤으면 `?`,
+  회랑은 수·토 21시 회차 기준.
+
 > ⚠️ **zip 을 GitHub 에 올리지 말 것.** 레포가 public 이고 캡처에는 세션 정보가 들어 있을 수 있다.
 > `out/` 폴더는 `.gitignore` 로 막아두었다.
 

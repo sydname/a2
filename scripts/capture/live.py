@@ -229,6 +229,101 @@ def hhmm(t):
     return dt.datetime.fromtimestamp(t).strftime('%H:%M:%S')
 
 
+def load_base(out):
+    """이전 pkt.json → (chars, 이름 후보). 이번에 안 들어가는 캐릭터도 그대로 보이게"""
+    base, names = {}, {}
+    try:
+        with open(out, encoding='utf-8') as fp:
+            base = json.load(fp)['p0']['chars']
+        for c in base.values():
+            if c.get('cid') and not str(c.get('name', '#')).startswith('#'):
+                names[(c['cid'], int(c['server']))] = {c['name']: 1}
+    except (OSError, ValueError, KeyError):
+        pass
+    return base, names
+
+
+def open_save(ip, ports, base_dir=None):
+    d = os.path.join(base_dir or os.path.join(P.HERE, 'out'), dt.datetime.now().strftime('%Y%m%d-%H%M%S') + '-live')
+    os.makedirs(d, exist_ok=True)
+    with open(os.path.join(d, 'info.txt'), 'w', encoding='utf-8') as fp:
+        fp.write(f'실시간 수집 시작: {dt.datetime.now().isoformat()}\nIP {ip} / 포트 {sorted(ports)}\n')
+    return PcapWriter(os.path.join(d, 'capture.pcap')), d
+
+
+class Collector:
+    """패킷 → 캐릭터 값. 명령줄(live.py)과 확인 창(live_app.py)이 같이 씀.
+    feed() 에 (시각, IP 패킷 또는 None) 을 계속 넣으면, 값이 바뀔 때 every 초 간격으로 out 파일을 갱신한다.
+    log(문자열) 로 캐릭터 입장·값 변화를 알린다. 최신 값은 self.base (pkt.json 의 chars 와 같은 형식)."""
+
+    def __init__(self, ports, out, replay=False, save=None, every=2.0, log=print):
+        self.ports, self.out, self.replay, self.save, self.every, self.log = ports, out, replay, save, every, log
+        self.base, self.names = load_base(out)
+        self.chars = {}
+        self.tr = P.Tracker(self.chars, self.names)
+        self.streams = {}
+        self.dirty = False; self.last_write = 0.0; self.logged = len(P.LOG)
+        self.n_in = self.n_out = 0; self.warned = False; self.t_start = time.time()
+        self.changed = 0   # 파일(=self.base)을 새로 쓴 횟수 — 화면이 다시 그릴지 판단
+
+    def name(self, w):
+        return max(self.names.get(w, {'#%d' % w[0]: 1}).items(), key=lambda x: x[1])[0]
+
+    def feed(self, t, pkt):
+        now = time.time()
+        ports = self.ports
+        if pkt:
+            r = parse_tcp(pkt, 101)
+            if r:
+                sip, sp, dip, dp, seq, flags, pl = r
+                if sp in ports or dp in ports:
+                    if self.save: self.save.write(t, pkt)
+                    if sp in ports:   # 서버 → 나
+                        self.n_in += 1
+                        key = (sip, sp, dp)
+                        st = self.streams.get(key)
+                        if st is None or (flags & 0x02):
+                            st = self.streams[key] = LiveStream()
+                        st.add(seq, pl, bool(flags & 0x02), now if not self.replay else t)
+                        for b in st.messages():
+                            if self.tr.feed(t, key, b): self.dirty = True
+                        if flags & 0x05:   # FIN/RST → 정리
+                            self.streams.pop(key, None)
+                    else:
+                        self.n_out += 1
+        if not self.replay and not self.warned and now - self.t_start > 20 and self.n_out > 20 and self.n_in == 0:
+            self.warned = True
+            self.log('[경고] 보내는 패킷만 보이고 받는 패킷이 안 보입니다. Windows 방화벽이 막는 경우가 있습니다.\n'
+                     '       방화벽에서 이 프로그램을 허용하거나, 기존 캡처(capture.cmd)를 쓰세요.')
+        for w in list(self.tr.seen):
+            self.tr.seen.discard(w)
+            self.log(f'  {hhmm(t)}  캐릭터 입장: {self.name(w)} (서버 {w[1]})')
+        # 새로 바뀐 값 출력
+        while self.logged < len(P.LOG):
+            e = P.LOG[self.logged]; self.logged += 1
+            known = (P.KNOWN_C if e['kind'] == 'c' else P.KNOWN_I).get(e['id'])
+            if known and e['who'] and e['src'] == 'live':
+                v = '+'.join(map(str, e['to'])) if e['kind'] == 'c' else f"{e['to']:,}"
+                self.log(f'  {hhmm(e["t"])}  {self.name(e["who"])}  {known} → {v}')
+        if len(P.LOG) > 20000:
+            del P.LOG[:10000]; self.logged = max(0, self.logged - 10000)
+        if self.dirty and now - self.last_write >= self.every:
+            self.last_write = now
+            self.flush(quiet=False)
+
+    def flush(self, quiet=True):
+        """값을 파일에 저장. 파일이 잠겨 있으면 수집은 계속하고 다음 차례에 다시 저장"""
+        if not self.dirty: return
+        try:
+            self.base, _ = P.write_outputs(self.chars, self.names, [], self.out, self.base, pc='LIVE', ver='live')
+            self.dirty = False; self.changed += 1
+        except OSError as e:
+            if quiet:
+                self.log(f'[알림] 마지막 값을 파일에 저장하지 못했습니다: {e.strerror}')
+            else:
+                self.log(f'  {hhmm(time.time())}  [알림] 파일 저장을 미룸 (잠시 뒤 다시): {e.strerror}')
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--ip', help='받을 네트워크의 내 IP (기본: 자동)')
@@ -242,19 +337,9 @@ def main():
     sys.stdout.reconfigure(line_buffering=True)   # 창/파일 어디로 보내도 바로 보이게
     ports = {int(x) for x in a.ports.split(',') if x.strip()}
 
-    # 이전 값 (이번에 안 들어가는 캐릭터는 그대로 보이게)
-    base, names = {}, {}
-    try:
-        with open(a.out, encoding='utf-8') as fp:
-            base = json.load(fp)['p0']['chars']
-        for c in base.values():
-            if c.get('cid') and not str(c.get('name', '#')).startswith('#'):
-                names[(c['cid'], int(c['server']))] = {c['name']: 1}
-    except (OSError, ValueError, KeyError):
-        pass
-
+    save = None
     if a.replay:
-        src = replay_source(a.replay, a.speed); save = None
+        src = replay_source(a.replay, a.speed)
         print(f'시험 재생: {a.replay}')
     else:
         ip = a.ip or local_ip()
@@ -264,80 +349,22 @@ def main():
             sys.exit('[오류] 관리자 권한이 필요합니다 (live.cmd 로 실행).')
         except OSError as e:
             sys.exit(f'[오류] 패킷 수신을 시작하지 못했습니다 ({ip}): {e}')
-        save = None
         if not a.no_save:
-            d = os.path.join(P.HERE, 'out', dt.datetime.now().strftime('%Y%m%d-%H%M%S') + '-live')
-            os.makedirs(d, exist_ok=True)
-            save = PcapWriter(os.path.join(d, 'capture.pcap'))
-            with open(os.path.join(d, 'info.txt'), 'w', encoding='utf-8') as fp:
-                fp.write(f'실시간 수집 시작: {dt.datetime.now().isoformat()}\nIP {ip} / 포트 {sorted(ports)}\n')
+            save, d = open_save(ip, ports)
         print(f'실시간 수집 중 — IP {ip}, 서버 포트 {sorted(ports)}' + (f'\n원본 저장: {d}' if save else ''))
         print('게임 캐릭터에 들어가면 값이 잡힙니다. 끝내려면 Ctrl+C (또는 창 닫기).')
     print(f'갱신 파일: {a.out}\n')
 
-    chars = {}
-    tr = P.Tracker(chars, names)
-    streams = {}
-    dirty = False; last_write = 0.0; logged = 0
-    n_in = n_out = 0; warned = False; t_start = time.time()
+    col = Collector(ports, a.out, replay=bool(a.replay), save=save, every=a.every)
     try:
         for t, pkt in src:
-            now = time.time()
-            if pkt:
-                r = parse_tcp(pkt, 101)
-                if r:
-                    sip, sp, dip, dp, seq, flags, pl = r
-                    if sp in ports or dp in ports:
-                        if save: save.write(t, pkt)
-                        if sp in ports:   # 서버 → 나
-                            n_in += 1
-                            key = (sip, sp, dp)
-                            st = streams.get(key)
-                            if st is None or (flags & 0x02):
-                                st = streams[key] = LiveStream()
-                            st.add(seq, pl, bool(flags & 0x02), now if not a.replay else t)
-                            for b in st.messages():
-                                if tr.feed(t, key, b): dirty = True
-                            if flags & 0x05:   # FIN/RST → 정리
-                                streams.pop(key, None)
-                        else:
-                            n_out += 1
-            if not a.replay and not warned and now - t_start > 20 and n_out > 20 and n_in == 0:
-                warned = True
-                print('[경고] 보내는 패킷만 보이고 받는 패킷이 안 보입니다. Windows 방화벽이 막는 경우가 있습니다.\n'
-                      '       방화벽에서 이 파이썬을 허용하거나, 기존 캡처(capture.cmd)를 쓰세요.')
-            for w in list(tr.seen):
-                tr.seen.discard(w)
-                nm = max(names.get(w, {'#%d' % w[0]: 1}).items(), key=lambda x: x[1])[0]
-                print(f'  {hhmm(t)}  캐릭터 입장: {nm} (서버 {w[1]})')
-            # 새로 바뀐 값 출력
-            while logged < len(P.LOG):
-                e = P.LOG[logged]; logged += 1
-                known = (P.KNOWN_C if e['kind'] == 'c' else P.KNOWN_I).get(e['id'])
-                if known and e['who'] and e['src'] == 'live':
-                    nm = max(names.get(e['who'], {'#%d' % e['who'][0]: 1}).items(), key=lambda x: x[1])[0]
-                    v = '+'.join(map(str, e['to'])) if e['kind'] == 'c' else f"{e['to']:,}"
-                    print(f'  {hhmm(e["t"])}  {nm}  {known} → {v}')
-            if len(P.LOG) > 20000:
-                del P.LOG[:10000]; logged = max(0, logged - 10000)
-            if dirty and now - last_write >= a.every:
-                last_write = now
-                try:
-                    base, _ = P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
-                    dirty = False
-                except OSError as e:   # 파일이 잠겨 있으면 수집은 계속하고 다음 차례에 다시 저장
-                    print(f'  {hhmm(now)}  [알림] 파일 저장을 미룸 (잠시 뒤 다시): {e.strerror}')
+            col.feed(t, pkt)
     except KeyboardInterrupt:
         pass
     finally:
         if save: save.close()
-        if dirty:
-            try:
-                P.write_outputs(chars, names, [], a.out, base, pc='LIVE', ver='live')
-            except OSError as e:
-                print(f'[알림] 마지막 값을 파일에 저장하지 못했습니다: {e.strerror}')
+        col.flush()
         print('\n종료.')
-
 
 if __name__ == '__main__':
     main()

@@ -1,0 +1,39 @@
+name: live-exe
+
+# 실시간 수집 창(scripts/capture/live_app.py) → Windows exe 하나 (a2live.exe)
+# 결과는 이 실행의 Artifacts 에서 받는다 (zip 안에 exe). 관련 파일이 바뀌면 자동, Actions 화면에서 수동 실행도 가능.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - scripts/capture/live.py
+      - scripts/capture/live_app.py
+      - scripts/capture/pkt_party.py
+      - scripts/capture/analyze.py
+      - .github/workflows/live-exe.yml
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build
+        working-directory: scripts/capture
+        run: |
+          python -m pip install pyinstaller
+          python -m PyInstaller --noconfirm --clean --onefile --windowed --uac-admin --name a2live --paths . live_app.py
+      - name: Smoke test (import only)
+        working-directory: scripts/capture
+        run: python -I -X utf8 -c "import sys; sys.path.insert(0, '.'); import live_app; print('ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: a2live
+          path: scripts/capture/dist/a2live.exe
+          retention-days: 30

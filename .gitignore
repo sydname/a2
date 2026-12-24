@@ -26,3 +26,10 @@ scripts/capture/out/
 # 패킷 테스트 페이지용 로컬 데이터
 docs/party/pkt.json
 docs/party/cands.json
+
+# exe 빌드 결과 (scripts/capture/build_exe.cmd)
+scripts/capture/build/
+scripts/capture/dist/
+*.spec
+# exe 실행 시 옆에 생기는 값·설정
+a2live_data/
