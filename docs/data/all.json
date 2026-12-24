@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-23T20:16:35Z",
+ "generatedAt": "2026-12-24T20:20:28Z",
  "characters": [
   {
    "key": "2010-d7b11559c850",
@@ -16,8 +16,8 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 1204792,
-    "itemLevel": 6898,
+    "combatPower": 1198760,
+    "itemLevel": 6936,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188620645",
     "titleName": ""
    },
@@ -167,11 +167,11 @@
       {
        "slot": "Earring2",
        "slotKo": "귀걸이2",
-       "name": "침식된 잔영의 귀걸이",
+       "name": "해방된 백야의 귀걸이",
        "grade": "Epic",
        "enchant": 20,
        "exceed": 5,
-       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_ACC_ER_0015.png"
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_ACC_ER_Moon_01.png"
       },
       {
        "slot": "Necklace",
@@ -613,11 +613,11 @@
      "slotPos": 12,
      "slot": "Earring2",
      "slotKo": "귀걸이2",
-     "name": "침식된 잔영의 귀걸이",
+     "name": "해방된 백야의 귀걸이",
      "grade": "Epic",
      "enchant": 20,
      "exceed": 5,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_ACC_ER_0015.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_ACC_ER_Moon_01.png",
      "isArcana": false
     },
     {
@@ -876,10 +876,10 @@
    ],
    "petwing": {
     "pet": {
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_Ghost_01.png",
-     "id": 1343,
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Vehicle_Portrait_SkateBoard_01.png",
+     "id": 1274,
      "level": 5,
-     "name": "꼬마 유령"
+     "name": "핑키 스핀 스케이트보드"
     },
     "wing": {
      "enchantLevel": 10,
@@ -2083,18 +2083,28 @@
      "accessoryExceed": 45,
      "daevanionBasic": 573,
      "daevanionOpenNodes": 1080
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 1198760,
+     "itemLevel": 6936,
+     "weaponExceed": 10,
+     "armorExceed": 20,
+     "accessoryExceed": 45,
+     "daevanionBasic": 573,
+     "daevanionOpenNodes": 1080
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 2975,
-    "itemLevel": 0,
+    "sinceDate": "2026-12-24",
+    "combatPower": -6032,
+    "itemLevel": 38,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:08Z",
+   "updatedAt": "2026-12-24T20:20:00Z",
    "ok": true
   },
   {
@@ -4179,18 +4189,28 @@
      "accessoryExceed": 38,
      "daevanionBasic": 559,
      "daevanionOpenNodes": 1082
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 863759,
+     "itemLevel": 6171,
+     "weaponExceed": 9,
+     "armorExceed": 0,
+     "accessoryExceed": 38,
+     "daevanionBasic": 559,
+     "daevanionOpenNodes": 1082
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 4523,
+    "sinceDate": "2026-12-24",
+    "combatPower": 0,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:13Z",
+   "updatedAt": "2026-12-24T20:20:04Z",
    "ok": true
   },
   {
@@ -6275,18 +6295,28 @@
      "accessoryExceed": 27,
      "daevanionBasic": 537,
      "daevanionOpenNodes": 1062
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 828588,
+     "itemLevel": 6017,
+     "weaponExceed": 8,
+     "armorExceed": 0,
+     "accessoryExceed": 27,
+     "daevanionBasic": 537,
+     "daevanionOpenNodes": 1062
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 4356,
+    "sinceDate": "2026-12-24",
+    "combatPower": 0,
     "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:18Z",
+   "updatedAt": "2026-12-24T20:20:09Z",
    "ok": true
   },
   {
@@ -6304,10 +6334,10 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 985452,
+    "combatPower": 984452,
     "itemLevel": 6546,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188640042",
-    "titleName": "2026 메리 크리스마스"
+    "titleName": "비탄의 설원을 지배한"
    },
    "exceed": {
     "weapon": {
@@ -8371,18 +8401,28 @@
      "accessoryExceed": 41,
      "daevanionBasic": 578,
      "daevanionOpenNodes": 1078
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 984452,
+     "itemLevel": 6546,
+     "weaponExceed": 10,
+     "armorExceed": 9,
+     "accessoryExceed": 41,
+     "daevanionBasic": 578,
+     "daevanionOpenNodes": 1078
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 13311,
-    "itemLevel": 7,
+    "sinceDate": "2026-12-24",
+    "combatPower": -1000,
+    "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:23Z",
+   "updatedAt": "2026-12-24T20:20:14Z",
    "ok": true
   },
   {
@@ -8400,8 +8440,8 @@
     "raceName": "마족",
     "genderName": "남성",
     "guildName": "자유",
-    "combatPower": 658769,
-    "itemLevel": 5151,
+    "combatPower": 665198,
+    "itemLevel": 5175,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188785270",
     "titleName": "무스펠의 성배를 지배한"
    },
@@ -8667,11 +8707,11 @@
     "경량화": 11
    },
    "daevanion": {
-    "openedBoards": 8,
+    "openedBoards": 9,
     "totalBoards": 9,
-    "openNodeTotal": 853,
+    "openNodeTotal": 866,
     "nodeTotal": 1368,
-    "basic": 449,
+    "basic": 462,
     "arielle": 152,
     "markutan": 143,
     "yustiel": 66,
@@ -8716,10 +8756,10 @@
       "id": 99,
       "name": "루미엘",
       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/UT_Weapon_Sword_1H.png",
-      "open": 0,
-      "openNodeCount": 0,
+      "open": 1,
+      "openNodeCount": 13,
       "totalNodeCount": 152,
-      "openPercent": 0
+      "openPercent": 9
      },
      {
       "id": 95,
@@ -8832,7 +8872,7 @@
      "slotKo": "아르카나7",
      "name": "수호의 열쇠",
      "grade": "Unique",
-     "enchant": 2,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
      "isArcana": true
@@ -8852,11 +8892,11 @@
      "slotPos": 49,
      "slot": "Arcana9",
      "slotKo": "아르카나9",
-     "name": "수호의 주사위",
+     "name": "불굴의 주사위",
      "grade": "Unique",
-     "enchant": 0,
+     "enchant": 2,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_CureSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PvpSet1.png",
      "isArcana": true
     },
     {
@@ -9197,7 +9237,7 @@
      "slotKo": "아르카나7",
      "name": "수호의 열쇠",
      "grade": "Unique",
-     "enchant": 2,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
      "isArcana": true
@@ -9217,11 +9257,11 @@
      "slotPos": 49,
      "slot": "Arcana9",
      "slotKo": "아르카나9",
-     "name": "수호의 주사위",
+     "name": "불굴의 주사위",
      "grade": "Unique",
-     "enchant": 0,
+     "enchant": 2,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_CureSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PvpSet1.png",
      "isArcana": true
     },
     {
@@ -9259,7 +9299,7 @@
     }
    },
    "titles": {
-    "ownedCount": 298,
+    "ownedCount": 299,
     "totalCount": 490,
     "equipped": [
      {
@@ -9278,7 +9318,7 @@
       "category": "Etc",
       "name": "아이고, 입을 옷이 없네",
       "grade": "Unique",
-      "ownedPercent": 63
+      "ownedPercent": 64
      }
     ]
    },
@@ -10445,18 +10485,28 @@
      "accessoryExceed": 22,
      "daevanionBasic": 449,
      "daevanionOpenNodes": 853
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 665198,
+     "itemLevel": 5175,
+     "weaponExceed": 6,
+     "armorExceed": 9,
+     "accessoryExceed": 22,
+     "daevanionBasic": 462,
+     "daevanionOpenNodes": 866
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 9606,
-    "itemLevel": 0,
+    "sinceDate": "2026-12-24",
+    "combatPower": 6429,
+    "itemLevel": 24,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
-    "daevanionBasic": 0
+    "daevanionBasic": 13
    },
-   "updatedAt": "2026-12-23T20:16:26Z",
+   "updatedAt": "2026-12-24T20:20:19Z",
    "ok": true
   },
   {
@@ -10474,8 +10524,8 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "감자유",
-    "combatPower": 638597,
-    "itemLevel": 5314,
+    "combatPower": 641571,
+    "itemLevel": 5321,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188628440",
     "titleName": "무스펠의 성배를 지배한"
    },
@@ -10729,16 +10779,16 @@
     "영혼의 절규": 16,
     "원소 융합": 20,
     "충격 해제": 12,
-    "정령 타격": 30,
+    "정령 타격": 32,
     "정령 보호": 17,
-    "정령 강림": 19,
+    "정령 강림": 17,
     "침식": 16,
-    "정령 회생": 16,
-    "정신 집중": 29,
+    "정령 회생": 15,
+    "정신 집중": 27,
     "연속 역류": 8,
     "정령 교감": 9,
     "회생의 계약": 7,
-    "원소 결집": 22
+    "원소 결집": 25
    },
    "daevanion": {
     "openedBoards": 9,
@@ -10917,7 +10967,7 @@
      "slotKo": "아르카나8",
      "name": "수호의 모래시계",
      "grade": "Unique",
-     "enchant": 1,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
      "isArcana": true
@@ -10939,7 +10989,7 @@
      "slotKo": "아르카나10",
      "name": "수호의 등불",
      "grade": "Unique",
-     "enchant": 2,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
      "isArcana": true
@@ -11293,7 +11343,7 @@
      "slotKo": "아르카나8",
      "name": "수호의 모래시계",
      "grade": "Unique",
-     "enchant": 1,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
      "isArcana": true
@@ -11315,7 +11365,7 @@
      "slotKo": "아르카나10",
      "name": "수호의 등불",
      "grade": "Unique",
-     "enchant": 2,
+     "enchant": 5,
      "exceed": 0,
      "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
      "isArcana": true
@@ -12530,18 +12580,28 @@
      "accessoryExceed": 10,
      "daevanionBasic": 484,
      "daevanionOpenNodes": 986
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 641571,
+     "itemLevel": 5321,
+     "weaponExceed": 6,
+     "armorExceed": 0,
+     "accessoryExceed": 10,
+     "daevanionBasic": 484,
+     "daevanionOpenNodes": 986
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 2398,
-    "itemLevel": 0,
+    "sinceDate": "2026-12-24",
+    "combatPower": 2974,
+    "itemLevel": 7,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:31Z",
+   "updatedAt": "2026-12-24T20:20:23Z",
    "ok": true
   },
   {
@@ -12559,7 +12619,7 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "",
-    "combatPower": 450003,
+    "combatPower": 450586,
     "itemLevel": 4792,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188696311",
     "titleName": ""
@@ -12989,11 +13049,11 @@
      "slotPos": 47,
      "slot": "Arcana7",
      "slotKo": "아르카나7",
-     "name": "징벌의 열쇠",
+     "name": "수호의 열쇠",
      "grade": "Unique",
      "enchant": 0,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_PveSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
      "isArcana": true
     },
     {
@@ -13022,11 +13082,11 @@
      "slotPos": 50,
      "slot": "Arcana10",
      "slotKo": "아르카나10",
-     "name": "수호의 등불",
+     "name": "징벌의 등불",
      "grade": "Unique",
      "enchant": 0,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PveSet1.png",
      "isArcana": true
     }
    ],
@@ -13365,11 +13425,11 @@
      "slotPos": 47,
      "slot": "Arcana7",
      "slotKo": "아르카나7",
-     "name": "징벌의 열쇠",
+     "name": "수호의 열쇠",
      "grade": "Unique",
      "enchant": 0,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_PveSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
      "isArcana": true
     },
     {
@@ -13398,11 +13458,11 @@
      "slotPos": 50,
      "slot": "Arcana10",
      "slotKo": "아르카나10",
-     "name": "수호의 등불",
+     "name": "징벌의 등불",
      "grade": "Unique",
      "enchant": 0,
      "exceed": 0,
-     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PveSet1.png",
      "isArcana": true
     }
    ],
@@ -13429,7 +13489,7 @@
     }
    },
    "titles": {
-    "ownedCount": 252,
+    "ownedCount": 255,
     "totalCount": 490,
     "equipped": [
      {
@@ -13442,13 +13502,13 @@
       "category": "Attack",
       "name": "종족의 굴레를 벗다",
       "grade": "Unique",
-      "ownedPercent": 50
+      "ownedPercent": 51
      },
      {
       "category": "Etc",
       "name": "아이고, 입을 옷이 없네",
       "grade": "Unique",
-      "ownedPercent": 51
+      "ownedPercent": 52
      }
     ]
    },
@@ -14615,18 +14675,28 @@
      "accessoryExceed": 0,
      "daevanionBasic": 391,
      "daevanionOpenNodes": 894
+    },
+    {
+     "date": "2026-12-25",
+     "combatPower": 450586,
+     "itemLevel": 4792,
+     "weaponExceed": 0,
+     "armorExceed": 0,
+     "accessoryExceed": 0,
+     "daevanionBasic": 391,
+     "daevanionOpenNodes": 894
     }
    ],
    "delta": {
-    "sinceDate": "2026-12-23",
-    "combatPower": 40646,
-    "itemLevel": 798,
+    "sinceDate": "2026-12-24",
+    "combatPower": 583,
+    "itemLevel": 0,
     "weaponExceed": 0,
     "armorExceed": 0,
     "accessoryExceed": 0,
     "daevanionBasic": 0
    },
-   "updatedAt": "2026-12-23T20:16:35Z",
+   "updatedAt": "2026-12-24T20:20:28Z",
    "ok": true
   }
  ]
