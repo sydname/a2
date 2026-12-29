@@ -10,6 +10,7 @@
      plan/_done           { wk, t, e }  이번 주에 이미 돈 판수 (직접 입력. t = 노이란+신전, e = 원정)
      plan/_craft          { make, have, price }  제작 탭: 만들 장비, 보유 재료, 재료 시세 (craft.js)
      checks/<기간>/<캐릭터|_acct>/<항목>  수동 체크 (이 페이지에서 클릭)
+   앱 전용 사이트(window.PARTY_APP, scripts/potato/)는 같은 모양을 u/<키>/ 에서 읽고 씀.
    사용자끼리는 서로 데이터를 건드리지 않는다는 전제 (로그인 없음). */
 (function () {
   "use strict";
@@ -154,7 +155,7 @@
   }
   var ODE_HOT = 700;   // 패킷 테스트: 기본 오드가 이 이상이면 빨간 글씨
   function regenCell(r, unit, hot) {
-    if (!r) return td("–", "num ro od", "미터기 미감지");
+    if (!r) return td("–", "num ro od", SEEN_BY + " 미감지");
     // 기본은 오른쪽, 추가는 왼쪽 정렬 → 둘 사이 경계가 모든 줄에서 칸 가운데
     return td('<span class="od2"><span' + (hot && r.base >= hot ? ' class="hot"' : "") + ">" + N(r.base) + '</span><span class="bn">(+' + N(r.bonus) + ")</span></span>", "num ro od",
       seen(r.at) + (r.ticks ? " · 당시 " + r.stored + ", 충전 " + r.ticks + "회 추정" : "") + " · " + unit);
@@ -165,6 +166,17 @@
   // ?demo 로 열면 Firebase 대신 demo.json (체크는 이 화면에서만 바뀌고 저장 안 됨)
   // pkt.html: window.PARTY_PKT 가 있으면 패킷 테스트 화면 (로컬 pkt.json, 저장 안 함)
   var PKT = !!window.PARTY_PKT;
+  // 앱 전용 사이트(감자월드): window.PARTY_APP. 주소 # 뒤의 키로 u/<키> 하나만 읽고 씀 (목록은 규칙으로 막혀 있음)
+  var APP = !!window.PARTY_APP, KEY_RX = /^[0-9a-f]{40}$/, KEY = null;
+  var LIVE = PKT || APP;   // 값이 패킷에서만 오는 화면
+  var SEEN_BY = APP ? "앱" : "미터기";
+  function takeKey() {
+    var h = location.hash.slice(1);
+    if (KEY_RX.test(h)) { lsSet("potato.key", h); history.replaceState(null, "", location.pathname + location.search); }   // 화면 공유할 때 주소에 안 보이게
+    KEY = lsGet("potato.key"); if (KEY_RX.test(h)) KEY = h;
+    if (!KEY_RX.test(KEY || "")) KEY = null;
+  }
+  function base(u) { return APP ? "u/" + KEY : "party/" + u; }
   var DEMO = PKT || /[?&]demo\b/.test(location.search);
   var SRC = PKT ? "./pkt.json" : "./demo.json";
   function demoInit() {
@@ -190,8 +202,18 @@
   function fbInit() {
     if (DEMO) { demoInit(); return; }
     if (!FB_CFG || !window.firebase || !FB_CFG.databaseURL) { STATE.error = "Firebase 설정 없음"; render(); return; }
+    if (APP) {
+      takeKey();
+      window.addEventListener("hashchange", function () { if (KEY_RX.test(location.hash.slice(1))) location.reload(); });   // 열어 둔 화면에서 다른 링크를 누름
+      if (!KEY) { render(); return; }
+    }
     firebase.initializeApp(FB_CFG);
     fbdb = firebase.database();
+    if (APP) {
+      fbdb.ref(base()).on("value", function (s) { STATE.party = { p1: s.val() || {} }; STATE.error = null; render(); },
+        function (e) { STATE.error = "값을 읽지 못했습니다: " + esc(e && e.message); render(); });
+      return;
+    }
     fbdb.ref("party").on("value", function (s) {
       STATE.party = s.val() || {};
       STATE.error = null;
@@ -213,18 +235,18 @@
       c[pk] = c[pk] || {}; c[pk][who] = c[pk][who] || {}; c[pk][who][f.key] = on || null;
       render(); return;
     }
-    fbdb.ref("party/" + u + "/checks/" + periodKey(f) + "/" + who + "/" + f.key).set(on ? true : null)
+    fbdb.ref(base(u) + "/checks/" + periodKey(f) + "/" + who + "/" + f.key).set(on ? true : null)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
   function stageGet(f, u, ck) { var v = ((STATE.party[u] || {})[f.store] || {})[ck]; return v == null ? null : Number(v); }
   function stageSet(f, u, ck, v) {
     if (DEMO) { var t = STATE.party[u][f.store] = STATE.party[u][f.store] || {}; t[ck] = v; render(); return; }
-    fbdb.ref("party/" + u + "/" + f.store + "/" + ck).set(v == null ? null : v)
+    fbdb.ref(base(u) + "/" + f.store + "/" + ck).set(v == null ? null : v)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
   function orderSet(u, keys) {   // keys = null 이면 전투력순으로 되돌림
     if (DEMO) { STATE.party[u].order = keys; render(); return; }
-    fbdb.ref("party/" + u + "/order").set(keys)
+    fbdb.ref(base(u) + "/order").set(keys)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
   // 지난 기간의 수동 체크는 정리 (이번 기간 키만 남김)
@@ -233,7 +255,7 @@
     if (!c || DEMO) return;
     var keep = {};
     SANCT_FIELDS.concat(ACCOUNT_FIELDS, STAGED).forEach(function (f) { keep[periodKey(f)] = 1; });
-    Object.keys(c).forEach(function (pk) { if (!keep[pk]) fbdb.ref("party/" + u + "/checks/" + pk).remove(); });
+    Object.keys(c).forEach(function (pk) { if (!keep[pk]) fbdb.ref(base(u) + "/checks/" + pk).remove(); });
   }
 
   // ---------- 데이터 가공 ----------
@@ -261,7 +283,7 @@
     });
     var list = Object.keys(ids).sort(function (a, b) { return (Number(a) - Number(b)) || (a < b ? -1 : 1); });
     SANCT_MAP = {};
-    if (PKT) {   // 네 성역 모두 확인됨
+    if (LIVE) {   // 네 성역 모두 확인됨
       ["t90000002", "t90000004", "t90000006", "t90000008"].forEach(function (id, i) { SANCT_MAP[SANCT_FIELDS[i].key] = id; });
       return;
     }
@@ -291,7 +313,7 @@
     return chars.reduce(function (n, c) { return c.server === server && corridorGot(c, k) ? Math.max(n, Number(c.crk[k + "Max"]) || 0) : n; }, 0);
   }
   // 앱(a2live)이 올린 값이 있는 사용자 → 패킷에서만 나오는 칸(일일던전·슈고·주화 등)도 보여줌
-  function isLive(chars) { return PKT || chars.some(function (c) { return c.crk || c.dd; }); }
+  function isLive(chars) { return LIVE || chars.some(function (c) { return c.crk || c.dd; }); }
   function totalKina(c) {
     var kn = c.kn || {};
     return kn.kina == null && kn.engraved == null ? null : Number(kn.kina || 0) + Number(kn.engraved || 0);
@@ -372,7 +394,7 @@
   function planGet(u, ck) { return ((STATE.party[u] || {}).plan || {})[ck] || {}; }
   function planSet(u, ck, type, id) {
     if (DEMO) { var p = STATE.party[u].plan = STATE.party[u].plan || {}; p[ck] = p[ck] || {}; p[ck][type] = id; render(); return; }
-    fbdb.ref("party/" + u + "/plan/" + ck + "/" + type).set(id)
+    fbdb.ref(base(u) + "/plan/" + ck + "/" + type).set(id)
       .catch(function (e) { alert("저장 실패: " + (e && e.message)); });
   }
   function planOf(u, c) {
@@ -398,7 +420,7 @@
   // 제작 탭 저장. path 예: "have/m610530010"
   function craftSet(u, path, v) {
     if (!DEMO) {
-      fbdb.ref("party/" + u + "/plan/_craft/" + path).set(v).catch(function (e) { alert("저장 실패: " + (e && e.message)); });
+      fbdb.ref(base(u) + "/plan/_craft/" + path).set(v).catch(function (e) { alert("저장 실패: " + (e && e.message)); });
       return;
     }
     var o = STATE.party[u]; ["plan", "_craft"].concat(path.split("/")).forEach(function (k, i, a) {
@@ -463,7 +485,7 @@
     w.title = "계정 합계로 초월(신전·노이란·에라쿠스·서리바람 모두) " + DG.FREE.t + "회, 원정 " + DG.FREE.e + "회를 넘으면 키나도 전부 각인키나로 나옴 · 수 05시(KST) 초기화로 계산";
     w.appendChild(el("span", "acct-ttl", "이번 주 이미 돈 판수"));
     var au = el("span", "acct-item", "에라쿠스·서리바람");
-    au.title = "미터기의 남은 횟수로 자동 계산 (연동 프로그램 v3 부터)";
+    au.title = APP ? "앱이 읽은 남은 횟수로 자동 계산" : "미터기의 남은 횟수로 자동 계산 (연동 프로그램 v3 부터)";
     au.appendChild(el("span", "acct-cnt", String(q.auto))); w.appendChild(au);
     [["t", "+ 노이란·신전"], ["e", "원정"]].forEach(function (x) {
       var a = el("label", "acct-item", x[1]), i = el("input", "qn");
@@ -471,7 +493,7 @@
       i.addEventListener("change", function () {
         var v = { wk: periodKey(TRANS), t: q.t, e: q.e }; v[x[0]] = Math.max(0, Math.floor(Number(i.value) || 0));
         if (DEMO) { var p = STATE.party[u].plan = STATE.party[u].plan || {}; p._done = v; render(); return; }
-        fbdb.ref("party/" + u + "/plan/_done").set(v).catch(function (e) { alert("저장 실패: " + (e && e.message)); });
+        fbdb.ref(base(u) + "/plan/_done").set(v).catch(function (e) { alert("저장 실패: " + (e && e.message)); });
       });
       var sum = q[x[0]] + (x[0] === "t" ? q.auto : 0), over = sum >= DG.FREE[x[0]];
       a.appendChild(i);
@@ -637,7 +659,7 @@
       cb.checked = chkGet(u, f, "_acct");
       if (f.key === "awaken" && aw && Number(aw.base) === 0 && tms(aw.at) >= periodStartMs(f.dow, f.hour)) {
         cb.checked = true; cb.disabled = true;
-        lab.title += " · 미터기 티켓 0 감지로 자동 체크";
+        lab.title += " · " + SEEN_BY + " 티켓 0 감지로 자동 체크";
       }
       var dd = null;   // 일일던전(서버당): 앱이 올린 사용자만 감지값 있음
       if (live && f.key === "daily") chars.forEach(function (c) { if (c.dd && (!dd || tms(c.dd.at) > tms(dd.at))) dd = c.dd; });
@@ -656,7 +678,7 @@
       }
       if (f.key === "awaken") {
         var cnt = el("span", "acct-cnt", aw ? esc(aw.base) + "(+" + esc(aw.bonus || 0) + ")" : "–");
-        cnt.title = aw ? "각성전 티켓 · " + seen(aw.at) : "미터기 미감지";
+        cnt.title = aw ? "각성전 티켓 · " + seen(aw.at) : SEEN_BY + " 미감지";
         lab.appendChild(cnt);
       }
       wrap.appendChild(lab);
@@ -721,7 +743,7 @@
     sel.addEventListener("change", function () { stageSet(f, u, c._key, sel.value === "" ? null : Number(sel.value)); });
     // 이번 주에 본 초월 남은 횟수 (연동 프로그램 v3 부터 올라옴). 0 이면 자동 체크, 없으면 직접 체크
     var tr = f === TRANS && c.tr && tms(c.tr.at) >= periodStartMs(f.dow, f.hour) ? c.tr : null;
-    if (PKT && c.tr && c.tr.st && tms(c.tr.stAt) >= periodStartMs(f.dow, f.hour) && f === TRANS && cur == null) sel.value = String(c.tr.st);
+    if (LIVE && c.tr && c.tr.st && tms(c.tr.stAt) >= periodStartMs(f.dow, f.hour) && f === TRANS && cur == null) sel.value = String(c.tr.st);
     if (tr) {
       cell.title = f.label + " 남은 " + tr.rem + " · " + seen(tr.at) + (tr.rem === 0 ? " · 자동 체크" : "");
       if (tr.rem === 0) { cb.checked = true; cb.disabled = true; }
@@ -747,14 +769,14 @@
     STAGED.forEach(function (f) {
       cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
     });
-    if (PKT) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
+    if (LIVE) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
       cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 수·토 21시(KST) 초기화 · 다 쓰면 ✓, 아니면 남은 횟수 (아직 안 들어간 캐릭터는 같은 서버 캐릭터가 받은 개수)" });
     });
     else CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: a[1] + " 회랑 · 수·토 21시(KST) 초기화 · 이번 회차에 들어갔으면 ✓, 열쇠가 남은 것이 보이면 남은 개수" });
     });
 
-    var tasks = !PKT && chars.some(function (c) { return c.tk; });   // 연동 프로그램 v4 부터 올라옴. 값이 있을 때만 칸을 보여줌
+    var tasks = !LIVE && chars.some(function (c) { return c.tk; });   // 연동 프로그램 v4 부터 올라옴. 값이 있을 때만 칸을 보여줌
     if (tasks) cols.push({ label: "일일", cls: "cr", title: "일일 임무 완료 / 받은 것 · 매일 05시(KST) 초기화" }, { label: "주간", cls: "cr", title: "주간 임무 완료 / 받은 것 · 수 05시(KST) 초기화" });
 
     var t = el("table", "grid");
@@ -765,7 +787,7 @@
     var g1 = el("th", ""); g1.colSpan = 7; gr.appendChild(g1);
     var g2 = el("th", "grp", "성역"); g2.colSpan = SANCT_FIELDS.length; gr.appendChild(g2);
     STAGED.forEach(function (f) { gr.appendChild(el("th", "grp", f.label)); });
-    var g3 = el("th", "grp", PKT ? "회랑 남은 횟수" : "회랑"); g3.colSpan = PKT ? 2 : CORRIDORS.length; gr.appendChild(g3);
+    var g3 = el("th", "grp", LIVE ? "회랑 남은 횟수" : "회랑"); g3.colSpan = LIVE ? 2 : CORRIDORS.length; gr.appendChild(g3);
     if (tasks) { var g4 = el("th", "grp", "임무"); g4.colSpan = 2; gr.appendChild(g4); }
     thead.appendChild(gr);
     thead.appendChild(headerRow(cols));
@@ -779,7 +801,7 @@
       tr.appendChild(td(N(c.ilv), "num", c.pat ? seen(c.pat) : ""));
       tr.appendChild(td(N(c.cp), "num", c.pat ? seen(c.pat) : ""));
       var ode = regen(c.ode, ODE_MAX, ODE_REGEN, odeTick);
-      tr.appendChild(regenCell(ode, "기본 최대 840 · 충전 최대 2000", PKT && ODE_HOT));
+      tr.appendChild(regenCell(ode, "기본 최대 840 · 충전 최대 2000", LIVE && ODE_HOT));
       tr.appendChild(fullCell(ode));
       tr.appendChild(regenCell(regen(c.nm, NM_MAX, NM_REGEN, nmTick), "기본 최대 14 · 추가 최대 10"));
 
@@ -802,7 +824,7 @@
 
       STAGED.forEach(function (f) { tr.appendChild(stageCell(f, u, c)); });
 
-      if (PKT) {
+      if (LIVE) {
         ["lo", "mid"].forEach(function (k) {
           // 이번 회차에 열쇠를 받아 다 쓴 것이 보이면 ✓, 남았으면 남은 횟수.
           // 열쇠는 회랑에 들어갈 때 채워져서, 초기화 뒤 접속만 하면 0 으로 옴 → 완료가 아니라 같은 서버가 받은 개수
@@ -862,18 +884,18 @@
       var tr = charRow(c), kn = c.kn || {}, wk = c.wk || {};
       tr.appendChild(nameTd(c));
       tr.appendChild(jobTd(c));
-      tr.appendChild(regenCell(regen(c.ode, ODE_MAX, ODE_REGEN, odeTick), "기본 최대 840 · 충전 최대 2000", PKT && ODE_HOT));
+      tr.appendChild(regenCell(regen(c.ode, ODE_MAX, ODE_REGEN, odeTick), "기본 최대 840 · 충전 최대 2000", LIVE && ODE_HOT));
       var trd = transDone(u, c);
       tr.appendChild(td(trd ? "✓" : "–", "sm chk" + (trd ? " on" : ""), trd ? "초월 완료" : "초월 남음 (또는 미감지)"));
-      tr.appendChild(td(kinaFmt(kn.kina), "num kina", kn.kina == null ? "미터기 미감지" : N(kn.kina) + " · " + seen(kn.at)));
-      tr.appendChild(td(kinaFmt(kn.engraved), "num kina eng", kn.engraved == null ? "미터기 미감지" : N(kn.engraved) + " · " + seen(kn.at)));
+      tr.appendChild(td(kinaFmt(kn.kina), "num kina", kn.kina == null ? SEEN_BY + " 미감지" : N(kn.kina) + " · " + seen(kn.at)));
+      tr.appendChild(td(kinaFmt(kn.engraved), "num kina eng", kn.engraved == null ? SEEN_BY + " 미감지" : N(kn.engraved) + " · " + seen(kn.at)));
       var tk = totalKina(c), inc = incomeOf(u, c);
       tr.appendChild(td(kinaFmt(tk), "num kina ksum", tk == null ? "미감지" : N(tk) + " · " + seen(kn.at)));
       tr.appendChild(td(inc ? (inc.g ? "+" : "") + kinaFmt(inc.g) : "–", "num kina" + (inc && inc.g ? " up" : ""),
         inc ? (inc.g ? "+" + N(inc.g) + " · 마지막 " + seen(inc.at) : "이번 주 수익 기록 없음") : "앱으로 올린 기록 없음"));
       if (inc) incSum = (incSum || 0) + inc.g;
-      tr.appendChild(td(N(kn.stone), "num", PKT ? (kn.stone == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
-      tr.appendChild(td(N(kn.abyss), "num", PKT ? (kn.abyss == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
+      tr.appendChild(td(N(kn.stone), "num", LIVE ? (kn.stone == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
+      tr.appendChild(td(N(kn.abyss), "num", LIVE ? (kn.abyss == null ? "미감지" : seen(kn.at)) : c.pat ? seen(c.pat) : ""));
       if (live) {
         tr.appendChild(td(N(kn.season), "num", kn.season == null ? "미감지" : seen(kn.at)));
         tr.appendChild(td(N(kn.nmcoin), "num", kn.nmcoin == null ? "미감지" : seen(kn.at)));
@@ -906,7 +928,7 @@
 
   // 기본: 내 캐릭터 이름을 입력하면 그 캐릭터가 있는 사용자 데이터만 보임 (이 브라우저에 기억).
   // ?all 로 열면 전체 + 사용자 선택 버튼 (관리자용). 보안 장치가 아니라 화면 정리용.
-  var ALL = PKT || /[?&]all\b/.test(location.search);
+  var ALL = PKT || APP || /[?&]all\b/.test(location.search);
   (function () {   // ?me=캐릭터이름 → 기억 (링크로 나눠주기용)
     var m = location.search.match(/[?&]me=([^&]*)/);
     if (m) { try { lsSet("party.me", decodeURIComponent(m[1].replace(/\+/g, " ")).trim()); } catch (e) {} }
@@ -957,6 +979,11 @@
     app.appendChild(box);
     setTimeout(function () { inp.focus(); }, 0);
   }
+  function appIntro() {
+    userBar.innerHTML = "";
+    app.innerHTML = '<div class="who"><div class="who-t">앱에서 열어 주세요</div><div class="who-s">앱 <b>설정 → 내 페이지 → 열기</b> 를 누르면 내 캐릭터가 나옵니다. 한 번 열면 이 브라우저가 기억합니다.</div>' +
+      '<div class="who-dl">링크를 아는 사람은 내 값을 보고 고칠 수도 있으니 다른 사람에게 주지 마세요. · <a href="?demo">예시 화면 보기</a></div></div>';
+  }
   function askFail(v) {
     askName("'" + esc(v) + "' 캐릭터를 찾지 못했습니다. 미터기에서 감지된 이름 그대로 입력하세요. (동기화가 한 번은 되어야 함)");
   }
@@ -979,6 +1006,7 @@
     Array.prototype.forEach.call(toggle.querySelectorAll("button"), function (b) {
       b.classList.toggle("active", b.getAttribute("data-tab") === STATE.tab);
     });
+    if (APP && !DEMO && !KEY) { appIntro(); return; }
     if (STATE.error) { userBar.innerHTML = ""; app.innerHTML = '<div class="err">' + STATE.error + "</div>"; return; }
     if (!STATE.party) return;
     var users = usersOf(), show;
@@ -992,6 +1020,10 @@
       if (!show.length) { lsSet("party.me", ""); renderUsers(users); askFail(me); return; }
     }
     renderUsers(users);
+    if (APP && !Object.keys(STATE.party.p1.chars || {}).length) {
+      app.innerHTML = '<div class="empty">아직 올라온 캐릭터가 없습니다. 앱을 켜 둔 채로 게임 캐릭터에 들어가면 잠시 뒤 나타납니다.</div>';
+      return;
+    }
     if (!users.length) {
       app.innerHTML = '<div class="empty">아직 올라온 데이터가 없습니다. <a href="./party_sync.zip">party_sync.zip</a> 을 받아 setup.cmd 를 실행하세요.</div>';
       return;
@@ -1021,7 +1053,7 @@
       sec.setAttribute("data-u", u);
       var head = el("div", "uhead");
       head.appendChild(el("span", "uname", esc(STATE.party[u].name || u)));
-      head.appendChild(el("span", "ukey", esc(u)));
+      if (!APP) head.appendChild(el("span", "ukey", esc(u)));
       head.appendChild(syncBadge(u));
       if (STATE.party[u].order) {
         var rs = el("button", "ord-reset", "전투력순으로");
@@ -1049,11 +1081,13 @@
       "<b>실렌티움</b>(노이란은 기타 결정 포함)은 키나로 환산한 값이라 바로 들어오는 키나가 아닙니다. 보상 값은 직접 조사한 것이라 게임 패치로 달라질 수 있습니다. 가격은 이 브라우저에만 저장됩니다." :
       STATE.tab === "cur" ?
       "값은 마지막으로 감지한 값입니다. 칸에 마우스를 올리면 감지 시각이 보입니다. <b>주간 수익</b>은 수 05시(KST) 이후 오드를 쓰고 받은 키나만 더한 값이고, 앱이 켜져 있을 때만 셉니다." :
+      APP ? "자동 초기화(KST): <b>성역 · 각성전 · 일일던전 · 초월</b> 수 05시, <b>회랑</b> 수·토 21시. 남은 횟수가 0 이면 자동 체크되고, 초기화 뒤 아직 접속하지 않은 캐릭터는 비어 있습니다. " +
+      "<b>시련</b>은 직접 체크. 오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다." :
       "자동 초기화(KST): <b>성역 · 각성전 · 일일던전</b> 수 05시. <b>성역</b>은 남은 횟수 0(또는 미터기 완료 체크)이면 자동 체크, " +
       "<b>각성전</b>은 티켓 0 감지 시 자동 체크. <b>초월</b>은 남은 횟수 0 감지 시 자동 체크(연동 프로그램 최신판 필요, 숫자는 남은 횟수). <b>시련</b>은 직접 체크. 단수는 초기화 안 됨. <b>회랑</b>은 수·토 21시 초기화, 미터기가 이번 회차 입장을 감지하면 ✓. " +
       "오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다.";
     note.innerHTML += " 이름 옆 <b>⠿</b> 를 끌면 순서가 바뀝니다.";
-    note.innerHTML += ' · 연동 프로그램: <a href="./party_sync.zip">party_sync.zip</a>';
+    if (!APP) note.innerHTML += ' · 연동 프로그램: <a href="./party_sync.zip">party_sync.zip</a>';
     app.appendChild(note);
   }
 
