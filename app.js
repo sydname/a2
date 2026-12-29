@@ -507,8 +507,8 @@
       box.appendChild(top);
     } else box.appendChild(tabs);
 
-    var scroll = el("div", "table-scroll");
-    scroll.appendChild(
+    var scroll = el("div", "table-scroll even");
+    scroll.appendChild(fillWidth(
       tab === "enhance" ? enhanceTable(chars) :
       tab === "bt" ? breakthroughTable(chars) :
       tab === "pot" ? potentialTable(chars) :
@@ -516,7 +516,7 @@
       tab === "wing" ? wingTable(chars) :
       tab === "cur" ? currencyTable(chars) :
       basicTable(chars)
-    );
+    ));
     box.appendChild(scroll);
     if (tab === "wing") {   // 표 안에서 스크롤 → 캐릭터 이름 줄 고정. 수정할 때마다 다시 그리므로 보던 위치로 되돌림
       scroll.classList.add("tall");
@@ -633,6 +633,12 @@
     cols.forEach(function (c) { cg.appendChild(el("col", c.cls || "")); });
     return cg;
   }
+  // 맨 오른쪽에 빈 열을 붙여 모든 탭의 표 너비를 똑같이 (남는 폭은 빈 열이 가짐)
+  function fillWidth(t) {
+    t.querySelector("colgroup").appendChild(el("col", "fill"));
+    [].forEach.call(t.rows, function (tr) { tr.appendChild(el(tr.parentNode.tagName === "THEAD" ? "th" : "td", "fill")); });
+    return t;
+  }
   // 정렬 없는 단순 헤더
   function headerRow(cols) {
     var tr = el("tr");
@@ -738,7 +744,7 @@
   function basicTable(chars) {
     var cols = [
       { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
-      { label: "아이템레벨", cls: "num" }, { label: "전투력", cls: "num" }, { label: "오드현황", cls: "num" },
+      { label: "아이템레벨", cls: "num" }, { label: "전투력", cls: "num" }, { label: "오드현황", cls: "num odc" },
       { label: "악몽", cls: "num nm", title: "악몽 티켓 (+추가 티켓) · 매일 05시 +2, 최대 14 / 추가 최대 10" },
       { label: "키나", cls: "num kina", title: "미터기 마지막 감지 값" },
     ];
@@ -749,7 +755,10 @@
 
     var t = el("table", "grid");
     t.appendChild(makeCols(cols));
-    var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
+    var thead = el("thead");
+    thead.appendChild(groupRow([{ span: 2 }, { span: 2, label: "능력치", grp: true }, { span: 3, label: "오드 · 티켓 · 키나", grp: true },
+      { span: CHECK_FIELDS.length, label: "주간 체크", grp: true }]));
+    thead.appendChild(headerRow(cols)); t.appendChild(thead);
     buildSanctMap(chars);
     var tb = el("tbody");
     chars.forEach(function (c) {
@@ -816,7 +825,9 @@
     ];
     var t = el("table", "grid");
     t.appendChild(makeCols(cols));
-    var thead = el("thead"); thead.appendChild(headerRow(cols)); t.appendChild(thead);
+    var thead = el("thead");
+    thead.appendChild(groupRow([{ span: 2 }, { span: 5, label: "재화", grp: true }, { span: 2, label: "주간 사용", grp: true }]));
+    thead.appendChild(headerRow(cols)); t.appendChild(thead);
     var tb = el("tbody");
     var sum = { kina: 0, engraved: 0, stone: 0, abyss: 0 };
     chars.forEach(function (c) {

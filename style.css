@@ -124,6 +124,17 @@ table.grid .cn { font-weight: 700; }
 table.grid .cn .lbl { color: var(--muted-2); font-weight: 500; font-size: 11.5px; margin-left: 5px; }
 table.grid tr.stale td { color: var(--muted-2); }
 
+/* 개인 페이지: 탭을 바꿔도 위치·크기가 그대로이게 (스크롤바 자리, 표 너비, 머리글·줄 높이) */
+html.me { scrollbar-gutter: stable; }
+.even table.grid { width: 100%; }
+.even table.grid col.fill { width: auto; }
+.even table.grid .fill { padding: 0; }
+.even table.grid col.odc { width: 146px; }
+.even table.grid col.nm { width: 110px; }
+.even table.grid thead tr.grouprow th.grp { padding-left: 8px; padding-right: 0; }
+.even table.grid thead tr:nth-child(2) th { height: 34px; padding-top: 0; padding-bottom: 0; }
+.even table.grid tbody td { height: 42px; padding-top: 3px; padding-bottom: 3px; }
+
 td.chk.on { background: color-mix(in srgb, var(--pos) 12%, var(--surface)); }
 td.chk input { width: 17px; height: 17px; accent-color: var(--pos); cursor: pointer; margin: 0; vertical-align: middle; }
 td.ode { padding: 4px 8px; white-space: nowrap; color: var(--muted-2); }
