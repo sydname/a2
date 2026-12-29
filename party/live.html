@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>📡 앱 값 비교</title>
+  <link rel="stylesheet" href="../style.css?v=45" />
+  <link rel="stylesheet" href="./party.css?v=26" />
+  <link rel="stylesheet" href="./live.css?v=1" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="pnav"><a href="../party/">🥔 캐릭터 관리</a><a class="on" href="./live.html">📡 앱 값 비교</a></nav>
+    <header class="top">
+      <div>
+        <h1>📡 앱 값 비교</h1>
+        <div class="sub">앱이 게임 패킷에서 직접 읽은 값 · 미터기 값과 다르면 아래에 주황색으로 표시</div>
+      </div>
+      <div class="spacer"></div>
+      <label class="lv-only"><input type="checkbox" id="onlyDiff" /> 다른 캐릭터만</label>
+    </header>
+    <main id="app"><div class="empty">불러오는 중…</div></main>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+  <script src="../firebase-config.js?v=31"></script>
+  <script src="./live.js?v=1"></script>
+</body>
+</html>

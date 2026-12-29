@@ -1,0 +1,15 @@
+/* 앱 값 비교 (live.html) */
+.lv-only { font-size: 13px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+.lv-info { font-size: 12.5px; color: var(--muted); }
+.lv-info b.bad { color: #c25a00; }
+.lv-info b.good { color: var(--pos); }
+table.lv { border-collapse: collapse; font-size: 13px; width: 100%; }
+table.lv th, table.lv td { padding: 7px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--border); vertical-align: top; }
+table.lv th { background: var(--surface-2); color: var(--muted); font-size: 11px; }
+table.lv th:first-child, table.lv td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); font-weight: 700; }
+table.lv th:first-child { background: var(--surface-2); }
+table.lv td { font-variant-numeric: tabular-nums; font-weight: 600; }
+table.lv td.none { color: var(--muted-2); font-weight: 500; }
+table.lv td.diff { background: #fff1e0; }
+table.lv td .mt { display: block; font-size: 11.5px; font-weight: 600; color: #c25a00; }
+table.lv td.mine { background: color-mix(in srgb, var(--pos) 7%, var(--surface)); }

@@ -1,0 +1,6132 @@
+{
+ "generatedAt": "2026-12-28T03:04:13Z",
+ "characters": {
+  "2010-aa5f196884b2": {
+   "label": "과녘",
+   "updatedAt": "2026-12-28T03:04:13Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "저항의 결의",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_012.png"
+      },
+      {
+       "name": "표적 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_031.png"
+      },
+      {
+       "name": "회생의 계약",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_009.png"
+      },
+      {
+       "name": "조준 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_002.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 1,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "징벌의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_PveSet1.png",
+     "category": "양피지",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "운명[마르쿠탄]",
+       "value": "20",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "폭발의 덫",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_017.png"
+      },
+      {
+       "name": "올가미 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_013.png"
+      },
+      {
+       "name": "파열 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_008.png"
+      },
+      {
+       "name": "저격",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_001.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "불굴의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PvpSet1.png",
+     "category": "나침반",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "자유[바이젤]",
+       "value": "20",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "제압 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_007.png"
+      },
+      {
+       "name": "화살 난사",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_033.png"
+      },
+      {
+       "name": "충격 해제",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CO_SKILL_002.png"
+      },
+      {
+       "name": "표적 화살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_031.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "경계의 눈",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_004.png"
+      },
+      {
+       "name": "회생의 계약",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_009.png"
+      },
+      {
+       "name": "사냥꾼의 결의",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_011.png"
+      },
+      {
+       "name": "속박의 눈",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_008.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "불굴의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_PvpSet1.png",
+     "category": "거울",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "집중 포화",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_003.png"
+      },
+      {
+       "name": "집중의 눈",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_001.png"
+      },
+      {
+       "name": "사냥꾼의 혼",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_007.png"
+      },
+      {
+       "name": "저항의 결의",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_RA_SKILL_Passive_012.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "두르바티의 투구",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "완벽 저항",
+       "value": "6%"
+      },
+      {
+       "name": "명중",
+       "value": "26"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "타락한 심판관의 견갑",
+     "grade": "Legend",
+     "subStatCount": 3,
+     "subStats": [
+      {
+       "name": "의지",
+       "value": "17"
+      },
+      {
+       "name": "생명력",
+       "value": "73"
+      },
+      {
+       "name": "치명타 저항",
+       "value": "18"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "누아쿰의 흉갑",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "정신력",
+       "value": "75"
+      },
+      {
+       "name": "후방 방어력",
+       "value": "167"
+      },
+      {
+       "name": "의지",
+       "value": "36"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "침식된 잔영의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타",
+       "value": "23"
+      },
+      {
+       "name": "명중",
+       "value": "40"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "41"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "규율의 장갑",
+     "grade": "Legend",
+     "subStatCount": 3,
+     "subStats": [
+      {
+       "name": "치명타 저항",
+       "value": "14"
+      },
+      {
+       "name": "막기",
+       "value": "11"
+      },
+      {
+       "name": "치명타",
+       "value": "7"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "두르바티의 장화",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "명중",
+       "value": "19"
+      },
+      {
+       "name": "정신력",
+       "value": "44"
+      },
+      {
+       "name": "공격력",
+       "value": "10"
+      },
+      {
+       "name": "방어력",
+       "value": "73"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "바카르마의 망토",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "치명타 피해 내성",
+       "value": "9.1%"
+      },
+      {
+       "name": "의지",
+       "value": "12"
+      },
+      {
+       "name": "강타",
+       "value": "1.2%"
+      },
+      {
+       "name": "전방 방어력",
+       "value": "63"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "드라마타의 목걸이",
+     "grade": "Legend",
+     "subStatCount": 3,
+     "subStats": [
+      {
+       "name": "생명력",
+       "value": "110"
+      },
+      {
+       "name": "정신력",
+       "value": "55"
+      },
+      {
+       "name": "지식",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "드라마타의 귀걸이",
+     "grade": "Legend",
+     "subStatCount": 3,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "9"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "22"
+      },
+      {
+       "name": "막기",
+       "value": "18"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "고뇌하는 바카르마의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "생명력",
+       "value": "107"
+      },
+      {
+       "name": "치명타 저항",
+       "value": "18"
+      },
+      {
+       "name": "치명타",
+       "value": "20"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "집중의 눈": 1,
+    "사냥꾼의 결의": 1,
+    "사냥꾼의 혼": 2,
+    "바람의 활력": 1,
+    "속박의 눈": 1,
+    "광풍 화살": 1,
+    "충격 해제": 1
+   }
+  },
+  "2010-d7b11559c850": {
+   "label": "감자밍",
+   "updatedAt": "2026-12-28T02:59:59Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "집중의 기원",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_028.png"
+      },
+      {
+       "name": "지옥의 화염",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_006.png"
+      },
+      {
+       "name": "불꽃 작살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_004.png"
+      },
+      {
+       "name": "불꽃의 로브",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_004.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "수호의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_CureSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "지옥의 화염",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_006.png"
+      },
+      {
+       "name": "집중의 기원",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_028.png"
+      },
+      {
+       "name": "불꽃 작살",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_004.png"
+      },
+      {
+       "name": "불꽃 화살",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_020.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "혹한의 바람",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_025.png"
+      },
+      {
+       "name": "겨울의 속박",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_011.png"
+      },
+      {
+       "name": "얼음 사슬",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_009.png"
+      },
+      {
+       "name": "화염 난사",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_001.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "저항의 은혜",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_038.png"
+      },
+      {
+       "name": "냉기 소환",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_003.png"
+      },
+      {
+       "name": "불의 표식",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_002.png"
+      },
+      {
+       "name": "냉기의 로브",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_005.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "수호의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_CureSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "환상[카이시넬]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "생기 증발",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_008.png"
+      },
+      {
+       "name": "대지의 로브",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_006.png"
+      },
+      {
+       "name": "강화의 은혜",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_007.png"
+      },
+      {
+       "name": "불꽃의 로브",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_004.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "징벌의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PveSet1.png",
+     "category": "천칭",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "운명[마르쿠탄]",
+       "value": "10",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "불꽃의 로브",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_Passive_004.png"
+      },
+      {
+       "name": "불꽃 작살",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_004.png"
+      },
+      {
+       "name": "혹한의 바람",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_025.png"
+      },
+      {
+       "name": "불꽃 폭발",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_SO_SKILL_005.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "수호의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "치명타 공격력",
+       "value": "6",
+       "extra": "0"
+      },
+      {
+       "name": "전방 공격력",
+       "value": "6",
+       "extra": "6"
+      },
+      {
+       "name": "무기 피해 증폭",
+       "value": "0.6%",
+       "extra": "2.4%"
+      },
+      {
+       "name": "후방 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "불굴의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_PvpSet1.png",
+     "category": "모래시계",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "250"
+      },
+      {
+       "name": "행동력 자연 회복",
+       "value": "10",
+       "extra": "20"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "1%"
+      },
+      {
+       "name": "전방 방어력",
+       "value": "60",
+       "extra": "60"
+      },
+      {
+       "name": "치명타 피해 내성",
+       "value": "0.6%",
+       "extra": "0.6%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "징벌의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PveSet1.png",
+     "category": "주사위",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "상태이상 적중",
+       "value": "0.5%",
+       "extra": "0%"
+      },
+      {
+       "name": "육체계 적중",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "완벽",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0.3%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "불굴의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PvpSet1.png",
+     "category": "등불",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "치명타 저항",
+       "value": "8",
+       "extra": "8"
+      },
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "정신계 저항",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "재생",
+       "value": "0.6%",
+       "extra": "0.6%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "해방된 백야의 투구",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "받는 치유량",
+       "value": "28.5%"
+      },
+      {
+       "name": "강타",
+       "value": "2.6%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.6%"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.8%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "체력",
+       "value": "31"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "해방된 백야의 흉갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "35"
+      },
+      {
+       "name": "피해 증폭",
+       "value": "17.5%"
+      },
+      {
+       "name": "체력",
+       "value": "55"
+      },
+      {
+       "name": "강타",
+       "value": "2.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "용암 심장의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 내성",
+       "value": "13.3%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "공격력",
+       "value": "28"
+      },
+      {
+       "name": "체력",
+       "value": "34"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "해방된 백야의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "6.4%"
+      },
+      {
+       "name": "전투 속도",
+       "value": "11.7%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "체력",
+       "value": "36"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "해방된 백야의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "이동 속도",
+       "value": "29.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "완벽",
+       "value": "6.4%"
+      },
+      {
+       "name": "체력",
+       "value": "36"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "용암 심장의 망토",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "공격력",
+       "value": "17"
+      },
+      {
+       "name": "강타",
+       "value": "2.4%"
+      },
+      {
+       "name": "무기 피해 내성",
+       "value": "10.1%"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "침식된 잔영의 목걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "28"
+      },
+      {
+       "name": "치명타",
+       "value": "31"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "1.2%"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "용암 심장의 귀걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타",
+       "value": "29"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      },
+      {
+       "name": "완벽",
+       "value": "2.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "해방된 백야의 귀걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타",
+       "value": "31"
+      },
+      {
+       "name": "공격력",
+       "value": "28"
+      },
+      {
+       "name": "완벽",
+       "value": "2.9%"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "불꽃의 로브": 10,
+    "대지의 로브": 3,
+    "혹한의 바람": 2,
+    "집중의 기원": 2,
+    "불꽃 폭발": 2,
+    "겨울의 속박": 2,
+    "불꽃 작살": 2,
+    "지옥의 화염": 2
+   }
+  },
+  "2010-bebfe0bb0422": {
+   "label": "감자미",
+   "updatedAt": "2026-12-28T03:00:26Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "징벌",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_009.png"
+      },
+      {
+       "name": "맹렬한 일격",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_001.png"
+      },
+      {
+       "name": "격앙",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_008.png"
+      },
+      {
+       "name": "모욕의 포효",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_007.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "수호의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_CureSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "심판",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_004.png"
+      },
+      {
+       "name": "징벌",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_009.png"
+      },
+      {
+       "name": "맹렬한 일격",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_001.png"
+      },
+      {
+       "name": "포획",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_013.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "연속 난타",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_006.png"
+      },
+      {
+       "name": "비호의 일격",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_035.png"
+      },
+      {
+       "name": "섬광 난무",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_027.png"
+      },
+      {
+       "name": "방패 강타",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_010.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "체력 강화",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_001.png"
+      },
+      {
+       "name": "단죄의 가호",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_003.png"
+      },
+      {
+       "name": "모욕의 포효",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_007.png"
+      },
+      {
+       "name": "격앙",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_008.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "징벌의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_PveSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "고통 차단",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_010.png"
+      },
+      {
+       "name": "생존 의지",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_009.png"
+      },
+      {
+       "name": "철벽 방어",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_004.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "불굴의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
+     "category": "천칭",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "심판",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_004.png"
+      },
+      {
+       "name": "격앙",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_008.png"
+      },
+      {
+       "name": "모욕의 포효",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_007.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "징벌의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_PveSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "정신력 자연 회복",
+       "value": "25",
+       "extra": "50"
+      },
+      {
+       "name": "PVE 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "피해 증폭",
+       "value": "0.5%",
+       "extra": "0.5%"
+      },
+      {
+       "name": "전방 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.2%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "수호의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
+     "category": "모래시계",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "250"
+      },
+      {
+       "name": "행동력 자연 회복",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "PVE 방어력",
+       "value": "60",
+       "extra": "0"
+      },
+      {
+       "name": "PVE 피해 내성",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "피해 내성",
+       "value": "0.5%",
+       "extra": "1%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "수호의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_CureSet1.png",
+     "category": "주사위",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "상태이상 적중",
+       "value": "0.5%",
+       "extra": "1%"
+      },
+      {
+       "name": "PVE 명중",
+       "value": "12",
+       "extra": "24"
+      },
+      {
+       "name": "완벽",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "불굴의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PvpSet1.png",
+     "category": "등불",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "150"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "1%"
+      },
+      {
+       "name": "막기",
+       "value": "15",
+       "extra": "15"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "용암 심장의 투구",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "강타",
+       "value": "2.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.8%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2%"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "용암 심장의 흉갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 증폭",
+       "value": "15.7%"
+      },
+      {
+       "name": "민첩",
+       "value": "50"
+      },
+      {
+       "name": "공격력",
+       "value": "32"
+      },
+      {
+       "name": "강타",
+       "value": "2.1%"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "용암 심장의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "피해 내성",
+       "value": "13.3%"
+      },
+      {
+       "name": "완벽",
+       "value": "5%"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "용암 심장의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "막기",
+       "value": "32"
+      },
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "전투 속도",
+       "value": "10.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "침식된 잔영의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "5.3%"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "이동 속도",
+       "value": "24.1%"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "용암 심장의 망토",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "강타",
+       "value": "2.4%"
+      },
+      {
+       "name": "민첩",
+       "value": "16"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "흩어진 광휘의 목걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1%"
+      },
+      {
+       "name": "공격력",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "흩어진 광휘의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "완벽",
+       "value": "1.9%"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "흩어진 광휘의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "완벽",
+       "value": "1.9%"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "격앙": 10,
+    "모욕의 포효": 8,
+    "충격 적중": 5,
+    "수호의 인장": 1,
+    "체력 강화": 1,
+    "철벽 방어": 1,
+    "맹렬한 일격": 2,
+    "징벌": 2,
+    "연속 난타": 2,
+    "비호의 일격": 1,
+    "심판": 2
+   }
+  },
+  "2010-702b46e438dd": {
+   "label": "잔열",
+   "updatedAt": "2026-12-28T03:00:54Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "살기 파열",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_010.png"
+      },
+      {
+       "name": "노련한 반격",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_008.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_006.png"
+      },
+      {
+       "name": "공격 준비",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_005.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "수호의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_CureSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "내려찍기",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_017.png"
+      },
+      {
+       "name": "파멸의 맹타",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_010.png"
+      },
+      {
+       "name": "예리한 일격",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_002.png"
+      },
+      {
+       "name": "공중 결박",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_015.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "절단의 맹타",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_001.png"
+      },
+      {
+       "name": "분쇄 파동",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_005.png"
+      },
+      {
+       "name": "검기 난무",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_TE_SKILL_034.png"
+      },
+      {
+       "name": "충격 해제",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CO_SKILL_002.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "공격 준비",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_005.png"
+      },
+      {
+       "name": "피의 흡수",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_003.png"
+      },
+      {
+       "name": "생존 의지",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_009.png"
+      },
+      {
+       "name": "생존 자세",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_001.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "불굴의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_PvpSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "노련한 반격",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_008.png"
+      },
+      {
+       "name": "살기 파열",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_010.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_006.png"
+      },
+      {
+       "name": "약점 파악",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_004.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "불굴의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
+     "category": "천칭",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "파멸의 맹타",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_010.png"
+      },
+      {
+       "name": "노련한 반격",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_008.png"
+      },
+      {
+       "name": "살기 파열",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_010.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GL_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "징벌의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_PveSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "PVE 피해 증폭",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "무기 피해 증폭",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "전방 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.2%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "수호의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
+     "category": "모래시계",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "250"
+      },
+      {
+       "name": "행동력 자연 회복",
+       "value": "10",
+       "extra": "30"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "1%"
+      },
+      {
+       "name": "피해 내성",
+       "value": "0.5%",
+       "extra": "0.5%"
+      },
+      {
+       "name": "치명타 피해 내성",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "징벌의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PveSet1.png",
+     "category": "주사위",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "다단 히트 적중",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "막기 관통",
+       "value": "15",
+       "extra": "15"
+      },
+      {
+       "name": "PVP 치명타",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0.9%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "수호의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
+     "category": "등불",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "막기",
+       "value": "15",
+       "extra": "15"
+      },
+      {
+       "name": "철벽",
+       "value": "0.3%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "PVP 막기",
+       "value": "15",
+       "extra": "30"
+      },
+      {
+       "name": "완벽 저항",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "용암 심장의 투구",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "강타",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.7%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2%"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "침식된 잔영의 흉갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "29"
+      },
+      {
+       "name": "피해 증폭",
+       "value": "14.3%"
+      },
+      {
+       "name": "강타",
+       "value": "1.8%"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "침식된 잔영의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      },
+      {
+       "name": "피해 내성",
+       "value": "12%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.3%"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "용암 심장의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "전투 속도",
+       "value": "10.6%"
+      },
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "완벽",
+       "value": "5%"
+      },
+      {
+       "name": "민첩",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "용암 심장의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "이동 속도",
+       "value": "26.8%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "용암 심장의 망토",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "5.6%"
+      },
+      {
+       "name": "공격력",
+       "value": "17"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "강타",
+       "value": "2.4%"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "흩어진 광휘의 목걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "24"
+      },
+      {
+       "name": "막기",
+       "value": "28"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "암룡왕의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "막기",
+       "value": "19"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "암룡왕의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "막기",
+       "value": "22"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "살기 파열": 9,
+    "노련한 반격": 9,
+    "충격 적중": 4,
+    "공격 준비": 2,
+    "파멸의 맹타": 2,
+    "절단의 맹타": 2,
+    "내려찍기": 2,
+    "예리한 일격": 1
+   }
+  },
+  "2010-2b8ebedc7efb": {
+   "label": "감자망",
+   "updatedAt": "2026-12-28T03:01:20Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "격파쇄",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_001.png"
+      },
+      {
+       "name": "바람의 약속",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_010.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_006.png"
+      },
+      {
+       "name": "공격 준비",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_005.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "수호의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_CureSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "격파쇄",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_001.png"
+      },
+      {
+       "name": "암격쇄",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_010.png"
+      },
+      {
+       "name": "회전격",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_029.png"
+      },
+      {
+       "name": "돌진 격파",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_009.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "백열격",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_004.png"
+      },
+      {
+       "name": "쾌유의 주문",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_012.png"
+      },
+      {
+       "name": "충격 해제",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CO_SKILL_002.png"
+      },
+      {
+       "name": "질풍 난무",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_030.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 5,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "생명의 축복",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_001.png"
+      },
+      {
+       "name": "공격 준비",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_005.png"
+      },
+      {
+       "name": "격노의 주문",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_007.png"
+      },
+      {
+       "name": "보호진",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_003.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 5,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "징벌의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_PveSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "바람의 약속",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_010.png"
+      },
+      {
+       "name": "고취의 주문",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_011.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_006.png"
+      },
+      {
+       "name": "대지의 약속",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_008.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 5,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "징벌의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PveSet1.png",
+     "category": "천칭",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "운명[마르쿠탄]",
+       "value": "10",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "암격쇄",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_010.png"
+      },
+      {
+       "name": "공격 준비",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_005.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_006.png"
+      },
+      {
+       "name": "바람의 약속",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CH_SKILL_Passive_010.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 5,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "수호의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "PVE 공격력",
+       "value": "6",
+       "extra": "12"
+      },
+      {
+       "name": "후방 공격력",
+       "value": "6",
+       "extra": "0"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.8%"
+      },
+      {
+       "name": "후방 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "징벌의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_PveSet1.png",
+     "category": "모래시계",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "250"
+      },
+      {
+       "name": "행동력 자연 회복",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "1%"
+      },
+      {
+       "name": "치명타 피해 내성",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "전방 피해 내성",
+       "value": "0.6%",
+       "extra": "1.8%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 5,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "수호의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_CureSet1.png",
+     "category": "주사위",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "치명타",
+       "value": "8",
+       "extra": "8"
+      },
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "PVP 명중",
+       "value": "12",
+       "extra": "12"
+      },
+      {
+       "name": "완벽",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0.9%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "불굴의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PvpSet1.png",
+     "category": "등불",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "철벽",
+       "value": "0.3%",
+       "extra": "0.3%"
+      },
+      {
+       "name": "재생",
+       "value": "0.6%",
+       "extra": "1.2%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 1,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "초월하는 데바의 투구",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "강타",
+       "value": "2.1%"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.8%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.3%"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "해방된 백야의 흉갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 증폭",
+       "value": "17.5%"
+      },
+      {
+       "name": "공격력",
+       "value": "35"
+      },
+      {
+       "name": "강타",
+       "value": "2.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "용암 심장의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 내성",
+       "value": "13.3%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "28"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "해방된 백야의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "6.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "전투 속도",
+       "value": "11.7%"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "해방된 백야의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "이동 속도",
+       "value": "29.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "완벽",
+       "value": "6.4%"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "용암 심장의 망토",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "강타",
+       "value": "2.4%"
+      },
+      {
+       "name": "공격력",
+       "value": "17"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.4%"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "용암 심장의 목걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "30"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "1.3%"
+      },
+      {
+       "name": "명중",
+       "value": "53"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "초월하는 데바의 귀걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "24"
+      },
+      {
+       "name": "치명타",
+       "value": "27"
+      },
+      {
+       "name": "명중",
+       "value": "42"
+      },
+      {
+       "name": "완벽",
+       "value": "2.4%"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "용암 심장의 귀걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "24"
+      },
+      {
+       "name": "방어력",
+       "value": "129"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "바람의 약속": 9,
+    "충격 적중": 8,
+    "공격 준비": 4,
+    "암격쇄": 2,
+    "회전격": 2,
+    "쾌유의 주문": 2,
+    "격파쇄": 1
+   }
+  },
+  "2010-f6a7e26712d4": {
+   "label": "괌자",
+   "updatedAt": "2026-12-28T03:01:46Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "폭주 증폭",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_005.png"
+      },
+      {
+       "name": "폭렬권",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_020.png"
+      },
+      {
+       "name": "위세",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_004.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "징벌의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_PveSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "운명[마르쿠탄]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "폭주",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_013.png"
+      },
+      {
+       "name": "연격",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_001.png"
+      },
+      {
+       "name": "폭렬권",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_020.png"
+      },
+      {
+       "name": "승천타",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_016.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "지면 강타",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_009.png"
+      },
+      {
+       "name": "비각",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_004.png"
+      },
+      {
+       "name": "태풍 연타",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_025.png"
+      },
+      {
+       "name": "충격 해제",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_CO_SKILL_002.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 4,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "8"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "폭주 증폭",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_005.png"
+      },
+      {
+       "name": "정면 돌파",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_002.png"
+      },
+      {
+       "name": "정신 전환",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_003.png"
+      },
+      {
+       "name": "충격타",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_008.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "수호의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_CureSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "환상[카이시넬]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "위세",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_004.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_006.png"
+      },
+      {
+       "name": "거대한 분노",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_007.png"
+      },
+      {
+       "name": "경량화",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_010.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "불굴의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
+     "category": "천칭",
+     "enchant": 4,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "10",
+       "extra": "8"
+      },
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "8"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "비각",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_004.png"
+      },
+      {
+       "name": "연환권",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_042.png"
+      },
+      {
+       "name": "위세",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_004.png"
+      },
+      {
+       "name": "폭주 증폭",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_GT_SKILL_Passive_005.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "수호의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "정신력 자연 회복",
+       "value": "25",
+       "extra": "50"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "전방 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.2%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "수호의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
+     "category": "모래시계",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명력",
+       "value": "100",
+       "extra": "0"
+      },
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "생명력 자연 회복",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "0%"
+      },
+      {
+       "name": "보스 방어력",
+       "value": "60",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "불굴의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PvpSet1.png",
+     "category": "주사위",
+     "enchant": 4,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명력",
+       "value": "100",
+       "extra": "100"
+      },
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "40"
+      },
+      {
+       "name": "후방 치명타",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "PVP 명중",
+       "value": "12",
+       "extra": "0"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0.6%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "징벌의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PveSet1.png",
+     "category": "등불",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "치명타 저항",
+       "value": "8",
+       "extra": "0"
+      },
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "PVP 치명타 저항",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "PVP 막기",
+       "value": "15",
+       "extra": "0"
+      },
+      {
+       "name": "완벽 저항",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "비상하는 데바의 투구",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1.7%"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "강타",
+       "value": "1.7%"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.8%"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "비상하는 데바의 흉갑",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "피해 증폭",
+       "value": "11.8%"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "비상하는 데바의 각반",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1.7%"
+      },
+      {
+       "name": "피해 내성",
+       "value": "9.9%"
+      },
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "완벽",
+       "value": "4.2%"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "침식된 잔영의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "5.3%"
+      },
+      {
+       "name": "전투 속도",
+       "value": "9.6%"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "침식된 잔영의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "이동 속도",
+       "value": "23.9%"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "침식된 잔영의 망토",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "5.3%"
+      },
+      {
+       "name": "공격력",
+       "value": "16"
+      },
+      {
+       "name": "강타",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.1%"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "비상하는 데바의 목걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "24"
+      },
+      {
+       "name": "치명타",
+       "value": "28"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "비상하는 데바의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "치명타",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "비상하는 데바의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "치명타",
+       "value": "24"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "거대한 분노": 2,
+    "위세": 8,
+    "정면 돌파": 1,
+    "경량화": 1,
+    "폭주 증폭": 3,
+    "충격 적중": 3,
+    "폭주": 2,
+    "비각": 2,
+    "연격": 1,
+    "회전각": 2,
+    "폭렬권": 1
+   }
+  },
+  "2010-e9271378bb8e": {
+   "label": "고구미",
+   "updatedAt": "2026-12-28T03:02:13Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "수호의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_CureSet1.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "정령 타격",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_004.png"
+      },
+      {
+       "name": "정령 강림",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_003.png"
+      },
+      {
+       "name": "원소 결집",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_008.png"
+      },
+      {
+       "name": "정신 집중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "수호의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_CureSet1.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "공간 지배",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_033.png"
+      },
+      {
+       "name": "소환: 불의 정령",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_010.png"
+      },
+      {
+       "name": "원소 융합",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_030.png"
+      },
+      {
+       "name": "냉기 충격",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_001.png"
+      }
+     ],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "징벌의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_PveSet1.png",
+     "category": "나침반",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "연속 난사",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_034.png"
+      },
+      {
+       "name": "소환: 물의 정령",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_011.png"
+      },
+      {
+       "name": "화염 전소",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_004.png"
+      },
+      {
+       "name": "영혼의 절규",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_007.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "징벌의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_PveSet1.png",
+     "category": "종",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "정령 강림",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_003.png"
+      },
+      {
+       "name": "정령 타격",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_004.png"
+      },
+      {
+       "name": "정령 회생",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_011.png"
+      },
+      {
+       "name": "원소 결집",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_008.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "징벌의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_PveSet1.png",
+     "category": "거울",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "침식",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_012.png"
+      },
+      {
+       "name": "정신 집중",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_006.png"
+      },
+      {
+       "name": "회생의 계약",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_009.png"
+      },
+      {
+       "name": "정령 보호",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_002.png"
+      }
+     ],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "불굴의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_PvpSet1.png",
+     "category": "천칭",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "10",
+       "extra": "10"
+      },
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "10"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "정령 강림",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_003.png"
+      },
+      {
+       "name": "정령 타격",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_004.png"
+      },
+      {
+       "name": "원소 결집",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_008.png"
+      },
+      {
+       "name": "정신 집중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_EL_SKILL_Passive_006.png"
+      }
+     ],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "징벌의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_PveSet1.png",
+     "category": "열쇠",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "25"
+      },
+      {
+       "name": "보스 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "후방 피해 증폭",
+       "value": "0.6%",
+       "extra": "1.2%"
+      },
+      {
+       "name": "전방 피해 증폭",
+       "value": "0.6%",
+       "extra": "0.6%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "수호의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_CureSet1.png",
+     "category": "모래시계",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "250"
+      },
+      {
+       "name": "행동력 자연 회복",
+       "value": "10",
+       "extra": "20"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "50"
+      },
+      {
+       "name": "보스 방어력",
+       "value": "60",
+       "extra": "60"
+      },
+      {
+       "name": "피해 내성",
+       "value": "0.5%",
+       "extra": "0.5%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "불굴의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_PvpSet1.png",
+     "category": "주사위",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "정신계 적중",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "PVP 치명타",
+       "value": "10",
+       "extra": "20"
+      },
+      {
+       "name": "재생 관통",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "강타",
+       "value": "0.3%",
+       "extra": "0.6%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "불굴의 집념",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "무기 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 내성 5% 증가, 기절, 넘어짐, 공중 속박, 잡기, 빙결, 공포 효과 피격 시 5초 동안 PVP 피해 내성 50% 증가 [재발동 제한 시간 2분 30초]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "수호의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_CureSet1.png",
+     "category": "등불",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "50"
+      },
+      {
+       "name": "다단 히트 저항",
+       "value": "0.6%",
+       "extra": "0.6%"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "0%"
+      },
+      {
+       "name": "PVP 치명타 저항",
+       "value": "10",
+       "extra": "20"
+      },
+      {
+       "name": "완벽 저항",
+       "value": "0.6%",
+       "extra": "1.2%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "고대 정령의 투구",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "2%"
+      },
+      {
+       "name": "공격력",
+       "value": "16"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "용암 심장의 견갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "23"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "18.7%"
+      },
+      {
+       "name": "명중",
+       "value": "30"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "나트하라의 흉갑",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "피해 증폭",
+       "value": "11.8%"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "침식된 잔영의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1.9%"
+      },
+      {
+       "name": "완벽",
+       "value": "5%"
+      },
+      {
+       "name": "피해 내성",
+       "value": "11.9%"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "침식된 잔영의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "완벽",
+       "value": "5.1%"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "전투 속도",
+       "value": "9.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "용암 심장의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "22"
+      },
+      {
+       "name": "완벽",
+       "value": "5.8%"
+      },
+      {
+       "name": "이동 속도",
+       "value": "26.6%"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "깨어난 알투라돈의 망토",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "강타",
+       "value": "1.7%"
+      },
+      {
+       "name": "완벽",
+       "value": "4.2%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "1.7%"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "용암 심장의 목걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "치명타",
+       "value": "33"
+      },
+      {
+       "name": "공격력",
+       "value": "30"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "1.3%"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "흩어진 광휘의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "명중",
+       "value": "36"
+      },
+      {
+       "name": "치명타",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "흩어진 광휘의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "명중",
+       "value": "37"
+      },
+      {
+       "name": "공격력",
+       "value": "21"
+      },
+      {
+       "name": "치명타",
+       "value": "23"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "정신 집중": 7,
+    "정령 타격": 7,
+    "원소 결집": 2,
+    "정령 보호": 1,
+    "침식": 1,
+    "원소 융합": 2,
+    "화염 전소": 2,
+    "소환: 땅의 정령": 2
+   }
+  },
+  "2010-844b10c56dfe": {
+   "label": "크로매데",
+   "updatedAt": "2026-12-28T03:02:40Z",
+   "arcana": [
+    {
+     "slot": "Arcana1",
+     "slotKo": "아르카나1",
+     "name": "광분의 성배",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Grail_u_OffenseSet2.png",
+     "category": "성배",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "시간[시엘]",
+       "value": "20",
+       "extra": "5"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "심장 찌르기",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_035.png"
+      },
+      {
+       "name": "맹수의 포효",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_009.png"
+      },
+      {
+       "name": "배후 강타",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_004.png"
+      },
+      {
+       "name": "그림자 낙하",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_020.png"
+      }
+     ],
+     "set": {
+      "name": "광분",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 공격력 50 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "보스 피해 증폭 5%, 생명력이 70% 이하일 때 보스 피해 내성 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana2",
+     "slotKo": "아르카나2",
+     "name": "광분의 양피지",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Parchment_u_OffenseSet2.png",
+     "category": "양피지",
+     "enchant": 5,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명[유스티엘]",
+       "value": "20",
+       "extra": "5"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "심장 찌르기",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_035.png"
+      },
+      {
+       "name": "빠른 베기",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_001.png"
+      },
+      {
+       "name": "문양 폭발",
+       "level": 4,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_013.png"
+      },
+      {
+       "name": "암습",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_007.png"
+      }
+     ],
+     "set": {
+      "name": "광분",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 공격력 50 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "보스 피해 증폭 5%, 생명력이 70% 이하일 때 보스 피해 내성 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana3",
+     "slotKo": "아르카나3",
+     "name": "순수의 나침반",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Compass_u_DefenceSet1.png",
+     "category": "나침반",
+     "enchant": 3,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "죽음[트리니엘]",
+       "value": "20",
+       "extra": "3"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "맹수의 포효",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_009.png"
+      },
+      {
+       "name": "기습",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_006.png"
+      },
+      {
+       "name": "섬광 베기",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_005.png"
+      },
+      {
+       "name": "폭풍 난무",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_034.png"
+      }
+     ],
+     "set": {
+      "name": "순수한 피",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 방어력 500 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 증폭 5%, 생명력이 70% 이하일 때 방어력 1000 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana4",
+     "slotKo": "아르카나4",
+     "name": "순수의 종",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Bell_u_DefenceSet1.png",
+     "category": "종",
+     "enchant": 3,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "20",
+       "extra": "3"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "강습 자세",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_006.png"
+      },
+      {
+       "name": "기습 자세",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_007.png"
+      },
+      {
+       "name": "회생의 계약",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_009.png"
+      },
+      {
+       "name": "육감 극대화",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_001.png"
+      }
+     ],
+     "set": {
+      "name": "순수한 피",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 방어력 500 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 증폭 5%, 생명력이 70% 이하일 때 방어력 1000 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana5",
+     "slotKo": "아르카나5",
+     "name": "순수의 거울",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Mirror_u_DefenceSet1.png",
+     "category": "거울",
+     "enchant": 3,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "지혜[루미엘]",
+       "value": "20",
+       "extra": "3"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "빈틈 노리기",
+       "level": 2,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_002.png"
+      },
+      {
+       "name": "각오",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_010.png"
+      },
+      {
+       "name": "충격 적중",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_011.png"
+      },
+      {
+       "name": "배후 강타",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_004.png"
+      }
+     ],
+     "set": {
+      "name": "순수한 피",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 방어력 500 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 증폭 5%, 생명력이 70% 이하일 때 방어력 1000 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana6",
+     "slotKo": "아르카나6",
+     "name": "순수의 천칭",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Libra_u_DefenceSet1.png",
+     "category": "천칭",
+     "enchant": 2,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "파괴[지켈]",
+       "value": "10",
+       "extra": "2"
+      },
+      {
+       "name": "운명[마르쿠탄]",
+       "value": "10",
+       "extra": "2"
+      }
+     ],
+     "subSkills": [
+      {
+       "name": "독 바르기",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_003.png"
+      },
+      {
+       "name": "강습 자세",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_006.png"
+      },
+      {
+       "name": "그림자 낙하",
+       "level": 1,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_020.png"
+      },
+      {
+       "name": "배후 강타",
+       "level": 3,
+       "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/ICON_AS_SKILL_Passive_004.png"
+      }
+     ],
+     "set": {
+      "name": "순수한 피",
+      "equippedCount": 4,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "PVE 방어력 500 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "치명타 피해 증폭 5%, 생명력이 70% 이하일 때 방어력 1000 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana7",
+     "slotKo": "아르카나7",
+     "name": "수호의 열쇠",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Key_u_CureSet1.png",
+     "category": "열쇠",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 공격력",
+       "value": "5",
+       "extra": "0"
+      },
+      {
+       "name": "관통",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "PVE 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "전방 공격력",
+       "value": "6",
+       "extra": "0"
+      },
+      {
+       "name": "무기 피해 증폭",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana8",
+     "slotKo": "아르카나8",
+     "name": "징벌의 모래시계",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Hourglass_u_PveSet1.png",
+     "category": "모래시계",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "생명력",
+       "value": "100",
+       "extra": "0"
+      },
+      {
+       "name": "추가 방어력",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "PVE 방어력",
+       "value": "60",
+       "extra": "0"
+      },
+      {
+       "name": "비행력",
+       "value": "50",
+       "extra": "0"
+      },
+      {
+       "name": "받는 치유량",
+       "value": "1%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana9",
+     "slotKo": "아르카나9",
+     "name": "수호의 주사위",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Dice_u_CureSet1.png",
+     "category": "주사위",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "추가 명중",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "상태이상 적중",
+       "value": "0.5%",
+       "extra": "0%"
+      },
+      {
+       "name": "후방 치명타",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "막기 관통",
+       "value": "15",
+       "extra": "0"
+      },
+      {
+       "name": "재생 관통",
+       "value": "0.6%",
+       "extra": "0%"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "수호받는 영혼",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "재생 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "무기 피해 증폭 5% 증가, 생명력이 30% 이하일 때 5초 동안 10000만큼의 피해를 막아내는 보호막 생성 [재발동 제한 시간 2분]"
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "slot": "Arcana10",
+     "slotKo": "아르카나10",
+     "name": "징벌의 등불",
+     "grade": "Unique",
+     "icon": "https://assets.playnccdn.com/static-aion2-gamedata/resources/Icon_Arcana_Card_Lantern_u_PveSet1.png",
+     "category": "등불",
+     "enchant": 0,
+     "maxEnchant": 5,
+     "mainStats": [
+      {
+       "name": "치명타 저항",
+       "value": "8",
+       "extra": "0"
+      },
+      {
+       "name": "추가 회피",
+       "value": "10",
+       "extra": "0"
+      },
+      {
+       "name": "정신계 저항",
+       "value": "0.6%",
+       "extra": "0%"
+      },
+      {
+       "name": "철벽",
+       "value": "0.3%",
+       "extra": "0%"
+      },
+      {
+       "name": "PVP 막기",
+       "value": "15",
+       "extra": "0"
+      }
+     ],
+     "subSkills": [],
+     "set": {
+      "name": "징벌 서곡",
+      "equippedCount": 2,
+      "bonuses": [
+       {
+        "degree": 2,
+        "descriptions": [
+         "보스 피해 내성 5% 증가"
+        ]
+       },
+       {
+        "degree": 4,
+        "descriptions": [
+         "PVE 공격력 60 증가, 생명력이 70% 이상일 때 PVE 피해 증폭 10% 증가"
+        ]
+       }
+      ]
+     }
+    }
+   ],
+   "soul": [
+    {
+     "slot": "Helmet",
+     "slotKo": "투구",
+     "name": "두르바티의 투구",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "강타",
+       "value": "1.6%"
+      },
+      {
+       "name": "공격력",
+       "value": "19"
+      }
+     ]
+    },
+    {
+     "slot": "Shoulder",
+     "slotKo": "견갑",
+     "name": "깨어난 알투라돈의 견갑",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력",
+       "value": "20"
+      },
+      {
+       "name": "치명타 피해 증폭",
+       "value": "13.7%"
+      },
+      {
+       "name": "명중",
+       "value": "33"
+      }
+     ]
+    },
+    {
+     "slot": "Torso",
+     "slotKo": "상의",
+     "name": "침식된 잔영의 흉갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 증폭",
+       "value": "14.3%"
+      },
+      {
+       "name": "강타",
+       "value": "2.1%"
+      },
+      {
+       "name": "공격력",
+       "value": "27"
+      }
+     ]
+    },
+    {
+     "slot": "Pants",
+     "slotKo": "하의",
+     "name": "침식된 잔영의 각반",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "피해 내성",
+       "value": "11.7%"
+      },
+      {
+       "name": "완벽",
+       "value": "5.2%"
+      },
+      {
+       "name": "공격력 증가",
+       "value": "2.1%"
+      },
+      {
+       "name": "체력",
+       "value": "40"
+      }
+     ]
+    },
+    {
+     "slot": "Gloves",
+     "slotKo": "장갑",
+     "name": "고대 정령의 장갑",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "전투 속도",
+       "value": "8.9%"
+      },
+      {
+       "name": "방어력 증가",
+       "value": "3%"
+      }
+     ]
+    },
+    {
+     "slot": "Boots",
+     "slotKo": "신발",
+     "name": "침식된 잔영의 장화",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "이동 속도",
+       "value": "23.9%"
+      },
+      {
+       "name": "명중",
+       "value": "35"
+      },
+      {
+       "name": "치명타",
+       "value": "22"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      }
+     ]
+    },
+    {
+     "slot": "Cape",
+     "slotKo": "망토",
+     "name": "깨어난 알투라돈의 망토",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1.7%"
+      },
+      {
+       "name": "강타",
+       "value": "1.7%"
+      },
+      {
+       "name": "치명타",
+       "value": "16"
+      },
+      {
+       "name": "공격력",
+       "value": "15"
+      }
+     ]
+    },
+    {
+     "slot": "Necklace",
+     "slotKo": "목걸이",
+     "name": "아티엘의 목걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "공격력 증가",
+       "value": "1%"
+      },
+      {
+       "name": "공격력",
+       "value": "24"
+      }
+     ]
+    },
+    {
+     "slot": "Earring1",
+     "slotKo": "귀걸이1",
+     "name": "용암 심장의 귀걸이",
+     "grade": "Epic",
+     "subStatCount": 5,
+     "subStats": [
+      {
+       "name": "명중",
+       "value": "40"
+      },
+      {
+       "name": "치명타",
+       "value": "29"
+      },
+      {
+       "name": "공격력",
+       "value": "25"
+      }
+     ]
+    },
+    {
+     "slot": "Earring2",
+     "slotKo": "귀걸이2",
+     "name": "고뇌하는 바카르마의 귀걸이",
+     "grade": "Unique",
+     "subStatCount": 4,
+     "subStats": [
+      {
+       "name": "치명타",
+       "value": "23"
+      },
+      {
+       "name": "공격력",
+       "value": "20"
+      }
+     ]
+    }
+   ],
+   "equipSkills": {
+    "빈틈 노리기": 4,
+    "강습 자세": 4,
+    "배후 강타": 4,
+    "충격 적중": 3,
+    "방어 균열": 1,
+    "심장 찌르기": 2,
+    "빠른 베기": 1,
+    "폭풍 난무": 1,
+    "맹수의 포효": 1
+   }
+  }
+ }
+}
