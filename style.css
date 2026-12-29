@@ -204,7 +204,6 @@ table.grid col.btsum { width: 78px; }
 .pt-none .pips { display: none; }
 
 /* 잠재력 편집 */
-.pot-bar { justify-content: space-between; }
 .refresh-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
 .pt-edit select {
   display: block; width: 100%; margin: 1px 0; padding: 2px 3px;
@@ -215,6 +214,7 @@ table.grid col.btsum { width: 78px; }
 
 /* 영혼각인 O/· */
 .detail-bar { display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+.top-bar { margin: 4px 0 0; }
 .detail-bar .arc-upd { font-size: 11px; color: var(--muted-2); }
 td.soul { text-align: center; font-weight: 800; }
 td.soul.on { background: color-mix(in srgb, currentColor 10%, var(--surface)); }
@@ -377,7 +377,8 @@ td.soul .soul-off { color: var(--border-strong); font-weight: 400; }
 /* =========================================================
    날개 표
    ========================================================= */
-.table-scroll.tall { overflow: auto; max-height: max(360px, calc(100vh - 150px)); }
+.table-scroll.tall { overflow: auto; max-height: max(360px, calc(100vh - 264px)); }   /* 표 위 191 + 아래 설명 글 → 페이지는 스크롤되지 않게 */
+.wrap:has(.tall) { padding-bottom: 16px; }
 .table-scroll.tall thead tr:nth-child(2) th { box-shadow: 0 1px 0 var(--border); font-size: 12px; color: var(--text); }
 .wg-legend { color: #2f6ef0; }
 .wg-rare { color: #12915a; }

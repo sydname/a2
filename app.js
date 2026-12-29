@@ -491,6 +491,14 @@
   ];
   var POT_SLOTS = BT_SLOTS.concat([["Seal1", "인장1"], ["Seal2", "인장2"]]); // 잠재력·돌파 탭 공용
 
+  // 설명 글 + 편집 켜기/끄기 버튼. key = STATE 의 편집 상태 이름
+  function editBar(key, text) {
+    var bar = el("div", "detail-bar top-bar"), b = el("button", "refresh-btn" + (STATE[key] ? " on" : ""), STATE[key] ? "편집 종료" : "정보 수정");
+    b.addEventListener("click", function () { STATE[key] = !STATE[key]; render(); });
+    bar.appendChild(el("span", "arc-upd", text));
+    bar.appendChild(b);
+    return bar;
+  }
   function renderTableView(chars) {
     var box = el("div");
     var tabs = el("div", "subtabs");
@@ -500,12 +508,25 @@
       tabs.appendChild(b);
     });
     var tab = STATE.tab;
-    if (tab === "basic") {
-      var top = el("div", "tab-top");
-      top.appendChild(tabs);
-      top.appendChild(accountChecks(chars));
-      box.appendChild(top);
-    } else box.appendChild(tabs);
+    // 탭 버튼 줄: 오른쪽 끝은 탭마다 쓰는 것 (기본 = 계정 체크, 잠재력·날개 = 편집, 영혼각인 = 상세 갱신)
+    var top = el("div", "tab-top");
+    top.appendChild(tabs);
+    if (tab === "basic") top.appendChild(accountChecks(chars));
+    else if (tab === "pot") top.appendChild(editBar("potEdit", STATE.potEdit
+      ? "칸의 단계를 바꾸면 즉시 저장됩니다 (" + (fbActive() ? "Firebase 동기화" : "이 브라우저") + ")"
+      : "등급·티어는 자동, 단계는 직접 입력. 수정하려면 [정보 수정]"));
+    else if (tab === "wing") top.appendChild(editBar("wingEdit", STATE.wingEdit
+      ? "칸의 강화 수치를 바꾸면 즉시 저장됩니다 (" + (wingFb() ? "Firebase 동기화" :
+          wingDenied ? "이 브라우저 — Firebase 규칙에 wing 권한이 없어 동기화 안 됨" : "이 브라우저") + ")"
+      : "엑셀 날개 시트 기준값. 수정하려면 [정보 수정]"));
+    else if (tab === "soul") {
+      var det = STATE.arcanaGeneratedAt;
+      top.appendChild(el("div", "detail-bar top-bar",
+        (det ? '<span class="arc-upd">상세 수집 ' + esc(fmtDateTime(det)) + " (" + esc(timeAgo(det)) + ")</span>"
+             : '<span class="arc-upd">상세 미수집 — [상세 갱신] 을 눌러 한 번 수집하세요</span>') +
+        '<a class="refresh-btn" href="' + esc(actionsUrl("arcana.yml")) + '" target="_blank" rel="noopener">상세 갱신 ↗</a>'));
+    }
+    box.appendChild(top);
 
     var scroll = el("div", "table-scroll even");
     scroll.appendChild(fillWidth(
@@ -523,41 +544,6 @@
       var pos = STATE.wingPos;
       if (pos) requestAnimationFrame(function () { scroll.scrollTop = pos[0]; scroll.scrollLeft = pos[1]; });
       scroll.addEventListener("scroll", function () { STATE.wingPos = [scroll.scrollTop, scroll.scrollLeft]; });
-    }
-
-    if (tab === "pot") {
-      var pbar = el("div", "detail-bar pot-bar");
-      var pbtn = el("button", "refresh-btn" + (STATE.potEdit ? " on" : ""),
-        STATE.potEdit ? "편집 종료" : "정보 수정");
-      pbtn.addEventListener("click", function () { STATE.potEdit = !STATE.potEdit; render(); });
-      pbar.appendChild(pbtn);
-      pbar.appendChild(el("span", "arc-upd", STATE.potEdit
-        ? ("칸의 단계를 바꾸면 즉시 저장됩니다 (" + (fbActive() ? "Firebase 동기화" : "이 브라우저") + ")")
-        : "등급·티어는 자동, 단계는 직접 입력. 수정하려면 [정보 수정]"));
-      box.appendChild(pbar);
-    }
-
-    if (tab === "wing") {
-      var wbar = el("div", "detail-bar pot-bar");
-      var wbtn = el("button", "refresh-btn" + (STATE.wingEdit ? " on" : ""),
-        STATE.wingEdit ? "편집 종료" : "정보 수정");
-      wbtn.addEventListener("click", function () { STATE.wingEdit = !STATE.wingEdit; render(); });
-      wbar.appendChild(wbtn);
-      wbar.appendChild(el("span", "arc-upd", STATE.wingEdit
-        ? ("칸의 강화 수치를 바꾸면 즉시 저장됩니다 (" + (wingFb() ? "Firebase 동기화" :
-            wingDenied ? "이 브라우저 — Firebase 규칙에 wing 권한이 없어 동기화 안 됨" : "이 브라우저") + ")")
-        : "엑셀 날개 시트 기준값. 수정하려면 [정보 수정]"));
-      box.appendChild(wbar);
-    }
-
-    if (tab === "soul") {
-      var det = STATE.arcanaGeneratedAt;
-      var bar = el("div", "detail-bar");
-      bar.innerHTML =
-        '<a class="refresh-btn" href="' + esc(actionsUrl("arcana.yml")) + '" target="_blank" rel="noopener">상세 갱신 ↗</a>' +
-        (det ? '<span class="arc-upd">상세 수집 ' + esc(fmtDateTime(det)) + " (" + esc(timeAgo(det)) + ")</span>"
-             : '<span class="arc-upd">상세 미수집 — [상세 갱신] 을 눌러 한 번 수집하세요</span>');
-      box.appendChild(bar);
     }
 
     var note = el("p", "tbl-note");
