@@ -12,13 +12,14 @@
 window.DUNGEONS = {
   LIMIT: 5,
   FREE: { t: 15, e: 64 },                    // 계정 합계로 이 판수를 넘으면 키나도 전부 각인키나 (매주). t = 초월 네 곳을 모두 합쳐 셈
+  RAID_CP: 800,                              // 계획 탭: 전투력이 이 값(천 단위) 이상이면 원정 먼저, 미만이면 노이란·신전 먼저
   ODE_PACK: 40,                              // 구매·제작 1개 = 오드 40
   PRICE: { buy: 100000, craft: 85000, sil: 5000 },   // 제작 = 수수료 5,000 + 오드 25개 10,000 + 순도 5개 20,000 + 순수 1개 50,000
   PASS: { ode: 1760, cost: 40000000 },       // 데바패스: 1,000 큐나 = 4천만 키나로 환산
   list: [
-    { id: "l3", type: "l", stage: 3, short: "3단", name: "에라 3단 · 서리 2단", cp: 1200, ode: 160, kina: 11600000, eng: 0, sil: 60, cry: 0, stone: 16000, tune: 32 },
-    { id: "l2", type: "l", stage: 2, short: "2단", name: "에라 2단 · 서리 1단", cp: 1000, ode: 160, kina: 10600000, eng: 0, sil: 60, cry: 0, stone: 15000, tune: 32 },
-    { id: "l1", type: "l", stage: 1, short: "1단", name: "에라쿠스 1단", cp: 800, ode: 160, kina: 9600000, eng: 0, sil: 60, cry: 0, stone: 14000, tune: 32 },
+    { id: "l3", type: "l", stage: 3, short: "에라3·서리2", name: "에라 3단 · 서리 2단", cp: 1200, ode: 160, kina: 11600000, eng: 0, sil: 60, cry: 0, stone: 16000, tune: 32 },
+    { id: "l2", type: "l", stage: 2, short: "에라2·서리1", name: "에라 2단 · 서리 1단", cp: 1000, ode: 160, kina: 10600000, eng: 0, sil: 60, cry: 0, stone: 15000, tune: 32 },
+    { id: "l1", type: "l", stage: 1, short: "에라1", name: "에라쿠스 1단", cp: 800, ode: 160, kina: 9600000, eng: 0, sil: 60, cry: 0, stone: 14000, tune: 32 },
     { id: "t3", type: "t", short: "노이란 3단", name: "노이란 3단", cp: 600, ode: 160, kina: 2800000, eng: 2800000, sil: 48, cry: 320000, stone: 12000, tune: 32 },
     { id: "t2", type: "t", short: "노이란 2단", name: "노이란 2단", cp: 500, ode: 160, kina: 2400000, eng: 2400000, sil: 48, cry: 210000, stone: 12000, tune: 22, clear: 345, hp: [4600, 6900] },
     { id: "t1", type: "t", short: "노이란 1단", name: "노이란 1단", cp: 400, ode: 160, kina: 2000000, eng: 2000000, sil: 48, cry: 110000, stone: 12000, tune: 8, min: [4, 8], clear: 180, hp: [2000, 3000], note: "결정 값은 2·3단 차이로 추정" },

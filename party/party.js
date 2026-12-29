@@ -437,7 +437,8 @@
   }
   // 한 사용자 전체를 채우는 순서
   //  1) 에라쿠스·서리바람: 오드당 가장 많이 벌어서 남은 횟수만큼 먼저
-  //  2) 총 수익 우선: 노이란·신전과 원정 중 오드당 합계가 높은 쪽 / 키나 우선: 계정 한도 안이라 키나가 나오는 판부터
+  //  2) 남은 오드: 전투력 DG.RAID_CP 이상은 원정 먼저, 그 아래는 노이란·신전 먼저 (갈 곳이 없거나 "안 감"이면 다른 쪽)
+  //     비각인 키나 우선이면 계정 한도 안이라 비각인 키나가 나오는 판을 먼저 채우고, 남은 오드만 위 순서로
   //  3) 계정 한도(DG.FREE)를 넘은 판은 키나도 각인키나 → 한도는 키나가 많이 나오는 판부터 씀
   function planAll(u, chars) {
     var rs = chars.map(function (c) { return planOf(u, c); }), q = { rs: rs, t: doneOf(u, "t"), e: doneOf(u, "e") };
@@ -448,17 +449,20 @@
       var d = r[k]; if (!d) return 0;
       var n = Math.min(Math.floor(r.rest / d.ode), max); r.runs[k] += n; r.rest -= n * d.ode; return n;
     }
-    function gain(r) { return perOde(r.t) - (r.e ? perOde(r.e) : 0); }
+    function raid(r) { return r.cp >= DG.RAID_CP * 1000; }
+    function fill(k, list) {   // 계정 한도 안에서, 판당 키나가 많은 캐릭터부터
+      list.filter(function (r) { return r[k] && r[k].kina; }).sort(function (a, b) { return b[k].kina - a[k].kina; }).forEach(function (r) { free[k] -= add(r, k, free[k]); });
+    }
     rs.forEach(function (r, i) {
       r.rest = r.ode; r.ok = { l: 0, t: 0, e: 0 }; r.cp = Number(chars[i].cp) || 0;
       free.t = Math.max(0, free.t - add(r, "l", DG.LIMIT - limitedDone(u, chars[i])));
     });
     if (PLAN.goal === "kina") {
-      rs.filter(function (r) { return r.t && r.t.kina && gain(r) > 0; }).sort(function (a, b) { return gain(b) - gain(a); }).forEach(function (r) { free.t -= add(r, "t", free.t); });
-      rs.filter(function (r) { return r.e; }).sort(function (a, b) { return b.e.kina - a.e.kina; }).forEach(function (r) { free.e -= add(r, "e", free.e); });
+      var hi = rs.filter(raid), lo = rs.filter(function (r) { return !raid(r); });
+      fill("e", hi); fill("t", lo); fill("t", hi); fill("e", lo);
     }
     rs.forEach(function (r) {
-      ["t", "e"].filter(function (k) { return r[k]; }).sort(function (a, b) { return perOde(r[b]) - perOde(r[a]); }).forEach(function (k) { add(r, k, Infinity); });
+      (raid(r) ? ["e", "t"] : ["t", "e"]).forEach(function (k) { add(r, k, Infinity); });
     });
     // 한도 배정: 판당 키나가 많은 것부터, 같으면 전투력이 낮은 캐릭터부터 (높은 캐릭터는 원정에서도 키나를 많이 범)
     [["t", ["l", "t"]], ["e", ["e"]]].forEach(function (g) {
@@ -501,6 +505,10 @@
     });
     return w;
   }
+  var GOAL_HELP = {
+    sum: "각인키나도 키나와 똑같이 보고, 계정 한도를 넘어도 우선 던전을 계속 돕니다.",
+    kina: "비각인 키나가 나오는 판(계정 한도 초월 " + (DG ? DG.FREE.t : 0) + "회 · 원정 " + (DG ? DG.FREE.e : 0) + "회 안)을 먼저 채우고, 남은 오드는 우선 던전에 씁니다.",
+  };
   function planBar() {
     var bar = el("div", "planbar"), seg = el("div", "toggle");
     [["now", "지금 가진 오드"], ["week", "수요일까지"], ["full", "한 주 전체"]].forEach(function (m) {
@@ -511,7 +519,7 @@
     });
     bar.appendChild(seg);
     var gl = el("div", "toggle");
-    [["sum", "총 수익 우선", "키나 + 각인키나 + 실렌티움 합계가 가장 큰 던전으로"], ["kina", "키나 우선", "계정 한도 안이라 각인이 아닌 키나가 나오는 판부터"]].forEach(function (m) {
+    [["sum", "각인 포함", GOAL_HELP.sum], ["kina", "비각인 키나 우선", GOAL_HELP.kina]].forEach(function (m) {
       var b = el("button", PLAN.goal === m[0] ? "active" : "", m[1]); b.title = m[2];
       b.addEventListener("click", function () { PLAN.goal = m[0]; planSave(); });
       gl.appendChild(b);
@@ -529,6 +537,8 @@
       });
       l.appendChild(i); bar.appendChild(l);
     });
+    bar.appendChild(el("p", "pl-help", "<b>" + (PLAN.goal === "kina" ? "비각인 키나 우선" : "각인 포함") + "</b> " + GOAL_HELP[PLAN.goal] +
+      " 우선 던전: 전투력 " + DG.RAID_CP + "K 이상은 원정, 미만은 노이란·신전 (에라쿠스·서리바람협곡은 항상 먼저)"));
     return bar;
   }
   function planCell(type, u, c, r) {
@@ -560,9 +570,9 @@
   function planTable(u, chars, q) {
     var cols = [
       { label: "이름", cls: "l name" },
-      { label: "에라·서리", cls: "dg dgl", title: "에라쿠스 2단 = 서리바람 1단, 3단 = 서리바람 2단 (보상 같음). 둘이 합쳐 주 5회 · 자동 = 컨텐츠 탭에 적어 둔 초월 단수, 없으면 전투력 기준" },
-      { label: "노이란·신전", cls: "dg", title: "자동 = 전투력으로 갈 수 있는 곳 중 오드당 수익이 가장 높은 곳" },
+      { label: "에라쿠스·서리바람협곡", cls: "dg dgl", title: "에라쿠스 2단 = 서리바람 1단, 3단 = 서리바람 2단 (보상 같음). 둘이 합쳐 주 5회 · 자동 = 컨텐츠 탭에 적어 둔 초월 단수, 없으면 전투력 기준" },
       { label: "원정", cls: "dg", title: "자동 = 전투력으로 갈 수 있는 곳 중 오드당 수익이 가장 높은 곳" },
+      { label: "노이란·신전", cls: "dg", title: "자동 = 전투력으로 갈 수 있는 곳 중 오드당 수익이 가장 높은 곳" },
       { label: "순수익", cls: "num pn", title: "키나 + 각인키나 + 실렌티움 − 오드 비용" },
       { label: "키나", cls: "num ps" }, { label: "각인키나", cls: "num ps" }, { label: "실렌티움", cls: "num ps", title: "실렌티움을 키나로 환산. 노이란은 기타 결정도 포함" },
       { label: "강화석", cls: "num ps" },
@@ -598,7 +608,7 @@
       var r = q.rs[i], tr = charRow(c), any = r.use > 0;
       Object.keys(S).forEach(function (k) { S[k] += k === "l" || k === "t" || k === "e" ? r.runs[k] : r[k]; });
       tr.appendChild(nameTd(c)); tr.lastChild.title += " · 전투력 " + N(c.cp);
-      ["l", "t", "e"].forEach(function (k) { tr.appendChild(planCell(k, u, c, r)); });
+      ["l", "e", "t"].forEach(function (k) { tr.appendChild(planCell(k, u, c, r)); });
       odeCells(r).forEach(function (x) { tr.appendChild(x); });
       tr.appendChild(td(any ? kinaFmt(r.net) : "–", "num kina ksum", any ? N(r.net) + (r.cost ? " · 오드 구매·제작비 " + N(r.cost) + " 뺌" : "") : "갈 수 있는 던전이 없거나 오드가 부족함"));
       [["kina", ""], ["eng", " eng"], ["mat", ""]].forEach(function (k) { tr.appendChild(td(any ? kinaFmt(r[k[0]]) : "–", "num kina" + k[1], any ? N(r[k[0]]) + (k[0] === "eng" && r.over ? " · 계정 한도를 넘은 " + r.over + "판의 키나 포함" : "") + (k[0] === "mat" ? " · 실렌티움 " + N(r.sil) + "개 " + N(r.sil * price("sil")) + (r.cry ? " + 기타 결정 " + N(r.cry) : "") : "") : "")); });
@@ -607,7 +617,7 @@
     });
     var tot = el("tr", "sumrow");
     function put(x) { tot.appendChild(td("<b>" + x[0] + "</b>", x[1], x[2])); }
-    [["합계", "l name"], [S.l + "판", "dg"], [S.t + "판", "dg"], [S.e + "판", "dg"]].forEach(put);
+    [["합계", "l name"], [S.l + "판", "dg"], [S.e + "판", "dg"], [S.t + "판", "dg"]].forEach(put);
     odeCells(S, true).forEach(function (x) { tot.appendChild(x); });
     [[kinaFmt(S.net), "num kina ksum up", N(S.net) + (S.cost ? " · 오드 구매·제작비 " + N(S.cost) + " 뺌" : "")], [kinaFmt(S.kina), "num kina"], [kinaFmt(S.eng), "num kina eng"],
       [kinaFmt(S.mat), "num kina"], [N(S.stone), "num"]].forEach(put);
@@ -1076,7 +1086,7 @@
     }
     var note = el("p", "tbl-note");
     note.innerHTML = STATE.tab === "plan" ?
-      "<b>계정 합계</b>로 초월(신전·노이란·에라쿠스·서리바람 모두) " + DG.FREE.t + "회, 원정 " + DG.FREE.e + "회를 넘으면 키나도 각인키나로 나와서, 에라쿠스·서리바람부터 넣고 한도는 키나가 많이 나오는 판에 먼저 씁니다. 이미 돈 노이란·신전·원정 판수는 직접 적어 주세요. 던전은 캐릭터마다 바꿀 수 있고 저장됩니다. " +
+      "<b>계정 합계</b>로 초월(신전·노이란·에라쿠스·서리바람 모두) " + DG.FREE.t + "회, 원정 " + DG.FREE.e + "회를 넘으면 키나도 각인키나로 나와서, 에라쿠스·서리바람부터 넣고 한도는 키나가 많이 나오는 판에 먼저 씁니다. 이미 돈 노이란·신전·원정 판수는 직접 적어 주세요. 던전은 캐릭터마다 바꿀 수 있고, 한 번 고르면 다시 바꿀 때까지 계속 기억합니다. " +
       "" +
       "<b>실렌티움</b>(노이란은 기타 결정 포함)은 키나로 환산한 값이라 바로 들어오는 키나가 아닙니다. 보상 값은 직접 조사한 것이라 게임 패치로 달라질 수 있습니다. 가격은 이 브라우저에만 저장됩니다." :
       STATE.tab === "cur" ?
