@@ -24,6 +24,7 @@
     cardTab: lsGet("aion2.cardtab") || "gear", // gear | arcana
     potEdit: false,                           // 잠재력 편집 모드
     wingEdit: false,                          // 날개 편집 모드
+    wingPos: null,                            // 날개 표 스크롤 위치 [위, 왼쪽]
     wings: [],                                // 날개 목록 (manual.json wings)
     ilv: {},                                  // 시뮬 상세 (ilv.json characters)
     tiers: {},                                // 인벤 단계 테이블 (tiers.json families)
@@ -517,6 +518,12 @@
       basicTable(chars)
     );
     box.appendChild(scroll);
+    if (tab === "wing") {   // 표 안에서 스크롤 → 캐릭터 이름 줄 고정. 수정할 때마다 다시 그리므로 보던 위치로 되돌림
+      scroll.classList.add("tall");
+      var pos = STATE.wingPos;
+      if (pos) requestAnimationFrame(function () { scroll.scrollTop = pos[0]; scroll.scrollLeft = pos[1]; });
+      scroll.addEventListener("scroll", function () { STATE.wingPos = [scroll.scrollTop, scroll.scrollLeft]; });
+    }
 
     if (tab === "pot") {
       var pbar = el("div", "detail-bar pot-bar");

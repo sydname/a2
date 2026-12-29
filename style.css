@@ -366,6 +366,8 @@ td.soul .soul-off { color: var(--border-strong); font-weight: 400; }
 /* =========================================================
    날개 표
    ========================================================= */
+.table-scroll.tall { overflow: auto; max-height: max(360px, calc(100vh - 150px)); }
+.table-scroll.tall thead tr:nth-child(2) th { box-shadow: 0 1px 0 var(--border); font-size: 12px; color: var(--text); }
 .wg-legend { color: #2f6ef0; }
 .wg-rare { color: #12915a; }
 table.grid td.wg-max { color: var(--muted-2); font-weight: 600; }
