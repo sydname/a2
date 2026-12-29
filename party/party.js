@@ -27,10 +27,11 @@
     { key: "grief", label: "비탄", dow: 3, hour: 5 },
   ];
   // 시련: 미터기 데이터 없음 → 수동 체크(매주 초기화) + 단수 기록(4~24단, 초기화 안 됨, party/<사용자>/trial/<캐릭터>)
+  //       감자월드(LIVE)만: 앱이 읽은 chars/<캐릭터>/tl { rem 남은 횟수, st 깬 단수, stAt } 로 이번 주에 깼으면 자동 체크 + 단수
   // 초월: 남은 횟수(chars/<캐릭터>/tr) 0 이면 자동 체크, 없으면 시련과 같은 방식 (수동 체크 매주 초기화 + 단수 1~3단 유지, party/<사용자>/trans/<캐릭터>)
   var TRIAL = { key: "trial", label: "시련", dow: 3, hour: 5, store: "trial", min: 4, max: 24 };
   var TRANS = { key: "trans", label: "초월", dow: 3, hour: 5, store: "trans", min: 1, max: 3 };
-  var STAGED = [TRIAL, TRANS];
+  var STAGED = [TRIAL, TRANS], TRIAL_MAX = 7;   // 시련은 한 주에 7번
   var ACCOUNT_FIELDS = [
     { key: "awaken", label: "각성전", dow: 3, hour: 5 },
     { key: "daily", label: "일일던전", dow: 3, hour: 5 },
@@ -114,12 +115,27 @@
   function periodStartMs(dow, hour) {
     var kstNow = Date.now() + 9 * HOUR_MS, d = new Date(kstNow);
     var diff = (d.getUTCDay() - dow + 7) % 7;
-    if (diff === 0 && d.getUTCHours() < hour) diff = 7;
+    if (diff === 0 && d.getUTCHours() + d.getUTCMinutes() / 60 < hour) diff = 7;
     var day = Math.floor(kstNow / DAY_MS) - diff;
-    return day * DAY_MS + hour * HOUR_MS - 9 * HOUR_MS;
+    return day * DAY_MS + Math.round(hour * 60) * 60000 - 9 * HOUR_MS;
   }
-  // 회랑 초기화: 수·토 21시(KST) 중 최근 것
-  function corridorStartMs() { return Math.max(periodStartMs(3, 21), periodStartMs(6, 21)); }
+  // 회랑 초기화: 수·토 21시(KST) 중 최근 것.
+  // 앱 화면(감자월드·패킷 테스트)은 앱이 어비스 입장창에서 읽은 그 서버의 점령전 시각(chars.<캐릭터>.sg)으로 (못 읽었으면 21시)
+  function siegeHour(server) {
+    var best = null;
+    if (LIVE && server != null) Object.keys(STATE.party || {}).forEach(function (u) {
+      var cs = (STATE.party[u] || {}).chars || {};
+      Object.keys(cs).forEach(function (k) { var c = cs[k]; if (c && c.sg && String(c.server) === String(server) && tms(c.sg.next) && (!best || tms(c.sg.at) > tms(best.at))) best = c.sg; });
+    });
+    return best ? Math.floor((tms(best.next) + 9 * HOUR_MS) / 60000) % 1440 / 60 : 21;
+  }
+  function corridorStartMs(server) { var h = siegeHour(server); return Math.max(periodStartMs(3, h), periodStartMs(6, h)); }
+  function siegeText(chars) {   // "21:20", 서버마다 다르면 "21:20(2010) · 21:50(2018)"
+    var by = {};
+    chars.forEach(function (c) { var m = Math.round(siegeHour(c.server) * 60); by[c.server] = Math.floor(m / 60) + ":" + ("0" + m % 60).slice(-2); });
+    var ks = Object.keys(by), one = ks.every(function (k) { return by[k] === by[ks[0]]; });
+    return one ? by[ks[0]] || "21:00" : ks.map(function (k) { return by[k] + "(" + k + ")"; }).join(" · ");
+  }
   function periodKey(f) {
     var d = new Date(periodStartMs(f.dow, f.hour) + 9 * HOUR_MS);
     function p(n) { return (n < 10 ? "0" : "") + n; }
@@ -308,7 +324,7 @@
     return by;
   }
   // 회랑에서 받는 개수는 서버 공용 → 이번 회차에 같은 서버 캐릭터가 받은 개수
-  function corridorGot(c, k) { return !!c.crk && tms(c.crk[k + "Had"]) >= corridorStartMs(); }
+  function corridorGot(c, k) { return !!c.crk && tms(c.crk[k + "Had"]) >= corridorStartMs(c.server); }
   function corridorShared(chars, server, k) {
     return chars.reduce(function (n, c) { return c.server === server && corridorGot(c, k) ? Math.max(n, Number(c.crk[k + "Max"]) || 0) : n; }, 0);
   }
@@ -318,7 +334,7 @@
     var kn = c.kn || {};
     return kn.kina == null && kn.engraved == null ? null : Number(kn.kina || 0) + Number(kn.engraved || 0);
   }
-  // 주간 수익: party/<사용자>/income = { wk, c: { <캐릭터>: { g, at } } } (앱 sync.py 가 계산). 오드를 쓰고 받은 키나만 더한 값
+  // 주간 수익: party/<사용자>/income = { wk, c: { <캐릭터>: { g, at } } } (앱 sync.py 가 계산). 던전(오드)·성역에서 받은 키나만 더한 값
   function incomeOf(u, c) {
     var inc = (STATE.party[u] || {}).income;
     if (!inc || inc.wk !== periodKey({ dow: 3, hour: 5 })) return null;
@@ -758,11 +774,76 @@
       cell.title = f.label + " 남은 " + tr.rem + " · " + seen(tr.at) + (tr.rem === 0 ? " · 자동 체크" : "");
       if (tr.rem === 0) { cb.checked = true; cb.disabled = true; }
     }
+    // 시련 (감자월드만): 이번 주에 한 번이라도 깼으면 자동 체크, 깬 단수가 잡혔으면 그 단수. 남은 횟수는 숫자로 안 보여줌
+    var tl = LIVE && f === TRIAL && c.tl, from = periodStartMs(f.dow, f.hour);
+    if (tl && tms(tl.at) >= from && tl.rem != null) {
+      cell.title = f.label + (tl.rem < TRIAL_MAX ? " 이번 주에 깸 · 자동 체크" : " 아직 안 깸") + " · " + seen(tl.at);
+      if (tl.rem < TRIAL_MAX) { cb.checked = true; cb.disabled = true; }
+    }
+    if (tl && tl.st) {
+      var now = tms(tl.stAt) >= from;
+      if (now || cur == null) sel.value = String(tl.st);
+      if (now) { sel.disabled = true; sel.title = "앱이 읽은 단수 · " + seen(tl.stAt); }
+    }
     if (cb.checked) cell.classList.add("on");
     cell.appendChild(cb);
     if (tr && tr.rem > 0) cell.appendChild(document.createTextNode(tr.rem + " "));
     cell.appendChild(sel);
     return cell;
+  }
+
+  // 감자월드의 좁은 화면(휴대폰, 창 반쪽): 컨텐츠 표를 이름(직업 색 점 + 전투력) · 오드(+ 풀충전) · 성역 · 시련 · 초월 · 회랑 · 악몽 순서로 다시 놓음.
+  // 다 그린 표의 칸을 옮기는 방식이라 체크 동작은 넓은 화면과 같음. 단수는 글자로만 보여줌 (고르는 것은 넓은 화면에서). party(미터기) 화면에서는 안 씀
+  // 중간 폭(전체 표 1,160px 이 안 들어가는 961~1210px)은 순서는 그대로 두고 아이템레벨만 빼고 전투력을 줄여 씀 (midTable)
+  var SLIM = APP && window.matchMedia ? window.matchMedia("(max-width: 960px)") : null, MID = SLIM && window.matchMedia("(max-width: 1210px)");
+  if (APP) document.documentElement.classList.add("pw");
+  if (SLIM && SLIM.addEventListener) [SLIM, MID].forEach(function (m) { m.addEventListener("change", function () { render(); }); });
+  var JOB_COLOR = ["#75bfd1", "#6d89d1", "#5ea787", "#8ece85", "#a17dd3", "#c9b570", "#b8349c", "#e5852a", "#d93a3a"];   // 앱(ui.py JOBS)과 같은 색
+  function cpK(c) { return c.cp == null ? "–" : N(Math.round(c.cp / 1000)) + "K"; }
+  function midTable(t, chars) {
+    t.classList.add("mid");
+    t.querySelector("tr.grouprow").children[0].colSpan = 6;
+    t.querySelector("tr.grouprow").lastChild.textContent = "회랑";
+    [t.querySelector("colgroup"), t.querySelector("tr.grouprow").nextSibling].concat(Array.prototype.slice.call(t.querySelectorAll("tbody tr"))).forEach(function (row, n) {
+      row.removeChild(row.children[2]);
+      if (n === 0) { row.children[2].className = "cpk"; return; }
+      if (n === 1) return;
+      var c = chars[n - 2], cell = row.children[2];
+      cell.textContent = cpK(c);
+      cell.title = [c.cp == null ? "" : "전투력 " + N(c.cp), c.ilv == null ? "" : "아이템레벨 " + N(c.ilv), cell.title].filter(Boolean).join(" · ");
+    });
+    return t;
+  }
+  function slimTable(t, chars) {
+    var ORDER = [0, 4, 7, 8, 9, 10, 11, 12, 13, 14, 6];   // 원래 칸: 0 이름 1 직업 2 아이템레벨 3 전투력 4 오드 5 풀충전 6 악몽 7~10 성역 11 시련 12 초월 13~14 회랑
+    function pick(row) {
+      var cs = Array.prototype.slice.call(row.children);
+      cs.forEach(function (c) { row.removeChild(c); });
+      ORDER.forEach(function (i) { row.appendChild(cs[i]); });
+      return cs;
+    }
+    t.classList.add("slim");
+    pick(t.querySelector("colgroup"));
+    var gr = t.querySelector("tr.grouprow"), hd = pick(gr.nextSibling);
+    gr.children[0].colSpan = 2;
+    gr.children[2].textContent = "주간"; gr.children[2].colSpan = 2; gr.removeChild(gr.children[3]);
+    gr.children[3].textContent = "회랑";
+    gr.appendChild(el("th", "grp", ""));
+    hd[11].textContent = TRIAL.label; hd[12].textContent = TRANS.label;
+    Array.prototype.forEach.call(t.querySelectorAll("tbody tr"), function (tr, n) {
+      var c = chars[n], cs = pick(tr), dot = el("i", "jd"), cp = el("small", "sub", cpK(c));
+      dot.style.background = JOB_COLOR[c.job] || "#d3cabd";
+      cs[0].insertBefore(dot, cs[0].querySelector(".cn"));
+      cs[0].appendChild(cp);
+      cs[0].title = [JOBS[c.job], c.ilv == null ? "" : "아이템레벨 " + N(c.ilv), c.cp == null ? "" : "전투력 " + N(c.cp), cs[0].title].filter(Boolean).join(" · ");
+      [11, 12].forEach(function (i) {
+        var sel = cs[i].querySelector("select"), v = sel.value;
+        cs[i].removeChild(sel);
+        if (v) cs[i].appendChild(el("small", "sub", esc(v) + "단"));
+      });
+      cs[4].appendChild(el("small", "sub" + (/ soon/.test(cs[5].className) ? " soon" : / max/.test(cs[5].className) ? " max" : ""), cs[5].innerHTML));
+    });
+    return t;
   }
 
   function contentTable(u, chars) {
@@ -780,7 +861,7 @@
       cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
     });
     if (LIVE) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
-      cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 수·토 21시(KST) 초기화 · 다 쓰면 ✓, 아니면 남은 횟수 (아직 안 들어간 캐릭터는 같은 서버 캐릭터가 받은 개수)" });
+      cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 수·토 " + siegeText(chars) + "(KST) 점령전 때 초기화 · 다 쓰면 ✓, 아니면 남은 횟수 (아직 안 들어간 캐릭터는 같은 서버 캐릭터가 받은 개수)" });
     });
     else CORRIDORS.forEach(function (a) {
       cols.push({ label: a[1], cls: "cr", title: a[1] + " 회랑 · 수·토 21시(KST) 초기화 · 이번 회차에 들어갔으면 ✓, 열쇠가 남은 것이 보이면 남은 개수" });
@@ -881,7 +962,7 @@
       { label: "초월", cls: "chk", title: "이번 주 초월을 다 했으면 ✓ · 수 05시(KST) 초기화 · 체크는 컨텐츠 탭에서" },
       { label: "키나", cls: "num" }, { label: "각인키나", cls: "num" },
       { label: "키나 합계", cls: "num", title: "키나 + 각인키나" },
-      { label: "주간 수익", cls: "num", title: "수요일 05시(KST) 이후 오드를 쓰고 받은 키나+각인키나 (창고·이동·판매 제외, 쓴 것은 빼지 않음) · 앱(a2live)이 계산" },
+      { label: "주간 수익", cls: "num", title: "수요일 05시(KST) 이후 던전(오드)·성역에서 받은 키나+각인키나 (창고·이동·판매 제외, 쓴 것은 빼지 않음) · 앱(a2live)이 계산" },
       { label: "강화석", cls: "num" }, { label: "어비스", cls: "num", title: "어비스 포인트" },
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · " + WK_CRAFT_MAX + "회면 체크" },
@@ -989,9 +1070,13 @@
     app.appendChild(box);
     setTimeout(function () { inp.focus(); }, 0);
   }
+  var EXE = window.APP_EXE;   // 감자월드: 배포할 때 같이 올린 앱 {file, mb, date} (scripts/deploy.py)
   function appIntro() {
     userBar.innerHTML = "";
     app.innerHTML = '<div class="who"><div class="who-t">앱에서 열어 주세요</div><div class="who-s">앱 <b>설정 → 내 페이지 → 열기</b> 를 누르면 내 캐릭터가 나옵니다. 한 번 열면 이 브라우저가 기억합니다.</div>' +
+      (EXE ? '<a class="app-dl" href="../' + esc(EXE.file) + '" download>앱 받기 <small>Windows · ' + esc(EXE.mb) + 'MB · ' + esc(EXE.date) + '</small></a>' +
+        '<ol class="app-how"><li>받은 <b>' + esc(EXE.file) + '</b> 를 실행합니다. "Windows의 PC 보호" 가 뜨면 <b>추가 정보 → 실행</b>.</li>' +
+        '<li>게임 캐릭터에 들어가기 <b>전에</b> 켜 둡니다.</li><li>앱 설정에서 <b>웹 업로드</b>를 켜고 <b>내 페이지 → 열기</b>.</li></ol>' : '') +
       '<div class="who-dl">링크를 아는 사람은 내 값을 보고 고칠 수도 있으니 다른 사람에게 주지 마세요. · <a href="?demo">예시 화면 보기</a></div></div>';
   }
   function askFail(v) {
@@ -1075,7 +1160,8 @@
       if (q) head.appendChild(quotaBox(u, q));
       sec.appendChild(head);
       var scroll = el("div", "table-scroll");
-      scroll.appendChild(STATE.tab === "plan" ? planTable(u, chars, q) : STATE.tab === "cur" ? currencyTable(u, chars) : contentTable(u, chars));
+      scroll.appendChild(STATE.tab === "plan" ? planTable(u, chars, q) : STATE.tab === "cur" ? currencyTable(u, chars) :
+        SLIM && SLIM.matches ? slimTable(contentTable(u, chars), chars) : MID && MID.matches ? midTable(contentTable(u, chars), chars) : contentTable(u, chars));
       sec.appendChild(scroll);
       app.appendChild(sec);
     });
@@ -1090,13 +1176,14 @@
       "" +
       "<b>실렌티움</b>(노이란은 기타 결정 포함)은 키나로 환산한 값이라 바로 들어오는 키나가 아닙니다. 보상 값은 직접 조사한 것이라 게임 패치로 달라질 수 있습니다. 가격은 이 브라우저에만 저장됩니다." :
       STATE.tab === "cur" ?
-      "값은 마지막으로 감지한 값입니다. 칸에 마우스를 올리면 감지 시각이 보입니다. <b>주간 수익</b>은 수 05시(KST) 이후 오드를 쓰고 받은 키나만 더한 값이고, 앱이 켜져 있을 때만 셉니다." :
-      APP ? "자동 초기화(KST): <b>성역 · 각성전 · 일일던전 · 초월</b> 수 05시, <b>회랑</b> 수·토 21시. 남은 횟수가 0 이면 자동 체크되고, 초기화 뒤 아직 접속하지 않은 캐릭터는 비어 있습니다. " +
-      "<b>시련</b>은 직접 체크. 오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다." :
+      "값은 마지막으로 감지한 값입니다. 칸에 마우스를 올리면 감지 시각이 보입니다. <b>주간 수익</b>은 수 05시(KST) 이후 던전(오드)·성역에서 받은 키나만 더한 값이고, 앱이 켜져 있을 때만 셉니다." :
+      APP ? "자동 초기화(KST): <b>성역 · 각성전 · 일일던전 · 초월</b> 수 05시, <b>회랑</b> 수·토 " + siegeText(show.reduce(function (a, u) { return a.concat(charsOf(u)); }, [])) + " (점령전. 앱을 켠 채 어비스 입장창을 열면 읽음). 남은 횟수가 0 이면 자동 체크되고, 초기화 뒤 아직 접속하지 않은 캐릭터는 비어 있습니다. " +
+      "<b>시련</b>은 이번 주에 한 번이라도 깼으면 자동 체크, 단수는 앱이 켜져 있을 때 깬 것만 자동. 오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다." :
       "자동 초기화(KST): <b>성역 · 각성전 · 일일던전</b> 수 05시. <b>성역</b>은 남은 횟수 0(또는 미터기 완료 체크)이면 자동 체크, " +
       "<b>각성전</b>은 티켓 0 감지 시 자동 체크. <b>초월</b>은 남은 횟수 0 감지 시 자동 체크(연동 프로그램 최신판 필요, 숫자는 남은 횟수). <b>시련</b>은 직접 체크. 단수는 초기화 안 됨. <b>회랑</b>은 수·토 21시 초기화, 미터기가 이번 회차 입장을 감지하면 ✓. " +
       "오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다.";
     note.innerHTML += " 이름 옆 <b>⠿</b> 를 끌면 순서가 바뀝니다.";
+    if (APP && EXE) note.innerHTML += ' · 앱 새로 받기: <a href="../' + esc(EXE.file) + '" download>' + esc(EXE.file) + '</a> (' + esc(EXE.date) + ')';
     if (!APP) note.innerHTML += ' · 연동 프로그램: <a href="./party_sync.zip">party_sync.zip</a>';
     app.appendChild(note);
   }
