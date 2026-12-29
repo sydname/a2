@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-29T00:00:02Z",
+ "generatedAt": "2026-12-29T02:09:38Z",
  "characters": [
   {
    "key": "2010-2b8ebedc7efb",
@@ -2158,7 +2158,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:58:52Z",
+   "updatedAt": "2026-12-29T02:08:32Z",
    "ok": true
   },
   {
@@ -4318,7 +4318,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:02Z",
+   "updatedAt": "2026-12-29T02:08:42Z",
    "ok": true
   },
   {
@@ -6478,7 +6478,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:12Z",
+   "updatedAt": "2026-12-29T02:08:51Z",
    "ok": true
   },
   {
@@ -8638,7 +8638,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:23Z",
+   "updatedAt": "2026-12-29T02:08:59Z",
    "ok": true
   },
   {
@@ -10776,7 +10776,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:32Z",
+   "updatedAt": "2026-12-29T02:09:09Z",
    "ok": true
   },
   {
@@ -12925,7 +12925,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:42Z",
+   "updatedAt": "2026-12-29T02:09:20Z",
    "ok": true
   },
   {
@@ -15074,7 +15074,7 @@
     "daevanionBasic": 0,
     "daevanionBasicPoint": 0
    },
-   "updatedAt": "2026-12-28T23:59:51Z",
+   "updatedAt": "2026-12-29T02:09:29Z",
    "ok": true
   },
   {
@@ -15092,7 +15092,7 @@
     "raceName": "마족",
     "genderName": "여성",
     "guildName": "감자유",
-    "combatPower": 319966,
+    "combatPower": 320270,
     "itemLevel": 3577,
     "profileImage": "https://profileimg.plaync.com/game_profile_images/aion2/images?gameServerKey=2010&charKey=565764703188814525",
     "titleName": ""
@@ -15812,7 +15812,7 @@
     }
    },
    "titles": {
-    "ownedCount": 281,
+    "ownedCount": 284,
     "totalCount": 490,
     "equipped": [
      {
@@ -15992,7 +15992,7 @@
     },
     {
      "date": "2026-12-29",
-     "combatPower": 319966,
+     "combatPower": 320270,
      "itemLevel": 3577,
      "weaponExceed": 0,
      "armorExceed": 0,
@@ -16004,7 +16004,7 @@
    ],
    "delta": {
     "sinceDate": "2026-12-28",
-    "combatPower": 11145,
+    "combatPower": 11449,
     "itemLevel": 26,
     "weaponExceed": 0,
     "armorExceed": 0,
@@ -16012,7 +16012,7 @@
     "daevanionBasic": 25,
     "daevanionBasicPoint": 26
    },
-   "updatedAt": "2026-12-29T00:00:02Z",
+   "updatedAt": "2026-12-29T02:09:38Z",
    "ok": true
   }
  ]
