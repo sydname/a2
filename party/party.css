@@ -62,7 +62,16 @@ table.grid th.full, table.grid td.full { text-align: left; }
 table.grid td.full { font-weight: 400; color: var(--muted); white-space: nowrap; }
 table.grid td.full.soon { color: #b26a00; }
 table.grid td.full.max { color: #d32020; }
-/* 순서 바꾸기 손잡이 */
+/* 재화·계획 탭: 이름 왼쪽 직업 색 점, 계획 탭 전투력 */
+.jdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 8px; }
+/* 표 너비가 1206px 를 넘으면 강화석 칸이 화면 밖으로 밀림 */
+table.grid.plan col.name { width: 110px; }
+table.grid.plan td.name { padding-right: 4px; }
+table.grid.plan th.ps, table.grid.plan td.ps, table.grid.plan td.num { padding-left: 6px; padding-right: 8px; }
+table.grid.plan col.ps { width: 60px; }
+table.grid col.cp { width: 46px; }
+table.grid.plan th.cp, table.grid.plan td.cp { padding-left: 0; padding-right: 8px; }
+/* 순서 바꾸기 손잡이 (컨텐츠 탭) */
 .grip { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; color: var(--border-strong); padding: 6px 6px 6px 0; }
 .grip:hover, tr.dragging .grip { color: var(--accent); }
 table.grid tr.dragging td { opacity: .45; }
@@ -85,12 +94,15 @@ table.grid td.stale-v { color: var(--muted-2); }
 
 /* 시련: 체크 + 단수 선택 */
 table.grid col.trial { width: 104px; }
-table.grid col.trial.trans { width: 92px; }
+table.grid col.trial.trans { width: 110px; }
+.tdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 3px; }
+.tdot.era { background: #fdc93b; } .tdot.frost { background: #4c9be8; }
 table.grid td.trial { white-space: nowrap; }
 .trial-sel {
   margin-left: 6px; border: 1px solid var(--border); border-radius: 6px; padding: 3px 2px;
   font: inherit; font-size: 12px; font-variant-numeric: tabular-nums; background: var(--surface); color: var(--text); cursor: pointer;
 }
+.trans-sel { width: 66px; margin-left: 4px; }
 table.grid th.trial { text-align: center; }
 
 /* 감자월드 중간 폭의 컨텐츠 표 (party.js midTable): 칸 폭 합계 910px → 폭 961 에서도 안 잘림 */
@@ -98,15 +110,15 @@ table.grid.mid { width: 100%; }
 table.grid.mid th, table.grid.mid td { padding-left: 6px; padding-right: 6px; }
 table.grid.mid th.chk, table.grid.mid td.chk { padding-left: 1px; padding-right: 1px; }
 table.grid.mid th.name, table.grid.mid td.name { padding-left: 10px; }
-table.grid.mid col.name { width: 118px; }
+table.grid.mid col.name { width: 114px; }
 table.grid.mid col.cls { width: 56px; }
 table.grid.mid col.cpk { width: 56px; }
-table.grid.mid col.odw { width: 112px; }
-table.grid.mid col.full { width: 86px; }
+table.grid.mid col.odw { width: 106px; }
+table.grid.mid col.full { width: 80px; }
 table.grid.mid col.nm { width: 76px; }
 table.grid.mid col.chk { width: 40px; }
 table.grid.mid col.chk.trial, table.grid.mid col.trial { width: 92px; }
-table.grid.mid col.trial.trans { width: 82px; }
+table.grid.mid col.trial.trans { width: 100px; }
 table.grid.mid col.chk:nth-last-child(-n+2) { width: 36px; }
 
 /* 감자월드 좁은 화면의 컨텐츠 표 (party.js slimTable). 이름 칸은 옆으로 넘겨도 고정 */
@@ -150,6 +162,16 @@ table.grid.slim thead tr.grouprow th.grp { padding-left: 6px; }
 
 /* 첫 화면: 연동 프로그램 받기 */
 /* 감자월드 첫 화면: 앱 받기 */
+.who-e { margin-top: 8px; font-size: 12.5px; color: #c0392b; }
+.who-e:empty { display: none; }
+.link-foot { margin-top: 18px; text-align: right; }
+.link-b + .link-b { margin-left: 16px; }
+.link-b { border: 0; background: none; padding: 4px 0; font: inherit; font-size: 12px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-b:hover { color: var(--text); }
+.link-box { margin-top: 8px; text-align: left; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.link-box > div { flex: 1 1 260px; }
+.link-box b { color: var(--text); }
+.link-box button { border: 0; font: inherit; font-size: 12.5px; cursor: pointer; background: var(--accent); color: #fff; font-weight: 700; padding: 9px 16px; border-radius: 8px; }
 .app-dl { display: block; margin-top: 16px; padding: 12px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; text-align: center; text-decoration: none; }
 .app-dl small { font-weight: 500; opacity: .85; margin-left: 6px; }
 .app-how { margin: 12px 0 0; padding-left: 18px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
@@ -182,7 +204,6 @@ table.grid col.dname { width: 154px; }
 table.grid td.dname { font-weight: 700; white-space: nowrap; }
 table.grid td.dname .nt { color: #b26a00; }
 table.grid col.sm2 { width: 52px; }
-table.grid col.hr { width: 138px; }
 .acct-item input.qn { width: 52px; border: 1px solid var(--border); border-radius: 6px; padding: 2px 4px; margin: 0 4px 0 6px; font: inherit; font-size: 13px; text-align: right; background: var(--surface); color: var(--text); }
 .acct-cnt.over { color: #b26a00; font-weight: 700; }
 

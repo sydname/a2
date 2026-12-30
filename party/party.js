@@ -16,6 +16,7 @@
   "use strict";
 
   var JOBS = { 0: "검성", 1: "수호성", 2: "궁성", 3: "살성", 4: "마도성", 5: "치유성", 6: "정령성", 7: "호법성", 8: "권성" };
+  var JOB_COLORS = ["#75bfd1", "#6d89d1", "#5ea787", "#8ece85", "#a17dd3", "#c9b570", "#b8349c", "#e5852a", "#d93a3a"];   // 앱(ui.py JOBS)과 같은 색
   var HOUR_MS = 3600000, DAY_MS = 24 * HOUR_MS;
   var DOW_KO = ["일", "월", "화", "수", "목", "금", "토"];
 
@@ -31,6 +32,13 @@
   // 초월: 남은 횟수(chars/<캐릭터>/tr) 0 이면 자동 체크, 없으면 시련과 같은 방식 (수동 체크 매주 초기화 + 단수 1~3단 유지, party/<사용자>/trans/<캐릭터>)
   var TRIAL = { key: "trial", label: "시련", dow: 3, hour: 5, store: "trial", min: 4, max: 24 };
   var TRANS = { key: "trans", label: "초월", dow: 3, hour: 5, store: "trans", min: 1, max: 3 };
+  // 초월 단수로 저장하는 값: 21~23 = 에라쿠스 1~3단, 11~13 = 서리바람협곡 1~3단, 1~3 = 예전에 던전 구분 없이 고른 것
+  var TRANS_DG = [{ n: 20, id: 610110, name: "에라쿠스", dot: "🟡", cls: "era" }, { n: 10, id: 610090, name: "서리바람협곡", dot: "🔵", cls: "frost" }];   // id = 앱이 읽는 던전 번호(tr.dg)
+  function transDg(v) { return TRANS_DG.filter(function (d) { return v > d.n && v < d.n + 10; })[0] || null; }
+  function transRead(tr) {   // 앱이 읽은 마지막 클리어 → 위의 값
+    var d = TRANS_DG.filter(function (x) { return x.id === tr.dg; })[0];
+    return (d ? d.n : 0) + tr.st;
+  }
   var STAGED = [TRIAL, TRANS], TRIAL_MAX = 7;   // 시련은 한 주에 7번
   var ACCOUNT_FIELDS = [
     { key: "awaken", label: "각성전", dow: 3, hour: 5 },
@@ -90,6 +98,12 @@
     if (n >= 1e8) return (n / 1e8).toFixed(2).replace(/\.?0+$/, "") + "억";
     if (n >= 1e4) return Math.round(n / 1e4).toLocaleString("ko-KR") + "만";
     return n.toLocaleString("ko-KR");
+  }
+  function cpFmt(n) {   // 전투력 짧게: 712,345 → 712K, 1,028,000 → 1.02M (세 자리까지, 버림)
+    n = Number(n);
+    if (!n) return "–";
+    if (n < 1e6) return Math.floor(n / 1e3) + "K";
+    return Math.floor(n / 1e4) / 100 + "M";
   }
   function td(html, cls, title) {
     var n = el("td", cls || "", html);
@@ -401,7 +415,8 @@
   // 갈 수 있는 던전 중 오드당 수익이 가장 높은 것. 에라쿠스·서리바람은 컨텐츠 탭에 적어 둔 초월 단수가 있으면 그 단수
   function autoDg(type, u, c) {
     if (type === "l") {
-      var st = stageGet(TRANS, u, c._key), rec = st && DG.list.filter(function (d) { return d.type === "l" && d.stage === st; })[0];
+      // 보상 묶음: 에라 단수 그대로, 서리는 한 단 위의 에라와 같음 (서리 3단 보상은 몰라서 가장 높은 묶음으로)
+      var v = stageGet(TRANS, u, c._key), dg = transDg(v), st = v && Math.min(TRANS.max, v % 10 + (dg && dg.cls === "frost" ? 1 : 0)), rec = st && DG.list.filter(function (d) { return d.type === "l" && d.stage === st; })[0];
       if (rec) return rec;
     }
     return DG.list.filter(function (d) { return d.type === type && Number(c.cp) >= d.cp * 1000; })
@@ -585,7 +600,7 @@
   }
   function planTable(u, chars, q) {
     var cols = [
-      { label: "이름", cls: "l name" },
+      { label: "이름", cls: "l name" }, { label: "전투력", cls: "num cp" },
       { label: "에라쿠스·서리바람협곡", cls: "dg dgl", title: "에라쿠스 2단 = 서리바람 1단, 3단 = 서리바람 2단 (보상 같음). 둘이 합쳐 주 5회 · 자동 = 컨텐츠 탭에 적어 둔 초월 단수, 없으면 전투력 기준" },
       { label: "원정", cls: "dg", title: "자동 = 전투력으로 갈 수 있는 곳 중 오드당 수익이 가장 높은 곳" },
       { label: "노이란·신전", cls: "dg", title: "자동 = 전투력으로 갈 수 있는 곳 중 오드당 수익이 가장 높은 곳" },
@@ -600,7 +615,7 @@
       week: [["지금 오드", "num ps", "기본 + 충전"], ["추가 예상", "num ps", "수 05시까지 자연 충전 + 남은 상점·제작"], ["구매/제작", "ps buy", buyTip], ["합계", "num ps", "지금 오드 + 추가 예상"]],
       full: [["추가 예상", "num ps", "한 주 자연 충전 840 + 상점 4개·제작 4개 320"], ["구매/제작", "ps buy", buyTip], ["쓸 오드", "num ps", ""], ["남는 오드", "num ps", ""]],
     }[M];
-    cols.splice.apply(cols, [4, 0].concat(oc.map(function (x) { return { label: x[0], cls: x[1], title: x[2] }; })));
+    cols.splice.apply(cols, [5, 0].concat(oc.map(function (x) { return { label: x[0], cls: x[1], title: x[2] }; })));
     // r = 한 캐릭터 또는 합계(tot)
     function odeCells(r, tot) {
       function b(v) { return tot ? "<b>" + v + "</b>" : v; }
@@ -618,12 +633,12 @@
       };
       return oc.map(function (x) { return C[x[0]](); });
     }
-    var t = el("table", "grid"), sep = groupHead(t, cols, [["", 1], ["갈 던전", 3], ["오드", oc.length], ["예상 수익", 5]]), tb = el("tbody");
+    var t = el("table", "grid plan"), sep = groupHead(t, cols, [["", 2], ["갈 던전", 3], ["오드", oc.length], ["예상 수익", 5]]), tb = el("tbody");
     var S = { l: 0, t: 0, e: 0, have: 0, regen: 0, add: 0, use: 0, ode: 0, shop: 0, craft: 0, rest: 0, kina: 0, eng: 0, mat: 0, cost: 0, net: 0, stone: 0 };
     chars.forEach(function (c, i) {
       var r = q.rs[i], tr = charRow(c), any = r.use > 0;
       Object.keys(S).forEach(function (k) { S[k] += k === "l" || k === "t" || k === "e" ? r.runs[k] : r[k]; });
-      tr.appendChild(nameTd(c)); tr.lastChild.title += " · 전투력 " + N(c.cp);
+      tr.appendChild(dotNameTd(c)); tr.appendChild(td(cpFmt(c.cp), "num cp", N(c.cp)));
       ["l", "e", "t"].forEach(function (k) { tr.appendChild(planCell(k, u, c, r)); });
       odeCells(r).forEach(function (x) { tr.appendChild(x); });
       tr.appendChild(td(any ? kinaFmt(r.net) : "–", "num kina ksum", any ? N(r.net) + (r.cost ? " · 오드 구매·제작비 " + N(r.cost) + " 뺌" : "") : "갈 수 있는 던전이 없거나 오드가 부족함"));
@@ -633,7 +648,7 @@
     });
     var tot = el("tr", "sumrow");
     function put(x) { tot.appendChild(td("<b>" + x[0] + "</b>", x[1], x[2])); }
-    [["합계", "l name"], [S.l + "판", "dg"], [S.e + "판", "dg"], [S.t + "판", "dg"]].forEach(put);
+    [["합계", "l name"], ["", "num cp"], [S.l + "판", "dg"], [S.e + "판", "dg"], [S.t + "판", "dg"]].forEach(put);
     odeCells(S, true).forEach(function (x) { tot.appendChild(x); });
     [[kinaFmt(S.net), "num kina ksum up", N(S.net) + (S.cost ? " · 오드 구매·제작비 " + N(S.cost) + " 뺌" : "")], [kinaFmt(S.kina), "num kina"], [kinaFmt(S.eng), "num kina eng"],
       [kinaFmt(S.mat), "num kina"], [N(S.stone), "num"]].forEach(put);
@@ -647,14 +662,11 @@
       { label: "오드 40당", cls: "num ps", title: "오드 40(구매·제작 1개)으로 버는 키나 · 마우스를 올리면 사서 돌 때 남는 키나" },
       { label: "데바패스", cls: "num pn", title: "데바패스 오드 1,760 으로 돌고 패스 값(4천만 키나 환산)을 뺀 것 · 실렌티움 제외" },
       { label: "강화석", cls: "num ps" }, { label: "조율", cls: "num sm2", title: "영웅 조율" },
-      { label: "클리어", cls: "num ps", title: "전투력 700K 정령성 기록 (전투만)" }, { label: "시간당", cls: "num pn", title: "클리어 시간만으로 계산 · 오드를 모두 상점에서 산다고 봄" },
-      { label: "한 판", cls: "num ps", title: "직접 잰 한 판 시간 (가장 빠름~느림)" }, { label: "시간당", cls: "num hr", title: "한 판 시간으로 계산 · 오드를 모두 상점에서 산다고 봄" },
     ];
-    var t = el("table", "grid dgt"), sep = groupHead(t, cols, [["", 3], ["한 판 보상", 4], ["효율", 2], ["그 밖에", 2], ["700K 정령성", 2], ["직접 잰 시간", 2]]), tb = el("tbody");
+    var t = el("table", "grid dgt"), sep = groupHead(t, cols, [["", 3], ["한 판 보상", 4], ["효율", 2], ["그 밖에", 2]]), tb = el("tbody");
     DG.list.slice().sort(function (a, b) { return perOde(b) - perOde(a); }).forEach(function (d) {
-      var tr = el("tr"), p40 = perOde(d) * DG.ODE_PACK, cost = d.ode / DG.ODE_PACK * price("buy");
+      var tr = el("tr"), p40 = perOde(d) * DG.ODE_PACK;
       var pass = (d.kina + d.eng) / d.ode * DG.PASS.ode - DG.PASS.cost;
-      function hour(m) { return (sumOf(d) - cost) * 60 / m; }
       tr.appendChild(td(esc(d.name) + (d.note ? ' <span class="nt">*</span>' : ""), "l dname", d.note || ""));
       tr.appendChild(td(d.cp + "K", "num")); tr.appendChild(td(d.ode, "num"));
       tr.appendChild(td(kinaFmt(d.kina), "num")); tr.appendChild(td(kinaFmt(d.eng), "num eng"));
@@ -663,10 +675,6 @@
       tr.appendChild(td(kinaFmt(p40), "num ksum", N(Math.round(p40)) + " · 오드를 사서 돌면 +" + N(Math.round(p40 - price("buy")))));
       tr.appendChild(td((pass >= 0 ? "+" : "−") + kinaFmt(Math.abs(pass)), "num"));
       tr.appendChild(td(N(d.stone), "num")); tr.appendChild(td(d.tune || "–", "num sm2"));
-      tr.appendChild(td(d.clear ? Math.floor(d.clear / 60) + ":" + ("0" + d.clear % 60).slice(-2) : "–", "num", d.hp ? "체력 1·2넴 " + N(d.hp[0]) + "만 · 3넴 " + N(d.hp[1]) + "만" : ""));
-      tr.appendChild(td(d.clear ? kinaFmt(hour(d.clear / 60)) : "–", "num"));
-      tr.appendChild(td(d.min ? (d.min[0] === d.min[1] ? d.min[0] : d.min.join("~")) + "분" : "–", "num"));
-      tr.appendChild(td(d.min ? (d.min[0] === d.min[1] ? "" : kinaFmt(hour(d.min[1])) + " ~ ") + kinaFmt(hour(d.min[0])) : "–", "num"));
       tb.appendChild(sep(tr));
     });
     t.appendChild(tb);
@@ -709,7 +717,7 @@
       }
       wrap.appendChild(lab);
     });
-    if (live) [["shugo", "슈고 열쇠", "base"], ["gs", "산삼코인", "store"]].forEach(function (a) {
+    if (live) [["shugo", "슈고 열쇠", "base"], ["gs", "백년삼증표", "store"]].forEach(function (a) {
       var by = sharedOf(chars, a[0]), sv = Object.keys(by);
       var it = el("span", "acct-item", a[1]);
       it.appendChild(el("span", "acct-cnt", sv.length ? sv.map(function (k) { return (sv.length > 1 ? esc(k) + ": " : "") + N(by[k][a[2]]); }).join(" · ") : "–"));
@@ -750,6 +758,11 @@
 
   function charRow(c) { var tr = el("tr"); tr.setAttribute("data-k", c._key); return tr; }
   function nameTd(c) { return td('<span class="grip" title="끌어서 순서 바꾸기">⠿</span><span class="cn">' + esc(c.name) + "</span>", "l name", c.server ? "서버 " + c.server : ""); }
+  // 재화·계획 탭: 직업 글자 대신 이름 왼쪽에 직업 색 점, 순서는 못 바꿈
+  function dotNameTd(c) {
+    return td('<span class="jdot" style="background:' + (JOB_COLORS[c.job] || "#d3cabd") + '"></span><span class="cn">' + esc(c.name) + "</span>", "l name",
+      c.name + " · " + (JOBS[c.job] || "직업 미감지") + (c.server ? " · 서버 " + c.server : ""));
+  }
   function jobTd(c) { return td(esc(JOBS[c.job] || "–"), "l cls"); }
 
   // 초월 완료: 이번 주에 본 남은 횟수 0 또는 직접 체크 (컨텐츠 탭과 같은 기준)
@@ -763,13 +776,22 @@
     cb.addEventListener("change", function () { chkSet(u, f, c._key, cb.checked); });
     var cur = stageGet(f, u, c._key);
     sel.appendChild(new Option("–단", ""));
-    for (var i = f.min; i <= f.max; i++) sel.appendChild(new Option(i + "단", String(i)));
+    if (LIVE && f === TRANS && c.tr && c.tr.st && tms(c.tr.stAt) >= periodStartMs(f.dow, f.hour) && (cur == null || !transDg(cur))) cur = transRead(c.tr);   // 던전까지 직접 골랐으면 그것이 먼저
+    if (f === TRANS) {
+      sel.classList.add("trans-sel");
+      if (cur != null && !transDg(cur)) sel.appendChild(new Option(cur + "단", String(cur)));
+      TRANS_DG.forEach(function (d) {
+        var g = el("optgroup"); g.label = d.name;
+        for (var i = f.min; i <= f.max; i++) g.appendChild(new Option(d.dot + " " + i + "단", String(d.n + i)));
+        sel.appendChild(g);
+      });
+    } else for (var i = f.min; i <= f.max; i++) sel.appendChild(new Option(i + "단", String(i)));
     sel.value = cur == null ? "" : String(cur);
-    sel.title = f.label + " 단수 (주간 초기화 안 됨)";
+    var dg = f === TRANS && transDg(cur);
+    sel.title = dg ? dg.name + " " + cur % 10 + "단" : f.label + " 단수 (주간 초기화 안 됨)";
     sel.addEventListener("change", function () { stageSet(f, u, c._key, sel.value === "" ? null : Number(sel.value)); });
     // 이번 주에 본 초월 남은 횟수 (연동 프로그램 v3 부터 올라옴). 0 이면 자동 체크, 없으면 직접 체크
     var tr = f === TRANS && c.tr && tms(c.tr.at) >= periodStartMs(f.dow, f.hour) ? c.tr : null;
-    if (LIVE && c.tr && c.tr.st && tms(c.tr.stAt) >= periodStartMs(f.dow, f.hour) && f === TRANS && cur == null) sel.value = String(c.tr.st);
     if (tr) {
       cell.title = f.label + " 남은 " + tr.rem + " · " + seen(tr.at) + (tr.rem === 0 ? " · 자동 체크" : "");
       if (tr.rem === 0) { cb.checked = true; cb.disabled = true; }
@@ -794,8 +816,8 @@
 
   // 감자월드의 좁은 화면(휴대폰, 창 반쪽): 컨텐츠 표를 이름(직업 색 점 + 전투력) · 오드(+ 풀충전) · 성역 · 시련 · 초월 · 회랑 · 악몽 순서로 다시 놓음.
   // 다 그린 표의 칸을 옮기는 방식이라 체크 동작은 넓은 화면과 같음. 단수는 글자로만 보여줌 (고르는 것은 넓은 화면에서). party(미터기) 화면에서는 안 씀
-  // 중간 폭(전체 표 1,160px 이 안 들어가는 961~1210px)은 순서는 그대로 두고 아이템레벨만 빼고 전투력을 줄여 씀 (midTable)
-  var SLIM = APP && window.matchMedia ? window.matchMedia("(max-width: 960px)") : null, MID = SLIM && window.matchMedia("(max-width: 1210px)");
+  // 중간 폭(전체 표가 안 들어가는 961~1236px)은 순서는 그대로 두고 아이템레벨만 빼고 전투력을 줄여 씀 (midTable)
+  var SLIM = APP && window.matchMedia ? window.matchMedia("(max-width: 960px)") : null, MID = SLIM && window.matchMedia("(max-width: 1236px)");
   if (APP) document.documentElement.classList.add("pw");
   if (SLIM && SLIM.addEventListener) [SLIM, MID].forEach(function (m) { m.addEventListener("change", function () { render(); }); });
   var JOB_COLOR = ["#75bfd1", "#6d89d1", "#5ea787", "#8ece85", "#a17dd3", "#c9b570", "#b8349c", "#e5852a", "#d93a3a"];   // 앱(ui.py JOBS)과 같은 색
@@ -839,7 +861,8 @@
       [11, 12].forEach(function (i) {
         var sel = cs[i].querySelector("select"), v = sel.value;
         cs[i].removeChild(sel);
-        if (v) cs[i].appendChild(el("small", "sub", esc(v) + "단"));
+        var d = i === 12 && transDg(Number(v)), sub = v && el("small", "sub", (d ? '<i class="tdot ' + d.cls + '"></i>' : "") + (i === 12 ? v % 10 : esc(v)) + "단");
+        if (sub) { sub.title = sel.title; cs[i].appendChild(sub); }
       });
       cs[4].appendChild(el("small", "sub" + (/ soon/.test(cs[5].className) ? " soon" : / max/.test(cs[5].className) ? " max" : ""), cs[5].innerHTML));
     });
@@ -858,7 +881,7 @@
       cols.push({ label: f.label, cls: "chk", title: f.label + " · " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 남은 횟수 0 이면 자동 체크" });
     });
     STAGED.forEach(function (f) {
-      cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" });
+      cols.push({ label: "체크 · 단수", cls: "trial" + (f === TRANS ? " trans" : ""), title: f.label + " · 체크는 " + DOW_KO[f.dow] + " " + f.hour + "시(KST) 초기화 · 단수(" + f.min + "~" + f.max + ")는 유지" + (f === TRANS ? " · " + TRANS_DG.map(function (d) { return d.dot + " " + d.name; }).join("  ") : "") });
     });
     if (LIVE) [["lo", "하층"], ["mid", "중층"]].forEach(function (a) {
       cols.push({ label: a[1], cls: "chk", title: a[1] + " 회랑 · 수·토 " + siegeText(chars) + "(KST) 점령전 때 초기화 · 다 쓰면 ✓, 아니면 남은 횟수 (아직 안 들어간 캐릭터는 같은 서버 캐릭터가 받은 개수)" });
@@ -957,7 +980,7 @@
   function currencyTable(u, chars) {
     var WK_SHOP_MAX = 4, WK_CRAFT_MAX = 4, live = isLive(chars), incSum = null;
     var cols = [
-      { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
+      { label: "이름", cls: "l name" },
       { label: "오드", cls: "num od odw", title: "기본 오드(+충전) · 자연 충전 추정" },
       { label: "초월", cls: "chk", title: "이번 주 초월을 다 했으면 ✓ · 수 05시(KST) 초기화 · 체크는 컨텐츠 탭에서" },
       { label: "키나", cls: "num" }, { label: "각인키나", cls: "num" },
@@ -967,14 +990,13 @@
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · " + WK_CRAFT_MAX + "회면 체크" },
     ];
-    if (live) cols.splice(10, 0, { label: "시즌주화", cls: "num" }, { label: "악몽주화", cls: "num" });
+    if (live) cols.splice(9, 0, { label: "시즌주화", cls: "num" }, { label: "악몽주화", cls: "num" });
     var t = el("table", "grid");
-    var sepRow = groupHead(t, cols, [["", 2], ["컨텐츠", 2], ["키나", 4], ["재화", live ? 4 : 2], ["주간", 2]]);
+    var sepRow = groupHead(t, cols, [["", 1], ["컨텐츠", 2], ["키나", 4], ["재화", live ? 4 : 2], ["주간", 2]]);
     var tb = el("tbody"), sum = { kina: 0, engraved: 0, stone: 0, abyss: 0, season: 0, nmcoin: 0 };
     chars.forEach(function (c) {
       var tr = charRow(c), kn = c.kn || {}, wk = c.wk || {};
-      tr.appendChild(nameTd(c));
-      tr.appendChild(jobTd(c));
+      tr.appendChild(dotNameTd(c));
       tr.appendChild(regenCell(regen(c.ode, ODE_MAX, ODE_REGEN, odeTick), "기본 최대 840 · 충전 최대 2000", LIVE && ODE_HOT));
       var trd = transDone(u, c);
       tr.appendChild(td(trd ? "✓" : "–", "sm chk" + (trd ? " on" : ""), trd ? "초월 완료" : "초월 남음 (또는 미감지)"));
@@ -1000,7 +1022,7 @@
     });
     var tot = el("tr", "sumrow");
     tot.appendChild(td("<b>합계</b>", "l name"));
-    tot.appendChild(td("", "l cls")); tot.appendChild(td("", "num")); tot.appendChild(td("", "chk"));
+    tot.appendChild(td("", "num")); tot.appendChild(td("", "chk"));
     tot.appendChild(td("<b>" + kinaFmt(sum.kina) + "</b>", "num kina", N(sum.kina)));
     tot.appendChild(td("<b>" + kinaFmt(sum.engraved) + "</b>", "num kina eng", N(sum.engraved)));
     tot.appendChild(td("<b>" + kinaFmt(sum.kina + sum.engraved) + "</b>", "num kina ksum", N(sum.kina + sum.engraved)));
@@ -1047,6 +1069,32 @@
       userBar.appendChild(b);
     });
   }
+  // 감자월드: 다른 PC·폰에서 볼 때 쓰는 내 링크 (주소창에서는 키를 지우므로 여기서만 복사할 수 있음)
+  var LINK_OPEN = false;
+  function linkBar() {
+    if (!APP || !STATE.party || STATE.error || !(DEMO || KEY)) return;
+    var foot = el("div", "link-foot"), b = el("button", "link-b", "다른 PC·폰에서 보기");
+    b.addEventListener("click", function () {
+      LINK_OPEN = !LINK_OPEN; render();
+      var f = app.querySelector(".link-foot"); f.scrollIntoView({ block: "nearest" }); f.querySelector(".link-b").focus({ preventScroll: true });
+    });
+    b.setAttribute("aria-expanded", LINK_OPEN);
+    if (EXE) {
+      var dl = el("a", "link-b", "앱 받기 (" + esc(EXE.file) + " · " + esc(EXE.date) + ")");
+      dl.href = "../" + EXE.file; dl.setAttribute("download", ""); foot.appendChild(dl);
+    }
+    foot.appendChild(b); app.appendChild(foot);
+    if (!LINK_OPEN) return;
+    var url = location.origin + location.pathname + (DEMO ? "?demo" : "#" + KEY);
+    var box = el("div", "link-box"), go = el("button", "", "내 링크 복사");
+    box.appendChild(el("div", "", "<b>내 링크를 복사해서 나에게 보내고, 볼 PC나 폰에서 한 번 여세요.</b><br>그다음부터는 그 브라우저가 기억합니다. 값을 고칠 수도 있는 링크라 다른 사람에게는 주지 마세요."));
+    go.addEventListener("click", function () {
+      function done() { go.textContent = "복사했습니다"; }
+      function hand() { window.prompt("아래 링크를 복사하세요", url); }
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, hand); else hand();
+    });
+    box.appendChild(go); foot.appendChild(box);
+  }
   function askName(msg) {
     var box = el("div", "who");
     box.appendChild(el("div", "who-t", "내 캐릭터 이름을 입력하세요"));
@@ -1073,11 +1121,18 @@
   var EXE = window.APP_EXE;   // 감자월드: 배포할 때 같이 올린 앱 {file, mb, date} (scripts/deploy.py)
   function appIntro() {
     userBar.innerHTML = "";
-    app.innerHTML = '<div class="who"><div class="who-t">앱에서 열어 주세요</div><div class="who-s">앱 <b>설정 → 내 페이지 → 열기</b> 를 누르면 내 캐릭터가 나옵니다. 한 번 열면 이 브라우저가 기억합니다.</div>' +
+    app.innerHTML = '<div class="who"><div class="who-t">내 링크를 붙여 넣으세요</div><div class="who-s">앱이 있는 PC 에서 <b>설정 → 내 페이지 → 링크 복사</b> 를 누르면 됩니다. 한 번 열면 이 브라우저가 기억합니다.<br>지금 이 PC 에 앱이 있으면 <b>내 페이지 → 열기</b> 만 누르세요.</div>' +
+      '<form class="who-f" id="keyForm"><input type="text" placeholder="https://…/party/#…" autocomplete="off" aria-label="내 링크"><button>열기</button></form><div class="who-e" id="keyErr" role="alert"></div>' +
       (EXE ? '<a class="app-dl" href="../' + esc(EXE.file) + '" download>앱 받기 <small>Windows · ' + esc(EXE.mb) + 'MB · ' + esc(EXE.date) + '</small></a>' +
         '<ol class="app-how"><li>받은 <b>' + esc(EXE.file) + '</b> 를 실행합니다. "Windows의 PC 보호" 가 뜨면 <b>추가 정보 → 실행</b>.</li>' +
         '<li>게임 캐릭터에 들어가기 <b>전에</b> 켜 둡니다.</li><li>앱 설정에서 <b>웹 업로드</b>를 켜고 <b>내 페이지 → 열기</b>.</li></ol>' : '') +
       '<div class="who-dl">링크를 아는 사람은 내 값을 보고 고칠 수도 있으니 다른 사람에게 주지 마세요. · <a href="?demo">예시 화면 보기</a></div></div>';
+    document.getElementById("keyForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var m = this.querySelector("input").value.match(/(?:^|[^0-9a-f])([0-9a-f]{40})(?![0-9a-f])/);
+      if (m) location.hash = m[1];   // hashchange → 새로 고침하며 기억
+      else document.getElementById("keyErr").textContent = "내 링크가 아닙니다. 앱에서 '링크 복사' 를 누른 뒤 그대로 붙여 넣으세요.";
+    });
   }
   function askFail(v) {
     askName("'" + esc(v) + "' 캐릭터를 찾지 못했습니다. 미터기에서 감지된 이름 그대로 입력하세요. (동기화가 한 번은 되어야 함)");
@@ -1087,7 +1142,7 @@
   function render() {
     var f = document.activeElement, id = f && f.getAttribute && f.getAttribute("data-f"), v = id && f.value;
     var txt = id && f.tagName === "INPUT", keep = txt && f.selectionStart !== f.selectionEnd, at = txt && f.selectionStart, y = window.scrollY;
-    draw();
+    draw(); if (!DRAG) linkBar();
     if (window.scrollY !== y) window.scrollTo(0, y);
     var n = id && app.querySelector('[data-f="' + id + '"]');
     if (!n || n === f) return;
@@ -1150,7 +1205,7 @@
       head.appendChild(el("span", "uname", esc(STATE.party[u].name || u)));
       if (!APP) head.appendChild(el("span", "ukey", esc(u)));
       head.appendChild(syncBadge(u));
-      if (STATE.party[u].order) {
+      if (STATE.tab === "content" && STATE.party[u].order) {
         var rs = el("button", "ord-reset", "전투력순으로");
         rs.title = "직접 정한 순서를 지우고 전투력순으로 되돌림";
         rs.addEventListener("click", function () { orderSet(u, null); });
@@ -1182,8 +1237,8 @@
       "자동 초기화(KST): <b>성역 · 각성전 · 일일던전</b> 수 05시. <b>성역</b>은 남은 횟수 0(또는 미터기 완료 체크)이면 자동 체크, " +
       "<b>각성전</b>은 티켓 0 감지 시 자동 체크. <b>초월</b>은 남은 횟수 0 감지 시 자동 체크(연동 프로그램 최신판 필요, 숫자는 남은 횟수). <b>시련</b>은 직접 체크. 단수는 초기화 안 됨. <b>회랑</b>은 수·토 21시 초기화, 미터기가 이번 회차 입장을 감지하면 ✓. " +
       "오드·악몽은 감지 이후 자연 충전을 더한 추정치입니다.";
-    note.innerHTML += " 이름 옆 <b>⠿</b> 를 끌면 순서가 바뀝니다.";
-    if (APP && EXE) note.innerHTML += ' · 앱 새로 받기: <a href="../' + esc(EXE.file) + '" download>' + esc(EXE.file) + '</a> (' + esc(EXE.date) + ')';
+    if (STATE.tab === "content") note.innerHTML += " <b>초월</b> 단수의 " + TRANS_DG.map(function (d) { return '<i class="tdot ' + d.cls + '"></i>' + d.name; }).join(", ") + ".";
+    if (STATE.tab === "content") note.innerHTML += " 이름 옆 <b>⠿</b> 를 끌면 순서가 바뀝니다.";
     if (!APP) note.innerHTML += ' · 연동 프로그램: <a href="./party_sync.zip">party_sync.zip</a>';
     app.appendChild(note);
   }

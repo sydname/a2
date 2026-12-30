@@ -59,7 +59,7 @@
     ["주간상점", used("shop"), 1], ["주간제작", used("craft"), 1],
     ["초월", weekly(function (c) { return c.tr ? { v: String(c.tr.rem), at: c.tr.at } : null; }), 1],
     ["일일던전", weekly(ticket("dd")), 0], ["슈고", shared("shugo", function (o) { return N(o.base); }), 0],
-    ["시즌주화", kn("season"), 0], ["악몽주화", kn("nmcoin"), 0], ["산삼(창고)", shared("gs", function (o) { return N(o.store); }), 0],
+    ["시즌주화", kn("season"), 0], ["악몽주화", kn("nmcoin"), 0], ["백년삼증표(창고)", shared("gs", function (o) { return N(o.store); }), 0],
   ];
 
   function cell(col, p, m) {

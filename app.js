@@ -135,7 +135,7 @@
 
   // ---------- Firebase (선택) — 없으면 localStorage 로 폴백 ----------
   var FB_CFG = window.AION2_FIREBASE || null;
-  var fbdb = null, fbChecks = {}, fbOde = {}, fbPot = {}, fbWing = {};
+  var fbdb = null, fbChecks = {}, fbOde = {}, fbPot = {}, fbWing = {}, fbRuns = {};
   var wingDenied = false;   // DB 규칙에 wing 이 없으면 권한 거부 → 이 브라우저(localStorage)로 폴백
   function fbActive() { return !!fbdb; }
   function wingFb() { return fbActive() && !wingDenied; }
@@ -143,7 +143,7 @@
     var a = document.activeElement;
     return a && a.classList && (a.classList.contains("ode-inp") ||
       a.classList.contains("pv") || a.classList.contains("pt-sel") ||
-      a.classList.contains("wg-sel") || a.classList.contains("sim-inp"));
+      a.classList.contains("wg-sel") || a.classList.contains("sim-inp") || a.classList.contains("ca-inp"));
   }
   function fbInit() {
     if (!FB_CFG || !window.firebase || !FB_CFG.databaseURL) return;
@@ -170,6 +170,10 @@
         wingDenied = true;
         if (STATE.data) render();
       });
+      fbdb.ref("party/p1/runs").on("value", function (s) {   // 던전 걸린 시간: 본인 PC 의 live_app.cmd 만 올림 (sync.py)
+        fbRuns = s.val() || {};
+        if (STATE.data && STATE.view === "table" && STATE.tab === "runs") render();
+      }, function (e) { console.warn("던전 시간을 읽지 못함:", e); });
       // 지난 기간 체크 데이터 정리 (best effort)
       fbdb.ref("checks").once("value", function (s) {
         s.forEach(function (ch) { if (!CUR_PKS[ch.key]) ch.ref.remove(); });
@@ -477,6 +481,10 @@
     if (!chars.length) { app.innerHTML = '<div class="empty">characters.json 에 캐릭터를 추가하세요.</div>'; return; }
 
     app.innerHTML = "";
+    if (STATE.view === "calc") {   // calc.js
+      var cb = el("div"); app.appendChild(cb);
+      window.CALC.render(cb, { el: el, esc: esc, chars: chars, arcana: STATE.arcana }); return;
+    }
     app.appendChild(STATE.view === "card" ? renderCardView(chars) :
       STATE.view === "sim" ? renderSimView(chars) : renderTableView(chars));
   }
@@ -487,7 +495,7 @@
      ===================================================================== */
   var TABS = [
     ["basic", "기본"], ["enhance", "강화"], ["bt", "돌파"],
-    ["pot", "잠재력"], ["soul", "영혼각인"], ["wing", "날개"], ["cur", "재화"],
+    ["pot", "잠재력"], ["soul", "영혼각인"], ["wing", "날개"], ["cur", "재화"], ["runs", "던전 시간"],
   ];
   var POT_SLOTS = BT_SLOTS.concat([["Seal1", "인장1"], ["Seal2", "인장2"]]); // 잠재력·돌파 탭 공용
 
@@ -536,6 +544,7 @@
       tab === "soul" ? soulTable(chars) :
       tab === "wing" ? wingTable(chars) :
       tab === "cur" ? currencyTable(chars) :
+      tab === "runs" ? runsTable(chars) :
       basicTable(chars)
     ));
     box.appendChild(scroll);
@@ -569,6 +578,9 @@
     else if (tab === "cur")
       note.innerHTML = "모두 미터기가 마지막으로 감지한 값입니다(자동, 정확한 값·시각은 마우스 오버). " +
         "<b>주간 상점</b>은 " + WK_SHOP_MAX + "회 다 쓰면 체크 표시, <b>주간 제작</b>은 사용 횟수. 둘 다 수 05시(KST) 초기화 후엔 0 으로 표시.";
+    else if (tab === "runs")
+      note.innerHTML = "내 PC 의 앱(<b>live_app.cmd</b>)을 켜 두고 깬 판만 쌓입니다. 시작부터 클리어까지의 <b>평균</b>이고 실패한 판은 안 셉니다. 아래 작은 글씨 = 가장 빠른 판 · 판수. " +
+        "<b>굵은 초록</b> = 그 던전에서 평균이 가장 빠른 캐릭터. 마우스를 올리면 최근 판들이 보입니다. 많이 돈 던전부터 왼쪽.";
     else if (tab === "soul")
       note.innerHTML = "영혼각인(방어구·목걸이·귀걸이 subStats)은 <b>수동 갱신</b>입니다. [상세 갱신] → GitHub Actions 에서 Run workflow. " +
         "머리행 구분이 해당 부위에 각인돼 있으면 <b>O</b>. " +
@@ -848,6 +860,42 @@
     tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
     tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
     tb.appendChild(tot);
+    t.appendChild(tb);
+    return t;
+  }
+
+  // ---- 던전 걸린 시간 (캐릭터 × 던전) ----
+  // fbRuns = { at, list: [[깬 시각(초), "서버_이름", 던전 이름, 걸린 초], ...] }
+  function mmss(s) { s = Math.round(s); return Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2); }
+  function runsTable(chars) {
+    var by = {}, cnt = {}, who = {};
+    (fbRuns.list || []).slice().sort(function (a, b) { return a[0] - b[0]; }).forEach(function (r) {
+      var m = by[r[2]] = by[r[2]] || {};
+      (m[r[1]] = m[r[1]] || []).push(r); cnt[r[2]] = (cnt[r[2]] || 0) + 1; who[r[1]] = 1;
+    });
+    var dgs = Object.keys(by).sort(function (a, b) { return cnt[b] - cnt[a]; });
+    var rows = chars.map(function (c) { return { c: c, k: c.key.split("-")[0] + "_" + (c.profile.name || c.label) }; });
+    rows.forEach(function (r) { delete who[r.k]; });
+    Object.keys(who).sort().forEach(function (k) { rows.push({ k: k }); });   // 사이트에 없는 캐릭터
+    function avg(l) { return l.reduce(function (s, r) { return s + r[3]; }, 0) / l.length; }
+    var cols = [{ label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" }, { label: "전투력", cls: "num" }].concat(dgs.map(function (d) { return { label: d, cls: "run", title: d + " · " + cnt[d] + "판" }; }));
+    var t = el("table", "grid"), thead = el("thead"), tb = el("tbody");
+    t.appendChild(makeCols(cols)); thead.appendChild(headerRow(cols)); t.appendChild(thead);
+    if (!dgs.length) thead.rows[0].appendChild(el("th", "l", "아직 쌓인 기록이 없습니다"));
+    rows.forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(r.c ? nameCell(r.c) : td(esc(r.k.replace(/^\d+_/, "")), "l name", "서버 " + r.k.split("_")[0]));
+      tr.appendChild(r.c ? classCell(r.c) : td("–", "l cls"));
+      tr.appendChild(td(r.c ? K(r.c.profile.combatPower) + "K" : "–", "num"));
+      dgs.forEach(function (d) {
+        var l = by[d][r.k];
+        if (!l) { tr.appendChild(td("–", "run")); return; }
+        var a = avg(l), ks = Object.keys(by[d]), best = ks.length > 1 && ks.every(function (k) { return avg(by[d][k]) >= a; });
+        tr.appendChild(td("<b>" + mmss(a) + "</b><small>" + mmss(Math.min.apply(null, l.map(function (x) { return x[3]; }))) + " · " + l.length + "판</small>", "run" + (best ? " best" : ""),
+          "최근: " + l.slice(-5).reverse().map(function (x) { return mmss(x[3]) + " (" + fmtDateTime(new Date(x[0] * 1000).toISOString()) + ")"; }).join(", ")));
+      });
+      tb.appendChild(tr);
+    });
     t.appendChild(tb);
     return t;
   }
@@ -1303,8 +1351,9 @@
     var waHtml = wacc.map(function (e) { return gearRowHtml(c, e); }).join("");
     var arHtml = armor.map(function (e) { return gearRowHtml(c, e); }).join("");
 
-    var stigmaChips = (c.stigma || []).map(function (s) {
-      return '<span class="stig' + (s.level >= STIGMA_MAX ? " maxed" : "") + '">' + esc(s.name) + ' <b>' + N(s.level) + "</b></span>";
+    var stigs = c.stigmaAll || c.stigma || [];   // stigmaAll 은 2026-12-30 부터 수집
+    var stigmaChips = stigs.map(function (s) {
+      return '<span class="stig' + (!s.level ? " off" : s.level >= STIGMA_MAX ? " maxed" : "") + '">' + esc(s.name) + " <b>" + N(s.level || 0) + "</b></span>";
     }).join("");
 
     var boards = (d.boards || []).map(function (b) {
@@ -1343,7 +1392,7 @@
           '<div class="daev">' + boards + "</div>" +
         "</section>" +
         (stigmaChips
-          ? '<section class="cbox"><h3>상위 스티그마</h3><div class="stig-list">' + stigmaChips + "</div></section>"
+          ? '<section class="cbox"><h3>스티그마 <span class="cnt">' + stigs.length + '</span></h3><div class="stig-list">' + stigmaChips + "</div></section>"
           : "") +
       "</div>" +
 

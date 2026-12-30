@@ -309,6 +309,8 @@ td.soul .soul-off { color: var(--border-strong); font-weight: 400; }
 .stig-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .stig { font-size: 11.5px; font-weight: 600; color: var(--muted); background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 10px; }
 .stig b { color: var(--text); font-variant-numeric: tabular-nums; }
+.stig.off {  background: none; border-style: dashed; }
+.stig.off, .stig.off b { color: var(--muted-2); font-weight: 500; }
 
 .arc-top { display: flex; align-items: center; gap: 10px; }
 .arc-top h3 { margin: 0; flex: 1 1 auto; }
@@ -424,3 +426,45 @@ table.grid td.smat { font-size: 11.5px; color: var(--muted); }
 .acct-cnt { margin-left: 4px; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--muted-2); font-size: 12px; }
 .acct-item input:disabled { cursor: default; }
 table.grid tr.sumrow td { border-top: 2px solid var(--border); background: var(--surface-2); }
+
+/* 표 > 던전 시간 */
+table.grid col.run { width: 96px; }
+table.grid th.run, table.grid td.run { text-align: center; }
+table.grid td.run b { display: block; font-weight: 600; font-variant-numeric: tabular-nums; }
+table.grid td.run small { display: block; font-size: 11px; color: var(--muted-2); font-variant-numeric: tabular-nums; }
+table.grid td.run.best b { color: #1f8a4c; font-weight: 800; }
+
+/* 계산기 (calc.js) */
+.ca-sec { margin-bottom: 18px; }
+.ca-sec .table-scroll { box-shadow: none; }
+.ca-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 14px; }
+.ca-who { gap: 6px; }
+.ca-job { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--text); font: inherit; font-size: 13px; font-weight: 600; padding: 6px 14px 6px 10px; cursor: pointer; }
+.ca-job i { width: 10px; height: 10px; border-radius: 50%; }
+.ca-job small { color: var(--muted); font-weight: 500; }
+.ca-job:hover { border-color: var(--accent); }
+.ca-job.on { border-color: var(--accent); background: var(--accent-soft); }
+.ca-inp { width: 78px; height: 32px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 13.5px; font-weight: 600; text-align: right; }
+.ca-inp:focus { outline: 2px solid var(--accent); background: var(--surface); }
+.ca-inp::placeholder { color: var(--muted-2); font-weight: 500; }
+.ca-f { position: relative; display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.ca-f > span { display: block; margin-bottom: 4px; }
+.ca-f .ca-inp { width: 116px; height: 38px; padding: 0 28px 0 10px; font-size: 15px; }
+.ca-f select.ca-inp { width: auto; padding: 0 8px; font-size: 13.5px; text-align: left; }
+.ca-f > i { position: absolute; right: 10px; bottom: 9px; font-style: normal; font-size: 13px; color: var(--muted-2); }
+.ca-q { display: inline-block; width: 0; margin-left: 3px; }
+.ca-set summary { font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.ca-set .ca-row { margin: 10px 0 0; }
+.ca-warn { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+.ca-warn b, .ca-atk { color: #c5322c; }
+.ca-up { color: var(--pos); }
+.ca-mut { color: var(--muted-2); }
+table.grid.ca-t { table-layout: auto; width: 100%; font-variant-numeric: tabular-nums; }
+table.grid.ca-t th, table.grid.ca-t td { text-align: center; }
+table.grid.ca-t th.l, table.grid.ca-t td.l { text-align: left; }
+table.grid.ca-t small { color: var(--muted); }
+table.grid.ca-t td .ca-inp { margin: -4px 0; }
+table.grid td.ca-best { background: var(--accent-soft); color: var(--accent); font-weight: 800; }
+table.grid td.ca-up, table.grid td.ca-atk { font-weight: 700; }
+table.grid tr.ca-now td { border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+@media (max-width: 600px) { table.grid.ca-t th, table.grid.ca-t td { padding-left: 6px; padding-right: 6px; } }
