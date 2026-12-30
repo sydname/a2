@@ -816,7 +816,7 @@
     var cols = [
       { label: "이름", cls: "l name" }, { label: "직업", cls: "l cls" },
       { label: "키나", cls: "num" }, { label: "각인키나", cls: "num", title: "캐릭터 전용 각인 키나" },
-      { label: "통합키나", cls: "num", title: "미터기 통합 키나" },
+      { label: "통합키나", cls: "num", title: "키나 + 각인키나" },
       { label: "강화석", cls: "num" }, { label: "어비스", cls: "num", title: "어비스 포인트" },
       { label: "주간상점", cls: "sm", title: "주간 상점 사용 횟수 · " + WK_SHOP_MAX + "회면 체크 · 수 05시 초기화" },
       { label: "주간제작", cls: "sm", title: "주간 제작 사용 횟수 · 수 05시 초기화" },
@@ -838,8 +838,8 @@
       };
       tr.appendChild(td(kinaFmt(kn.kina), "num kina", kinaTitle(s.kn, "kina")));
       tr.appendChild(td(kinaFmt(kn.engraved), "num kina", kinaTitle(s.kn, "engraved")));
-      tr.appendChild(td(kinaFmt(kn.ik), "num kina", kn.ik == null ? "미터기 미감지" :
-        N(kn.ik) + " 통합 키나" + (kn.iat ? " · 확인 " + fmtDateTime(kn.iat) + " (" + timeAgo(kn.iat) + ")" : "")));
+      var ik = kn.kina == null || kn.engraved == null ? null : Number(kn.kina) + Number(kn.engraved);   // 게임의 통합키나 = 키나 + 각인키나
+      tr.appendChild(td(kinaFmt(ik), "num kina", ik == null ? "미감지" : N(ik) + " 통합 키나 (키나 + 각인키나)"));
       tr.appendChild(td(N(kn.stone), "num", pTitle(kn.stone, "강화석")));
       tr.appendChild(td(N(kn.abyss), "num", pTitle(kn.abyss, "어비스 포인트")));
       Object.keys(sum).forEach(function (k) { if (kn[k] != null) sum[k] += Number(kn[k]); });
@@ -855,7 +855,7 @@
     tot.appendChild(td("", "l cls"));
     tot.appendChild(td("<b>" + kinaFmt(sum.kina) + "</b>", "num kina", N(sum.kina) + " 키나"));
     tot.appendChild(td("<b>" + kinaFmt(sum.engraved) + "</b>", "num kina", N(sum.engraved) + " 각인 키나 (캐릭터 귀속)"));
-    tot.appendChild(td("", "num kina", "통합 키나는 계정 공유일 수 있어 합산 안 함"));
+    tot.appendChild(td("<b>" + kinaFmt(sum.kina + sum.engraved) + "</b>", "num kina", N(sum.kina + sum.engraved) + " 통합 키나 (키나 + 각인키나)"));
     tot.appendChild(td("<b>" + N(sum.stone) + "</b>", "num"));
     tot.appendChild(td("<b>" + N(sum.abyss) + "</b>", "num"));
     tot.appendChild(td("", "sm")); tot.appendChild(td("", "sm"));
